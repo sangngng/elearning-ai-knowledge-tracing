@@ -78,3 +78,17 @@ UC7 & Summary API with per-session counts; statistics and participants screens &
     \item The room and slot of the sample timetable differ between the dataset and the demonstration data.
     \item Performance has not been measured, and the competency map still shows illustrative values.
 \end{enumerate}
+
+\subsection{Evaluation Plan for the Course Assistant}
+\label{sec:rag-eval}
+
+The course assistant will be evaluated with a set of 50 questions prepared from the CO2003 materials: 40 questions whose answer is in the materials, each with a reference answer and the session that contains it, and 10 questions outside the course. Each answer is judged on four criteria:
+
+\begin{itemize}
+    \item \textbf{Correctness:} the answer agrees with the reference answer.
+    \item \textbf{Correct source:} the cited passage belongs to the session that contains the answer.
+    \item \textbf{Correct refusal:} a question outside the course is refused, and a question inside the course is not.
+    \item \textbf{Response time:} time to the first words and to the full answer on the demonstration machine, for each model size that is tested.
+\end{itemize}
+
+The same set is used to choose the similarity threshold and the model size, and to compare the multilingual BGE-M3 encoder with a variant fine-tuned for Vietnamese. The results will be reported in the next version of this report.

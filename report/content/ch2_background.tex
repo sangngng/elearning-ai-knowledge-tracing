@@ -91,3 +91,28 @@ Source code is managed with Git~\cite{chacon2014progit}. The system is developed
 \subsection{Usability and Accessibility}
 
 Usability is treated as a quality attribute with measurable criteria. Nielsen's usability heuristics~\cite{nielsen1993usability} guided the design of the interface: visibility of system status (the attendance countdown), consistency with the BKeL conventions, error prevention (disabling the check-in button until four digits are typed), and recognition rather than recall (icons and labels together). For accessibility the Web Content Accessibility Guidelines~\cite{wcag21} are used as a reference, in particular the contrast ratio of text and the availability of keyboard navigation. The System Usability Scale~\cite{brooke1996sus, bangor2008empirical} is planned as the instrument for the user study in HK262.
+
+\subsection{Retrieval-Augmented Generation for Course Question Answering}
+\label{sec:rag-bg}
+
+\subsubsection{Why a Plain Chatbot Is Not Enough}
+
+Large language models answer questions fluently, but they answer from what they learned during training, not from the material of a particular course. Two problems follow for a course assistant. First, the model may produce statements that sound plausible but are not supported by any source, a phenomenon known as hallucination~\cite{ji2023hallucination}. Second, even a correct answer may not match what the lecturer taught: a different definition, a different notation or a topic outside the syllabus. A student cannot tell the difference, and the lecturer cannot check where the answer came from.
+
+\subsubsection{Retrieval-Augmented Generation}
+
+Retrieval-Augmented Generation (RAG) addresses both problems by separating \emph{finding} the knowledge from \emph{writing} the answer~\cite{lewis2020rag}. The documents of the knowledge base are split into short passages and stored with a vector representation. When a question arrives, the system retrieves the passages most similar to the question and gives them to the language model, which is instructed to answer from these passages only. The answer can then cite its sources, and the knowledge base can be updated by adding documents, without retraining any model. A recent survey describes this ``retrieve, then read'' pipeline as the basic form of RAG and reviews the improvements built on it, such as better chunking, re-ranking of retrieved passages and evaluation of faithfulness~\cite{gao2023rag}.
+
+For a course assistant, RAG matches the requirement of the supervisor directly: the only knowledge the assistant may use is the content of the course stored in the system. When no passage is relevant, the correct behavior is to say that the materials do not cover the question.
+
+\subsubsection{Dense Retrieval and Embedding Models}
+
+The retrieval step compares meaning rather than exact words. A neural encoder maps each passage and each question to a vector, and passages whose vectors are close to the question vector are returned. Dense passage retrieval showed that such learned vectors outperform keyword matching for open-domain question answering~\cite{karpukhin2020dense}, and sentence encoders made the approach practical for any text~\cite{reimers2019sbert}. Course material at HCMUT mixes Vietnamese explanations with English technical terms (stack, heap, AVL tree), so the encoder must handle more than one language. BGE-M3 is a multilingual embedding model trained for retrieval in more than one hundred languages, including cross-lingual retrieval, and accepts inputs of up to 8192 tokens~\cite{chen2024bgem3}; it produces vectors of 1024 dimensions.
+
+\subsubsection{Vector Search Inside the Database}
+
+The vectors must be stored and searched efficiently. Instead of adding a separate vector database, the extension \code{pgvector} adds a vector column type and similarity operators to PostgreSQL~\cite{pgvector}. Passages, their vectors and their links to sessions and materials then live in the same database as the rest of the system, inside the same transactions and access rules. For larger collections, pgvector supports approximate nearest-neighbor indexes based on hierarchical navigable small-world graphs~\cite{malkov2020hnsw}; for the materials of a few courses an exact search is fast enough.
+
+\subsubsection{Running the Language Model Locally}
+
+The language model can be called through the API of a provider or run on the machine that hosts the system. Open-weight models such as the Qwen2.5 family are released in several sizes, from below one billion to tens of billions of parameters, and support many languages including Vietnamese~\cite{qwen2025}. Tools such as Ollama download such models in compressed (quantized) form and serve them through a local HTTP interface~\cite{ollama}. Running locally keeps course materials and student questions inside the system and removes the dependency on network access and usage quotas, at the cost of slower answers on hardware without a dedicated GPU. Section~\ref{sec:rag-design} explains how this trade-off was decided for the project.

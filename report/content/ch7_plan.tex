@@ -5,15 +5,42 @@
 
 This report presented the first phase of the project ``Design of an E-Learning System with AI Integration'': a university-grade e-learning platform in the style of BKeL. We analyzed the needs of lecturers and students, specified seven use cases, and designed a three-tier architecture and a fourteen-table relational schema in third normal form. The most important design contributions are the fifteen-session model of a class, the capacity trigger with row locking, the composite foreign key that keeps quiz telemetry consistent with the skill of its question, and a PIN attendance protocol with expiry, rate limiting, constant-time comparison and one record per student and session.
 
-The implementation consists of a typed Express API with authentication, role checks and the attendance transaction, and a Next.js prototype that reproduces the BKeL visual identity with a light and a dark theme. A pilot dataset for CO2003 provides fifteen sessions and forty skill-labeled questions. The front end is connected to the API, and the attendance flow is covered by automated tests. The report also states the current gaps: question authoring, session editing and session materials have no screens or endpoints yet, and the competency map waits for the knowledge tracing service.
+The implementation consists of a typed Express API with authentication, role checks and the attendance transaction, and a Next.js prototype that reproduces the BKeL visual identity with a light and a dark theme. A pilot dataset for CO2003 provides fifteen sessions and forty skill-labeled questions. The front end is connected to the API, and the attendance flow is covered by automated tests. The report also states the current gaps. Of the 28 use cases counted in Section~\ref{sec:uc-inventory}, 13 are implemented, 5 are partial and 10 are planned; the most important missing pieces are grades, session materials and the course assistant, for which the design is given in Sections~\ref{sec:grade-design} and~\ref{sec:rag-design}.
 
 \subsection{Direction Given by the Supervisor}
 
-After the third meeting, the supervisor asked the team to finish the e-learning system properly before extending it. The plan below follows this direction: the first eight weeks bring the system to a complete, tested state; only then are the intelligent features of the full project added, and they remain optional for the evaluation of the system itself.
+After the third meeting, the supervisor asked the team to finish the e-learning system properly before extending it. At the fifth meeting (22 November 2026) he refined the direction in four points:
+
+\begin{enumerate}
+    \item The intelligent feature of this semester is a course assistant based on retrieval-augmented generation: a student asks a question and the system answers from the content stored in the system (the lessons and materials of the course) and not from outside sources. Knowledge tracing moves to the graduation project in HK262.
+    \item The report must give the exact number of use cases, state which are finished, and draw a separate diagram for each use case. Section~\ref{sec:uc-inventory} answers the first two points; the diagrams are in progress.
+    \item The next meeting must present all basic functions grouped by role (student, lecturer, administrator) with their number.
+    \item The dashboards must show, for a student, the number of classes, the timetable, the sessions attended and missed and the grade of each course; and for a lecturer, the attendance of each session, the list of students, the number, dates and percentage of absences of each student, and the grades.
+\end{enumerate}
+
+From December, the supervisor meets every group every Sunday morning; the official defense takes place at the beginning of January 2027.
+
+\subsection{Plan for December 2026}
+
+Table~\ref{tab:dec-plan} gives the plan of the remaining weeks of this semester. Each week ends with the Sunday meeting.
+
+\begin{table}[H]
+\centering
+\caption{Plan for December 2026}
+\label{tab:dec-plan}
+\begin{tblr}{colspec={Q[l,2.6cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
+Week & Work & Shown at the meeting\\
+30/11--06/12 & Session materials; storage of quiz attempts and grades; student dashboard; record of one student for the lecturer; session editing; class list import screen; final list of the 28 use cases; installation and measurement of the local models & All basic functions by role; dashboards; design of the course assistant (06/12)\\
+07/12--13/12 & Indexing and answering flows of the course assistant; chat panel in the course page; administrator screens (UC26--UC28); question bank and quiz authoring (UC23--UC24); one diagram and specification per use case & First version of the course assistant (13/12)\\
+14/12--20/12 & Evaluation of the assistant with the 50-question set; tuning of the threshold and model size; report of at least 70 pages (15/12); slides & Presentation (20/12)\\
+21/12--27/12 & Feature freeze; bug fixes; final report; rehearsal & Presentation (27/12)\\
+Early January & Official defense & Final system and report\\
+\end{tblr}
+\end{table}
 
 \subsection{Plan for Weeks 1--15 of the Graduation Project (HK262)}
 
-Table~\ref{tab:plan} lists the week-by-week plan. The plan is organized in six phases with a deliverable at the end of each phase. Figure~\ref{fig:gantt} gives an overview.
+The graduation project continues the same system. Table~\ref{tab:plan} lists the week-by-week plan. Some items of weeks 1--8 are already being done in December; they will then be used for hardening, measurement and the knowledge tracing work of weeks 9--11. The plan is organized in six phases with a deliverable at the end of each phase. Figure~\ref{fig:gantt} gives an overview.
 
 \begin{longtblr}[caption={Week-by-week plan for HK262}, label={tab:plan}]{colspec={Q[l,1.3cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
 Week & Tasks & Deliverable\\
@@ -61,7 +88,7 @@ Week & Tasks & Deliverable\\
 
 \subsection{Planned Meetings and Report Milestones}
 
-Meetings with the supervisor are held every two weeks, with an optional Friday afternoon session on request. The milestones for the report of the current semester are 15 November 2026 (at least 30 pages), 30 November 2026 (at least 50 pages) and 15 December 2026 (at least 70 pages). The final defense is on 31 December 2026.
+Until the end of November, meetings with the supervisor were held every two weeks on Sunday. From December they are held every Sunday from 10:00 to 11:00, and the meetings of 20 and 27 December are presentations. The milestones for the report of the current semester are 15 November 2026 (at least 30 pages), 30 November 2026 (at least 50 pages) and 15 December 2026 (at least 70 pages). The official defense takes place at the beginning of January 2027.
 
 \subsection{Intelligent Learning Support: Background for Weeks 9--11}
 

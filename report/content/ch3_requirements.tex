@@ -45,6 +45,13 @@ FR12 & A lecturer can see enrollment against capacity, the participation rate pe
 FR13 & A student can take a multiple-choice quiz of a session; each answer is stored as a separate interaction record. & UC2\\
 FR14 & A lecturer can create questions with four options and assign a skill label. & UC3\\
 FR15 & The user can switch between light and dark themes; the choice is remembered. & ---\\
+FR16 & A lecturer can upload, list and delete the materials of a session (PDF or slides); students of the class can open them. & UC17\\
+FR17 & Every quiz attempt is stored with its score and time; a lecturer defines grade components with weights and enters or imports grades; a student sees only his or her own grades. & UC10, UC25\\
+FR18 & A student sees a dashboard with the number of classes, the timetable, the sessions attended and missed in each course, and the grade of each course. & UC11\\
+FR19 & A lecturer sees, for each student of a class, the number and percentage of missed sessions and the list of missed sessions with date and time. & UC22\\
+FR20 & A student can ask questions about a course in natural language; the answer is built only from the materials of the classes in which the student is enrolled and cites the session and document used. & UC12\\
+FR21 & When the materials contain no relevant passage, the assistant says so instead of answering from general knowledge. & UC12\\
+FR22 & An administrator manages user accounts and roles, semesters, courses and classes, and assigns lecturers to classes. & UC26--UC28\\
 \end{tblr}
 \end{table}
 
@@ -64,6 +71,8 @@ NFR5 & Accessibility & Text contrast is at least 4.5:1 in both themes~\cite{wcag
 NFR6 & Performance & Target: typical API calls (login, schedule, check-in) answer within 500\,ms for a class of 60 students. This target has not been measured yet (see Section~\ref{ch:plan}).\\
 NFR7 & Maintainability & Source code is typed (TypeScript), uses parameterized SQL, and the schema can be re-applied safely (idempotent migration script).\\
 NFR8 & Portability & The back end and database can run on any platform that supports Node.js and PostgreSQL~15.\\
+NFR9 & Data locality & Course materials and the questions of students are processed inside the system; the course assistant sends no data to an external service in the configuration used for the demonstration.\\
+NFR10 & Responsiveness & The course assistant starts to display its answer as it is generated; the target time to the first words and to the full answer is measured on the demonstration machine (Section~\ref{sec:rag-eval}).\\
 \end{tblr}
 \end{table}
 
@@ -118,6 +127,8 @@ UC6 & Take attendance with a PIN & Lecturer, Student & Open a time-limited windo
 UC7 & View enrollment and attendance statistics & Lecturer & See capacity, participation per session and rate per student & 1\\
 \end{tblr}
 \end{table}
+
+\input{content/ch3_inventory.tex}
 
 \subsection{Detailed Use Case Specifications}
 

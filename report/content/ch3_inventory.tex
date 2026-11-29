@@ -1,0 +1,160 @@
+\subsection{Complete Use Case Inventory}
+\label{sec:uc-inventory}
+
+At the fifth meeting (22 November 2026) the supervisor asked how many use cases the system has in total and which of them are finished. The seven use cases above were written early in the project and each of them groups several user goals; for example, UC7 covers both the class statistics and the record of one student. To answer the question precisely, the team broke the model down into one use case per user goal and checked each of them against the running system. The result is 28 use cases for three roles. Table~\ref{tab:uc-count} counts them by role and status, and Table~\ref{tab:uc-inventory} lists them; the column ``From'' shows the earlier use case that each one refines, or ``new'' when the goal was added after the fifth meeting.
+
+The status is defined strictly. A use case is \emph{implemented} when a user of that role can complete it in the browser on data stored in the database; \emph{partial} when the API exists but no screen yet, or when the screen covers only part of the goal; and \emph{planned} when neither exists.
+
+\begin{table}[H]
+\centering
+\caption{Number of use cases by role and status (29/11/2026)}
+\label{tab:uc-count}
+\begin{tblr}{colspec={X[l]Q[c,2.2cm]Q[c,1.6cm]Q[c,1.8cm]Q[c,1.4cm]}, row{1}={font=\bfseries}, row{Z}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2,Y}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Role & Implemented & Partial & Planned & Total\\
+Every role (common) & 2 & 0 & 1 & 3\\
+Student & 5 & 2 & 2 & 9\\
+Lecturer & 6 & 3 & 4 & 13\\
+Administrator & 0 & 0 & 3 & 3\\
+Total & 13 & 5 & 10 & 28\\
+\end{tblr}
+\end{table}
+
+\begin{longtblr}[caption={Inventory of use cases}, label={tab:uc-inventory}]{colspec={Q[l,1.1cm]X[l]Q[l,1.3cm]Q[l,2.0cm]Q[l,3.6cm]}, row{1}={font=\bfseries}, rowhead=1, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.2pt, rows={font=\small}}
+ID & Use case & From & Status & Note\\
+\SetCell[c=5]{l}{\textit{Every role}} &&&&\\
+UC01 & Log in & UC1 & Implemented & E-mail and password, JWT\\
+UC02 & Log out & UC1 & Implemented & Token removed from the browser\\
+UC03 & View and update personal profile & new & Planned & \\
+\SetCell[c=5]{l}{\textit{Student}} &&&&\\
+UC04 & View my classes & UC1 & Implemented & Course cards of the active semester\\
+UC05 & View the weekly timetable & UC5 & Implemented & Periods of the HCMUT day\\
+UC06 & View session content and materials & UC1 & Partial & Content shown; no material files yet\\
+UC07 & Check in with a PIN & UC6 & Implemented & Two attempts per session\\
+UC08 & View my attendance history and rate per course & UC6, UC7 & Implemented & Per course\\
+UC09 & Take a quiz & UC2 & Implemented & Graded by the server\\
+UC10 & View my quiz results and course grades & new & Planned & Results are not stored yet\\
+UC11 & View my personal dashboard & new & Partial & Data per course exists; no summary across courses\\
+UC12 & Ask the course assistant (chatbot) & new & Planned & Section~\ref{sec:rag-design}\\
+\SetCell[c=5]{l}{\textit{Lecturer}} &&&&\\
+UC13 & View the classes I teach & UC5 & Implemented & \\
+UC14 & Import the class list & UC5 & Partial & API only\\
+UC15 & View the students of a class & UC7 & Implemented & \\
+UC16 & Manage sessions (create, edit, delete, create in bulk) & UC5 & Partial & Create and bulk create in the API only\\
+UC17 & Manage session materials & UC5 & Planned & Source of the chatbot\\
+UC18 & Open and close a PIN attendance window & UC6 & Implemented & \\
+UC19 & Mark attendance manually & UC6 & Implemented & Present, late, absent, excused\\
+UC20 & View the attendance of one session & UC6, UC7 & Implemented & Live list\\
+UC21 & View attendance statistics of the class & UC7 & Implemented & Chart over all sessions\\
+UC22 & View the attendance record of one student & UC7 & Partial & Counts shown; missed sessions not listed\\
+UC23 & Manage the question bank with skill labels & UC3 & Planned & Bank loaded by script\\
+UC24 & Create a quiz for a session & UC3 & Planned & Quizzes loaded by script\\
+UC25 & Enter and view student grades & new & Planned & \\
+\SetCell[c=5]{l}{\textit{Administrator}} &&&&\\
+UC26 & Manage users and roles & new & Planned & Role exists in the schema\\
+UC27 & Manage semesters & new & Planned & \\
+UC28 & Manage courses and classes, assign lecturers & new & Planned & \\
+\end{longtblr}
+
+The competency view of the earlier UC4 is not counted: following the supervisor, knowledge tracing moves to the graduation project in HK262, and the intelligent feature of this semester is the course assistant (UC12).
+
+Figures~\ref{fig:uc-student}--\ref{fig:uc-admin} draw the use cases of each role. Implemented use cases have a solid border, partial ones a thick border and planned ones a dashed border. Log in (UC01) is included by every other use case and is omitted from the arrows for readability. A separate diagram and a full specification for each of the 28 use cases are being written and will be added in the next version of this report.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ucd/.style={ellipse, draw, fill=cyan!8, text width=5.0cm, minimum height=0.66cm, align=center, font=\scriptsize, inner sep=0.5pt},
+    ucpa/.style={ucd, very thick},
+    ucpl/.style={ucd, dashed, fill=gray!6},
+    act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=2.0cm, minimum height=0.75cm, font=\small\bfseries, align=center}]
+\draw[thick] (-4.4,-10.50) rectangle (4.4,1.00);
+\node[font=\small\bfseries] at (0,0.62) {E-Learning System: Student};
+\node[ucd] (n0) at (0,0.00) {UC01 Log in};
+\node[ucd] (n1) at (0,-0.90) {UC02 Log out};
+\node[ucpl] (n2) at (0,-1.80) {UC03 View and update profile};
+\node[ucd] (n3) at (0,-2.70) {UC04 View my classes};
+\node[ucd] (n4) at (0,-3.60) {UC05 View weekly timetable};
+\node[ucpa] (n5) at (0,-4.50) {UC06 View session content and materials};
+\node[ucd] (n6) at (0,-5.40) {UC07 Check in with a PIN};
+\node[ucd] (n7) at (0,-6.30) {UC08 View attendance history};
+\node[ucd] (n8) at (0,-7.20) {UC09 Take a quiz};
+\node[ucpl] (n9) at (0,-8.10) {UC10 View results and grades};
+\node[ucpa] (n10) at (0,-9.00) {UC11 View personal dashboard};
+\node[ucpl] (n11) at (0,-9.90) {UC12 Ask the course assistant};
+\node[act] (A) at (-6.8,-4.95) {Student};
+\foreach \u in {n0,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11} \draw (A.east) -- (\u.west);
+\end{tikzpicture}
+\caption{Use cases of the student role (with the common use cases UC01--UC03)}
+\label{fig:uc-student}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ucd/.style={ellipse, draw, fill=cyan!8, text width=5.0cm, minimum height=0.66cm, align=center, font=\scriptsize, inner sep=0.5pt},
+    ucpa/.style={ucd, very thick},
+    ucpl/.style={ucd, dashed, fill=gray!6},
+    act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=2.0cm, minimum height=0.75cm, font=\small\bfseries, align=center}]
+\draw[thick] (-4.4,-11.40) rectangle (4.4,1.00);
+\node[font=\small\bfseries] at (0,0.62) {E-Learning System: Lecturer};
+\node[ucd] (n0) at (0,0.00) {UC13 View the classes I teach};
+\node[ucpa] (n1) at (0,-0.90) {UC14 Import the class list};
+\node[ucd] (n2) at (0,-1.80) {UC15 View the students of a class};
+\node[ucpa] (n3) at (0,-2.70) {UC16 Manage sessions};
+\node[ucpl] (n4) at (0,-3.60) {UC17 Manage session materials};
+\node[ucd] (n5) at (0,-4.50) {UC18 Open and close PIN attendance};
+\node[ucd] (n6) at (0,-5.40) {UC19 Mark attendance manually};
+\node[ucd] (n7) at (0,-6.30) {UC20 View attendance of a session};
+\node[ucd] (n8) at (0,-7.20) {UC21 View class attendance statistics};
+\node[ucpa] (n9) at (0,-8.10) {UC22 View record of one student};
+\node[ucpl] (n10) at (0,-9.00) {UC23 Manage question bank};
+\node[ucpl] (n11) at (0,-9.90) {UC24 Create a quiz for a session};
+\node[ucpl] (n12) at (0,-10.80) {UC25 Enter and view grades};
+\node[act] (A) at (6.8,-5.40) {Lecturer};
+\foreach \u in {n0,n1,n2,n3,n4,n5,n6,n7,n8,n9,n10,n11,n12} \draw (A.west) -- (\u.east);
+\end{tikzpicture}
+\caption{Use cases of the lecturer role}
+\label{fig:uc-lecturer}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    ucd/.style={ellipse, draw, fill=cyan!8, text width=4.8cm, minimum height=0.95cm, align=center, font=\scriptsize, inner sep=1pt},
+    ucpl/.style={ucd, dashed, fill=gray!6},
+    act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=2.4cm, minimum height=0.75cm, font=\small\bfseries, align=center}]
+\draw[thick] (-4.0,-2.9) rectangle (4.0,1.3);
+\node[font=\small\bfseries] at (0,0.95) {E-Learning System: Administrator};
+\node[ucpl] (a) at (0, 0.0) {UC26 Manage users and roles};
+\node[ucpl] (b) at (0,-1.1) {UC27 Manage semesters};
+\node[ucpl] (c) at (0,-2.2) {UC28 Manage courses and classes, assign lecturers};
+\node[act] (ad) at (-6.8,-1.1) {Administrator};
+\foreach \u in {a,b,c} \draw (ad.east) -- (\u.west);
+\end{tikzpicture}
+\caption{Use cases of the administrator role}
+\label{fig:uc-admin}
+\end{figure}
+
+\subsection{Dashboard Requirements}
+\label{sec:dashboard-req}
+
+The supervisor also described what the two dashboards must show. Table~\ref{tab:dash-req} lists each item and compares it with the current system; the items that are missing are part of the work for the meeting of 6 December.
+
+\begin{table}[H]
+\centering
+\caption{Dashboard items requested by the supervisor and current state}
+\label{tab:dash-req}
+\begin{tblr}{colspec={Q[l,1.9cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Role & Item & Current state\\
+Student & Number of classes in the semester & Shown as course cards; no summary figure\\
+Student & Weekly timetable & Implemented\\
+Student & Sessions attended and missed, over all courses & Available per course; no total over all courses\\
+Student & Grade of each course & Missing: quiz scores are returned when a quiz is submitted but are not stored, and there is no grade component\\
+Lecturer & Attendance of each session & Implemented (chart over all sessions and live list)\\
+Lecturer & List of students & Implemented\\
+Lecturer & Number and percentage of absences per student & Computed by the API; the screen shows sessions attended and the rate\\
+Lecturer & Which sessions a student missed, with date and time & Missing: needs a record view per student\\
+Lecturer & Grades of the students & Missing\\
+\end{tblr}
+\end{table}
+
+Two observations follow. First, every attendance figure can already be computed from \code{attendance_records} and \code{course_sessions}, so the missing attendance items need new queries and screens but no change to the schema. Second, grades need new data: the result of each quiz attempt must be stored, and a course grade needs components with weights (for example quizzes, midterm and final exam) that the lecturer can enter or import. Section~\ref{sec:grade-design} describes this extension. The student dashboard is designed so that a summary across all courses can be added later without changing the per-course data.

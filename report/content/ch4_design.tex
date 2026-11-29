@@ -342,3 +342,105 @@ Concurrent class-list imports & Row lock in the trigger (Listing~\ref{lst:trigge
 \subsubsection{Residual Risk of the PIN}
 
 With 10\,000 possible PINs and two attempts per student and session, a single student who guesses distinct values has a probability of at most $2/10\,000 = 0.02\%$ of finding the PIN before being blocked. If $k$ students cooperate and each makes two distinct guesses, the probability grows to at most $2k/10\,000$; for $k=10$ it is 0.2\%. Two attempts leave room for one typing mistake; a student who fails twice asks the lecturer, who can check that the student is in the room before marking the attendance manually. The mechanism does not protect against a student who \emph{receives the PIN from a classmate who is present}; no PIN scheme can, and this is why the validity is kept short. For a stronger guarantee the system could add a second factor in the future, for example a code that rotates every few seconds on the lecturer's screen (Section~\ref{ch:plan}).
+
+\subsection{Design of Grades and Dashboards}
+\label{sec:grade-design}
+
+\subsubsection{Grades}
+
+The schema of the first version stores every answer in \code{quiz_interactions} but no result per attempt and no course grade, which is why the student cannot see a grade today (Table~\ref{tab:dash-req}). Three tables are added. Table~\ref{tab:grade-tables} lists them.
+
+\begin{table}[H]
+\centering
+\caption{Tables added for grades}
+\label{tab:grade-tables}
+\begin{tblr}{colspec={Q[l,3cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Table & Content & Main constraints\\
+\code{quiz_attempts} & One row per submitted quiz: student, quiz, score, number of questions, time of submission; the answers of the attempt keep their rows in \code{quiz_interactions} with a reference to the attempt & Score between 0 and the number of questions; the student must be enrolled in the class of the quiz\\
+\code{grade_items} & The grade components of a class, for example ``Quizzes'', ``Midterm'', ``Final exam'', each with a weight and a maximum score & Weights of a class sum to 100\%; unique name per class\\
+\code{grades} & The score of one student for one grade item, with the lecturer who entered it and the time & One row per student and item; score between 0 and the maximum of the item\\
+\end{tblr}
+\end{table}
+
+The ``Quizzes'' item can be filled automatically from \code{quiz_attempts} (for example the average of the best attempt of each quiz), while the midterm and final scores are entered by the lecturer or imported from a CSV file, in the same way as the class list. The course grade is the weighted sum of the items and is computed when it is read, so that a corrected score never leaves a stale total in the database. A student can read only his or her own rows; the authorization rule is the same as for attendance records.
+
+\subsubsection{Dashboards}
+
+Both dashboards are read-only views computed from existing tables. No figure is stored twice.
+
+\begin{itemize}
+    \item \textbf{Student dashboard.} One query per student returns, for each enrolled class of the active semester: the number of sessions that have taken place, the number of sessions attended, late, absent and excused, the attendance rate, the course grade when available, and the next session. The page shows the totals over all classes as figures at the top, the timetable of the week, and one row per course.
+    \item \textbf{Lecturer view of one student.} For a class and a student, the API returns every session that has taken place with its date, start and end time, room and the status of the student. A session that has ended without a record counts as absent, which is the rule already used by the class statistics. The page lists the missed sessions first and shows the percentage.
+\end{itemize}
+
+\subsection{Design of the Course Assistant (RAG)}
+\label{sec:rag-design}
+
+The course assistant answers questions of students about a course using only the materials of that course (UC12, FR20--FR21). The design follows the retrieval-augmented generation pipeline of Section~\ref{sec:rag-bg}. Figure~\ref{fig:rag} shows its two flows: materials are indexed when a lecturer uploads them, and questions are answered on demand.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    box/.style={rectangle, rounded corners=3pt, draw=teal!60!black, fill=teal!8, minimum width=2.45cm, minimum height=1.15cm, align=center, font=\scriptsize, text width=2.3cm},
+    gbox/.style={box, draw=violet!60!black, fill=violet!8},
+    data/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray, fill=gray!10, minimum height=1.2cm, minimum width=2.4cm, font=\scriptsize, align=center},
+    lab/.style={font=\scriptsize\bfseries, anchor=west},
+    >=stealth, node distance=0.45cm]
+\node[lab] at (-1.4,1.2) {Indexing (when a lecturer uploads a material)};
+\node[box] (u) at (0,0) {Upload\\PDF or slides};
+\node[box, right=of u] (x) {Extract text\\per page};
+\node[box, right=of x] (c) {Split into\\passages};
+\node[box, right=of c] (e) {Embed with\\BGE-M3};
+\node[data, below=0.9cm of e] (db) {PostgreSQL\\+ pgvector};
+\draw[->, thick] (u) -- (x); \draw[->, thick] (x) -- (c); \draw[->, thick] (c) -- (e); \draw[->, thick] (e) -- (db);
+\node[lab] at (-1.4,-2.75) {Answering (when a student asks)};
+\node[gbox] (q) at (0,-4.1) {Question of a student};
+\node[gbox, right=of q] (qe) {Embed the\\question};
+\node[gbox, right=of qe] (r) {Retrieve top passages\\of the student's classes};
+\node[gbox, right=of r] (t) {Similarity above threshold?};
+\node[gbox, below=0.8cm of t] (g) {Local model\\(Ollama) writes the answer with sources};
+\node[gbox, below=0.8cm of r] (no) {Reply: not covered by the course materials};
+\draw[->, thick] (q) -- (qe); \draw[->, thick] (qe) -- (r); \draw[->, thick] (r) -- (t);
+\draw[->, thick] (t) -- node[right, font=\scriptsize] {yes} (g);
+\draw[->, thick] (t.south west) -- node[above left, font=\scriptsize] {no} (no.north east);
+\draw[<->, dashed] (r.north) -- (db.south west);
+\end{tikzpicture}
+\caption{Indexing and answering flows of the course assistant}
+\label{fig:rag}
+\end{figure}
+
+\subsubsection{Indexing}
+
+When a lecturer uploads a material to a session (UC17), the back end stores the file and asks the AI service to index it. The service extracts the text page by page, splits it into passages of a few hundred words with a small overlap so that a definition is not cut in half, and computes one vector per passage with BGE-M3. Each passage is stored with its text, its vector, the session, the material and the page number, so that an answer can cite ``Session 7, slides, page 12''. Deleting a material deletes its passages. Material files that contain only images (scanned pages) produce no text and are reported to the lecturer instead of being indexed silently.
+
+\subsubsection{Answering}
+
+\begin{enumerate}
+    \item The back end checks the token of the student and the class of the question, so that the assistant only searches the materials of classes in which the student is enrolled. This reuses the authorization of the rest of the API.
+    \item The AI service embeds the question and retrieves the passages whose vectors are closest to it.
+    \item If even the closest passage is below a similarity threshold, the service replies that the course materials do not cover the question and does not call the language model. This gives a fast and predictable answer for questions outside the course and is the main protection against answers from general knowledge (FR21). The threshold is tuned on the evaluation set of Section~\ref{sec:rag-eval}.
+    \item Otherwise the passages are given to the language model with instructions to answer only from them, to answer in the language of the question, to say so when the passages are not sufficient, and to cite the passages used.
+    \item The answer is streamed to the browser as it is generated, and the question, the answer, the cited passages and the response time are stored for evaluation and for statistics.
+\end{enumerate}
+
+\subsubsection{Choice of Models and Deployment}
+
+For the demonstration of this semester, both models run on the machine of the system. Table~\ref{tab:rag-choice} summarizes the decision taken by the team on 29 November 2026.
+
+\begin{table}[H]
+\centering
+\caption{Models of the course assistant and reasons}
+\label{tab:rag-choice}
+\begin{tblr}{colspec={Q[l,2.4cm]Q[l,3.6cm]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Component & Choice & Reason\\
+Embedding model & BGE-M3, run locally in the AI service & Multilingual, suited to Vietnamese text with English terms; computed once per passage and once per question, which is fast enough without a GPU\\
+Language model & Qwen2.5 Instruct served by Ollama; the 3B or 7B size is chosen after measuring speed and answer quality & Course materials and questions stay inside the system, as required by the supervisor; the demonstration does not depend on the network or on usage quotas; no cost\\
+Vector store & pgvector in the existing PostgreSQL database & No additional service; passages share the transactions and access rules of the rest of the data\\
+\end{tblr}
+\end{table}
+
+The main cost of this choice is speed: on a laptop without a dedicated GPU, a model of several billion parameters writes only a few words per second, so a full answer can take tens of seconds. The design limits the effect in three ways: answers are streamed, their length is limited, and out-of-scope questions are answered without calling the model at all. The AI service calls the language model through one small interface whose provider and model name are read from the configuration file. If a later version needs faster or better answers, for example in the graduation project, the model can be replaced by a hosted one without changing the retrieval, the database or the user interface.
+
+\subsubsection{Data Added to the Schema}
+
+Two tables are added: \code{document_chunks} (material, session, page, passage text, vector of 1024 dimensions) and \code{chat_messages} (student, class, question, answer, cited passages, response time, time of the question). The PostgreSQL image of the project is replaced by an image that contains the pgvector extension; the rest of the schema is unchanged.

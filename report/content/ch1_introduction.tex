@@ -33,21 +33,24 @@ The specific objectives of Phase~1 are to:
     \item design a three-tier architecture and a relational schema in third normal form (3NF);
     \item implement a REST API with authentication, authorization and the attendance mechanism;
     \item implement a front-end prototype that follows the BKeL visual identity;
+    \item add a course assistant that answers questions of students from the materials of their courses only, using retrieval-augmented generation;
+    \item provide dashboards with attendance and grades for students and lecturers;
     \item prepare a realistic dataset for one pilot course, \emph{Data Structures and Algorithms} (CO2003), including a fifteen-session outline and a labeled bank of forty multiple-choice questions;
     \item document the design, the known limitations and a plan for the next semester.
 \end{itemize}
 
-\paragraph{Scope.} The pilot course is CO2003 (4 credits), class CC01, in the active semester HK261. The report covers: authentication and roles, schedule and timetable, session materials, PIN-based attendance, enrollment and attendance statistics, and the question bank. It does \emph{not} cover payment, grading workflows, a forum, or integration with the real HCMUT CAS server; login uses the system's own accounts with the HCMUT e-mail.
+\paragraph{Scope.} The pilot course is CO2003 (4 credits), class CC01, in the active semester HK261. The report covers: authentication and roles, schedule and timetable, session materials, PIN-based attendance, enrollment and attendance statistics, and the question bank. It also covers grades per course, the dashboards and the course assistant, which are in progress. It does \emph{not} cover payment, a forum, or integration with the real HCMUT CAS server; login uses the system's own accounts with the HCMUT e-mail.
 
 \subsection{Contributions}
 
 The main contributions of the first phase are:
 
 \begin{enumerate}
-    \item a \textbf{use-case model} of seven use cases, of which UC5--UC7 (sessions and timetable, PIN attendance, attendance statistics) are specified in full detail;
+    \item a \textbf{use-case model} of seven use cases, of which UC5--UC7 (sessions and timetable, PIN attendance, attendance statistics) are specified in full detail, refined into an inventory of 28 use cases for three roles with their implementation status;
     \item a \textbf{fourteen-table relational schema} with composite foreign keys, check constraints, partial unique indexes and a row-locking trigger that guarantees class capacity even when class lists are imported concurrently;
     \item a \textbf{PIN attendance protocol} that combines a cryptographically secure random generator, a short expiry, a background sweep, a constant-time comparison, one record per student and session, and rate limiting;
     \item a \textbf{front-end prototype} with 100\% vector icons, light and dark themes, and the pages ``My courses'', ``Sessions'', ``Attendance'', ``Timetable'', ``Statistics'' and ``Quiz'';
+    \item the \textbf{design of a course assistant} based on retrieval-augmented generation that runs entirely on the machine of the system;
     \item a \textbf{pilot dataset} for CO2003: fifteen sessions, eleven skill labels and forty questions with answers and explanations.
 \end{enumerate}
 
@@ -85,8 +88,10 @@ No. & Date & Content & Status\\
 2 & 11/10/2026 & Survey of background material and the plan of the system & Done\\
 3 & 25/10/2026 & Initial architecture, four core use cases; feedback: strengthen the database and add university-level LMS features & Done\\
 4 & 10/11/2026 & Database ERD (14 tables), pilot course CO2003 (15 sessions, timetable, PIN attendance, statistics) on the BKeL-style portal & Done\\
-5 & 22/11/2026 & Review of the report draft and of the completed system (report milestones: at least 30 pages on 15/11) & Planned\\
-6--7 & 12/2026 & Testing, refinement and report revision (at least 50 pages on 30/11 and 70 pages on 15/12) & Planned\\
-8 & 31/12/2026 & Final defense of the specialized project (CO4029) & Planned\\
+5 & 22/11/2026 & System connected to the API, PIN attendance demonstration; feedback: course assistant (RAG) this semester, knowledge tracing in HK262, count every use case, dashboards & Done\\
+6 & 06/12/2026 & All basic functions by role, dashboards, design of the course assistant (report of at least 50 pages on 30/11) & Planned\\
+7 & 13/12/2026 & First version of the course assistant & Planned\\
+8--9 & 20/12 and 27/12/2026 & Presentations (report of at least 70 pages on 15/12) & Planned\\
+10 & Early 01/2027 & Official defense of the specialized project (CO4029) & Planned\\
 \end{tblr}
 \end{table}
