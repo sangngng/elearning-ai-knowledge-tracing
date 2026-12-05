@@ -9,7 +9,7 @@ const frontendDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '
 const repoDir = path.resolve(frontendDir, '..')
 const evidenceDir = path.join(repoDir, 'docs', 'testing', 'evidence')
 // The UI talks to the real API: start the backend with the demo data first
-// (scripts\\start-dev.bat, then scripts\\load-demo-data.bat). The backend allows
+// (scripts\\start-dev.bat, then scripts\\refresh-demo.bat). The backend allows
 // http://localhost:3010 by default (CORS_ORIGIN).
 const baseUrl = 'http://localhost:3010'
 const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080'

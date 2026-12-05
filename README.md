@@ -14,7 +14,7 @@ Nền tảng quản lý học tập (LMS) theo phong cách BKeL của ĐH Bách 
 Yêu cầu: **Docker Desktop** (chờ dòng "Engine running") và **Node.js LTS**.
 
 1. Nhấp đúp `scripts\start-dev.bat`. File này bật PostgreSQL và Adminer, tạo `.env`, cài thư viện, mở backend và frontend, rồi mở trình duyệt.
-2. Nhấp đúp `scripts\load-demo-data.bat` để nạp nhanh dữ liệu minh họa, hoặc dùng seed chính thức: `cd backend && npm ci && npm run seed`.
+2. Nhấp đúp `scripts\refresh-demo.bat` để nạp nhanh dữ liệu minh họa và slide bài giảng (cần Docker chạy; lệnh này xóa sạch và tạo lại database), hoặc dùng seed chính thức: `cd backend && npm ci && npm run seed`.
 3. Xem database: `http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning`, mật khẩu `postgres`.
 
 | Cổng | Dịch vụ | Địa chỉ |
@@ -26,7 +26,7 @@ Yêu cầu: **Docker Desktop** (chờ dòng "Engine running") và **Node.js LTS*
 | 8000 | AI service BKT (tùy chọn) | chạy riêng bằng FastAPI; xem `ai_service/README.md` |
 | 11434 | Ollama (tùy chọn) | bật bằng `docker compose --profile ollama up -d ollama` |
 
-Các file khác trong `scripts\`: `stop-dev.bat` (tắt, giữ dữ liệu), `reset-db.bat` (xóa sạch dữ liệu, hỏi xác nhận).
+Các file khác trong `scripts\`: `stop-dev.bat` (tắt, giữ dữ liệu), `refresh-demo.bat` (xóa sạch database rồi nạp lại dữ liệu demo và slide, không hỏi xác nhận).
 
 ## 2. Chạy bằng lệnh (mọi hệ điều hành)
 
@@ -55,14 +55,14 @@ Docker compose có các nhóm dịch vụ:
 
 ## 3. Tài khoản và dữ liệu mẫu
 
-Môn đang triển khai đầu tiên là CO2003 (Cấu trúc dữ liệu và Giải thuật). Cơ sở dữ liệu đã hỗ trợ nhiều môn và nhiều lớp; giao diện hiện mới hiển thị CO2003 và mỗi lớp giới hạn 10 buổi (9 chương và một buổi ôn tập). Sau `load-demo-data.bat` có 1 giảng viên, 8 sinh viên, lớp CC01 của CO2003 với 10 buổi, 10 kỹ năng, 48 câu hỏi. Mật khẩu mọi tài khoản mẫu: `Demo@2026`.
+Môn đang triển khai đầu tiên là CO2003 (Cấu trúc dữ liệu và Giải thuật). Cơ sở dữ liệu đã hỗ trợ nhiều môn và nhiều lớp; giao diện hiện mới hiển thị CO2003 và mỗi lớp giới hạn 10 buổi (9 chương và một buổi ôn tập). Sau `refresh-demo.bat` có 1 giảng viên, 8 sinh viên, lớp CC01 của CO2003 với 10 buổi, 10 kỹ năng, 48 câu hỏi. Mật khẩu mọi tài khoản mẫu: `Demo@2026`.
 
 | Vai trò | Email |
 |---|---|
 | Giảng viên | a.nguyen@hcmut.edu.vn |
 | Sinh viên | b.nguyen@hcmut.edu.vn (và c.tran, d.le, e.pham, f.hoang, g.vu, h.do, k.ngo cùng đuôi @hcmut.edu.vn) |
 
-Lệnh seed chính thức là `cd backend && npm run seed`; xem `backend/README.md`. Giao diện web lấy toàn bộ dữ liệu từ API (xem `frontend/README.md`); `scripts\load-demo-data.bat` nạp thêm lịch sử điểm danh 7 buổi đã học, kết quả quiz buổi 1-6 và bảng điểm (chuyên cần, quiz, bài tập lớn, giữa kỳ; cuối kỳ chưa có điểm) để các trang thống kê và điểm có số liệu.
+Lệnh seed chính thức là `cd backend && npm run seed`; xem `backend/README.md`. Giao diện web lấy toàn bộ dữ liệu từ API (xem `frontend/README.md`); `scripts\refresh-demo.bat` nạp thêm lịch sử điểm danh 7 buổi đã học, kết quả quiz buổi 1-6 và bảng điểm (chuyên cần, quiz, bài tập lớn, giữa kỳ; cuối kỳ chưa có điểm) để các trang thống kê và điểm có số liệu.
 
 ## 4. Kiến trúc và cấu trúc thư mục
 
@@ -120,5 +120,5 @@ Lộ trình, mốc họp GVHD và cổng chất lượng: `management/ROADMAP.md
 | Adminer báo "Connection refused" | Ô System đang là MySQL: mở bằng đường dẫn ở mục 1, hoặc chọn PostgreSQL. |
 | Backend báo `Missing required environment variable: JWT_SECRET` | Chưa tạo `backend/.env` hoặc chưa đặt `JWT_SECRET`. |
 | `npm` bị chặn vì "running scripts is disabled" | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, hoặc dùng `npm.cmd`. |
-| Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã nạp: chạy `scripts\reset-db.bat` rồi nạp lại. |
+| Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã nạp: chạy lại `scripts\refresh-demo.bat` (tự xóa và nạp lại). |
 | Cần database sạch | `docker compose down -v` rồi `docker compose up -d` (xóa toàn bộ dữ liệu). |

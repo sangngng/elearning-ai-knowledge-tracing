@@ -11,7 +11,7 @@
 | UC03 | Xem và cập nhật hồ sơ | Chưa | Chưa | Chỉ có `GET /api/me` (dùng để khôi phục phiên). Nút "Hồ sơ cá nhân" trong `Shell.jsx` chỉ hiện thông báo "sẽ có ở phiên bản tiếp theo". Không có API cập nhật. | Bấm menu tài khoản |
 | UC04 | Xem danh sách lớp của tôi | Có | Có | `GET /api/classes`; `DashboardView`, `MyCoursesView`. | Đăng nhập sinh viên, mở Khóa học của tôi |
 | UC05 | Xem thời khóa biểu theo tuần | Có | Có | `GET /api/schedule`; `TimetableTab` có lưới tiết, nút tuần trước/sau/tuần này. Giảng viên cũng dùng được (xem mục 3). | Mở tab Thời khóa biểu, chuyển tuần |
-| UC06 | Xem nội dung và tài liệu buổi học | Một phần | Có (cần đã nạp tài liệu) | `GET /api/classes/:id/sessions` trả `materials`; `GET /api/materials/:id/download`; `SessionMaterials`. Dữ liệu nạp bằng `scripts/load-materials.bat`. | Chạy load-materials, mở một buổi và bấm tài liệu |
+| UC06 | Xem nội dung và tài liệu buổi học | Một phần | Có (cần đã nạp tài liệu) | `GET /api/classes/:id/sessions` trả `materials`; `GET /api/materials/:id/download`; `SessionMaterials`. Dữ liệu nạp bằng `scripts/refresh-demo.bat`. | Chạy load-materials, mở một buổi và bấm tài liệu |
 | UC07 | Điểm danh bằng PIN | Có | Có | `POST .../attendance/check-in`; `PinModal`; khóa sau 2 lần sai; test trong `backend/tests/attendance.test.ts`. | Giảng viên mở PIN, sinh viên nhập đúng, thử nhập sai 2 lần |
 | UC08 | Xem lịch sử điểm danh và tỷ lệ từng môn | Có | Có | `StudentAttendance` (biểu đồ tròn, lịch sử, %); dùng `my_attendance` từ `/api/schedule`. | Mở tab Điểm danh của sinh viên |
 | UC09 | Làm bài quiz | Có | Có | `QuizModal` gọi `POST /api/quizzes/:id/submit`; lưu `quiz_interactions` và `quiz_submissions`. | Làm một quiz, xem điểm |
