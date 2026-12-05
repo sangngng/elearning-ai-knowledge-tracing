@@ -1,5 +1,6 @@
 {
   "institution": "Ho Chi Minh City University of Technology (HCMUT)",
+  "campus": "Campus 1, 268 Ly Thuong Kiet, District 10 (pilot rooms use the building-room form, e.g. B4-301)",
   "period_length_minutes": 50,
   "break_minutes": 10,
   "first_period_start": "06:00",

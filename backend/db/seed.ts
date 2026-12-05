@@ -138,7 +138,7 @@ async function seed() {
     const courseId = courseResult.rows[0].id
     const classResult = await client.query(
       `INSERT INTO course_classes (course_id, semester_id, class_code, instructor_id, max_capacity, default_room)
-       VALUES ($1, $2, 'CC01', $3, 60, 'H6-302')
+       VALUES ($1, $2, 'CC01', $3, 60, 'B4-301')
        ON CONFLICT (semester_id, class_code) DO UPDATE SET course_id = EXCLUDED.course_id,
          instructor_id = EXCLUDED.instructor_id, max_capacity = EXCLUDED.max_capacity,
          default_room = EXCLUDED.default_room

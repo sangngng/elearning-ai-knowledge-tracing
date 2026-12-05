@@ -1,21 +1,21 @@
 # CO2003 – Data Structures and Algorithms: 10-Session Outline & Question Bank
 
-Sample data for the pilot course. The course follows the nine chapters of the CO2003 lecture slides, one chapter per session, and ends with a review session. The schedule (Tuesday, periods 2-4, 07:00–09:50, room H6-302) is a sample value; the actual date of each session is computed from the semester start date and the `week` field when loading into `course_sessions`.
+Sample data for the pilot course. The course follows the nine chapters of the CO2003 lecture slides, one chapter per session, and ends with a review session. The schedule (Tuesday, periods 2-4, 07:00–09:50, room B4-301) is a sample value; the actual date of each session is computed from the semester start date and the `week` field when loading into `course_sessions`.
 
 ## 1. 10-Session Outline
 
 | Session | Title | Skill code | Objective | Room | Sample schedule |
 |---|---|---|---|---|---|
-| 1 | Basic Concepts, Recursion and Algorithm Complexity | DSA-COMPLEXITY | Understand the basic concepts of data structures, write and analyze recursive functions, and compute the Big-O complexity of simple code | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 2 | Lists (Part 1): Array List and Singly Linked List | DSA-LINKEDLIST | Implement an array list and a singly linked list with insertion, deletion and search | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 3 | Lists (Part 2): Doubly and Circular Linked Lists, Stack and Queue | DSA-STACK | Implement doubly and circular linked lists, then use them to build a stack (LIFO) and a queue (FIFO) and apply both | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 4 | Sorting | DSA-SORT | Compare sorting algorithms (selection, insertion, merge, quick) by complexity | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 5 | Tree Concepts, Binary Trees and Binary Search Trees | DSA-TREE | Learn tree terminology and traversals; implement insertion, deletion and search on a BST and understand the degenerate case | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 6 | Advanced BST: AVL Tree and Splay Tree | DSA-TREE | Understand the AVL balance condition, perform rotations, and know how a splay tree adapts to access | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 7 | Multiway Trees and B-Trees | DSA-TREE | Understand multiway search trees and how a B-tree keeps all leaves at the same level | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 8 | Searching and Hash Tables | DSA-HASH | Understand hash functions, collisions and how to resolve them, and compare searching methods | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 9 | Graphs | DSA-GRAPH | Represent graphs (adjacency matrix, adjacency list) and traverse them with BFS and DFS | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
-| 10 | Review | – | Review the nine chapters of the course and prepare for the exams | H6-302 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 1 | Basic Concepts, Recursion and Algorithm Complexity | DSA-COMPLEXITY | Understand the basic concepts of data structures, write and analyze recursive functions, and compute the Big-O complexity of simple code | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 2 | Lists (Part 1): Array List and Singly Linked List | DSA-LINKEDLIST | Implement an array list and a singly linked list with insertion, deletion and search | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 3 | Lists (Part 2): Doubly and Circular Linked Lists, Stack and Queue | DSA-STACK | Implement doubly and circular linked lists, then use them to build a stack (LIFO) and a queue (FIFO) and apply both | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 4 | Sorting | DSA-SORT | Compare sorting algorithms (selection, insertion, merge, quick) by complexity | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 5 | Tree Concepts, Binary Trees and Binary Search Trees | DSA-TREE | Learn tree terminology and traversals; implement insertion, deletion and search on a BST and understand the degenerate case | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 6 | Advanced BST: AVL Tree and Splay Tree | DSA-TREE | Understand the AVL balance condition, perform rotations, and know how a splay tree adapts to access | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 7 | Multiway Trees and B-Trees | DSA-TREE | Understand multiway search trees and how a B-tree keeps all leaves at the same level | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 8 | Searching and Hash Tables | DSA-HASH | Understand hash functions, collisions and how to resolve them, and compare searching methods | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 9 | Graphs | DSA-GRAPH | Represent graphs (adjacency matrix, adjacency list) and traverse them with BFS and DFS | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
+| 10 | Review | – | Review the nine chapters of the course and prepare for the exams | B4-301 | Tuesday, Periods 2-4 (07:00–09:50) |
 
 Sessions 7 and 10 have no quiz questions yet.
 
