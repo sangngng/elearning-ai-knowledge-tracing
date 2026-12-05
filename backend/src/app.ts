@@ -15,7 +15,14 @@ export function createApp() {
   app.get('/health', (_req, res) => res.json({ status: 'ok' }))
   app.use(apiRouter)
   app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
-    const databaseError = error as { code?: string; message?: string }
+    const databaseError = error as { code?: string; message?: string; name?: string; status?: number }
+    if (databaseError?.name === 'MulterError') {
+      const status = databaseError.code === 'LIMIT_FILE_SIZE' ? 413 : 400
+      return res.status(status).json({ error: databaseError.message })
+    }
+    if (databaseError?.status && databaseError.status >= 400 && databaseError.status < 500) {
+      return res.status(databaseError.status).json({ error: databaseError.message })
+    }
     if (databaseError?.code === '23505') return res.status(409).json({ error: 'A record with these values already exists' })
     if (databaseError?.code === '23514' && databaseError.message === 'Class capacity has been reached') {
       return res.status(409).json({ error: 'Class capacity has been reached' })

@@ -17,7 +17,7 @@ The team follows an incremental process with iterations that end at a meeting wi
 \begin{tblr}{colspec={Q[l,2.4cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
 Iteration & Input & Main decisions and results\\
 Meetings 1--2 & Project outline; survey of background material & Three-tier architecture; PostgreSQL; Next.js and Express with TypeScript; roles student, instructor, admin\\
-Meeting 3 & Supervisor: the system must be a complete university LMS first & Add semesters, course classes, enrollments, 15 sessions, session materials, PIN attendance (UC5--UC7); database schema with 14 tables\\
+Meeting 3 & Supervisor: the system must be a complete university LMS first & Add semesters, course classes, enrollments, 15 sessions, session materials, PIN attendance (UC5--UC7); database schema with 19 tables\\
 Meeting 4 & Prototype review & BKeL-style interface; login page separating the lecturer and student roles; pilot course CO2003; statistics page\\
 \end{tblr}
 \end{table}
@@ -47,7 +47,7 @@ The ``pipeline'' of the system is the path that data follow from the moment a le
 \node[stage, right=of s3] (s4) {\textbf{4. Aggregate}\\attendance and quiz records};
 \node[stage, right=of s4] (s5) {\textbf{5. Report}\\statistics for lecturer};
 \draw[->, thick] (s1) -- (s2); \draw[->, thick] (s2) -- (s3); \draw[->, thick] (s3) -- (s4); \draw[->, thick] (s4) -- (s5);
-\node[data, below=1.1cm of s3] (db) {PostgreSQL\\(14 tables)};
+\node[data, below=1.1cm of s3] (db) {PostgreSQL\\(19 tables, pgvector)};
 \draw[<->, dashed] (s1.south) |- ([yshift=2pt]db.west);
 \draw[<->, dashed] (s2.south) |- ([yshift=-4pt]db.west);
 \draw[<->, dashed] (s3.south) -- (db.north);
@@ -88,7 +88,7 @@ Figure~\ref{fig:arch} shows the architecture. The browser runs the Next.js appli
 \node[box, fill=orange!10] (att) at (4.4,-0.6) {Attendance service\\(PIN, check-in, summary)};
 \node[box, fill=orange!10] (quiz) at (0,-2.3) {Quiz service\\(questions, interactions)};
 \node[tier, fit=(auth)(acad)(att)(quiz), label={[font=\scriptsize\bfseries, gray]above:Application tier --- Express, TypeScript, REST/JSON}] {};
-\node[box, fill=green!8, text width=10cm] (db) at (0,-5.2) {PostgreSQL 15: 14 tables, constraints, trigger, indexes};
+\node[box, fill=green!8, text width=10cm] (db) at (0,-5.2) {PostgreSQL 15 with pgvector: 19 tables, constraints, triggers, indexes};
 \node[tier, fit=(db), label={[font=\scriptsize\bfseries, gray]above:Persistence tier}] {};
 \draw[<->, thick] (5.5,1.75) -- node[right=3pt, font=\scriptsize]{HTTPS, JSON, JWT} (5.5,0.3);
 \draw[<->, thick] (5.5,-3.15) -- node[right=3pt, font=\scriptsize]{SQL (parameterized)} (5.5,-4.35);
@@ -171,7 +171,7 @@ The window of a session is a small state machine (Figure~\ref{fig:state}). The \
 
 \subsubsection{Entity-Relationship Diagram}
 
-Figure~\ref{fig:erd} shows the ERD of the schema. It has fourteen tables: \code{semesters}, \code{courses}, \code{course_classes}, \code{enrollments}, \code{course_sessions}, \code{session_materials}, \code{attendance_records}, \code{attendance_pin_attempts}, \code{users}, \code{skills}, \code{quizzes}, \code{questions}, \code{quiz_interactions} and \code{schema_version}.
+Figure~\ref{fig:erd} shows the ERD of the schema. The core schema in the figure has fourteen tables (five more were added in December for grades and the course assistant, see Sections~\ref{sec:grade-design} and~\ref{sec:rag-design}): \code{semesters}, \code{courses}, \code{course_classes}, \code{enrollments}, \code{course_sessions}, \code{session_materials}, \code{attendance_records}, \code{attendance_pin_attempts}, \code{users}, \code{skills}, \code{quizzes}, \code{questions}, \code{quiz_interactions} and \code{schema_version}.
 
 \begin{figure}[H]
 \centering
@@ -348,7 +348,7 @@ With 10\,000 possible PINs and two attempts per student and session, a single st
 
 \subsubsection{Grades}
 
-The schema of the first version stores every answer in \code{quiz_interactions} but no result per attempt and no course grade, which is why the student cannot see a grade today (Table~\ref{tab:dash-req}). Three tables are added. Table~\ref{tab:grade-tables} lists them.
+The schema of the first version stores every answer in \code{quiz_interactions} but no result per attempt and no course grade, which is why the student cannot see a grade today (Table~\ref{tab:dash-req}). Three tables are added; they were implemented in the week of 30 November. Table~\ref{tab:grade-tables} lists them.
 
 \begin{table}[H]
 \centering
@@ -356,13 +356,13 @@ The schema of the first version stores every answer in \code{quiz_interactions} 
 \label{tab:grade-tables}
 \begin{tblr}{colspec={Q[l,3cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
 Table & Content & Main constraints\\
-\code{quiz_attempts} & One row per submitted quiz: student, quiz, score, number of questions, time of submission; the answers of the attempt keep their rows in \code{quiz_interactions} with a reference to the attempt & Score between 0 and the number of questions; the student must be enrolled in the class of the quiz\\
-\code{grade_items} & The grade components of a class, for example ``Quizzes'', ``Midterm'', ``Final exam'', each with a weight and a maximum score & Weights of a class sum to 100\%; unique name per class\\
-\code{grades} & The score of one student for one grade item, with the lecturer who entered it and the time & One row per student and item; score between 0 and the maximum of the item\\
+\code{quiz_submissions} & One row per submitted quiz: student, quiz, score, number of questions, time of submission; the answers of the attempt keep their rows in \code{quiz_interactions} with a reference to the attempt & Score between 0 and the number of questions; the student must be enrolled in the class of the quiz\\
+\code{grade_components} & The grade components of a class, for example ``Quizzes'', ``Midterm'', ``Final exam'', each with a weight and a maximum score & Weights of a class sum to 100\%; unique name per class\\
+\code{grade_entries} & The score of one student for one grade item, with the lecturer who entered it and the time & One row per student and item; score between 0 and the maximum of the item\\
 \end{tblr}
 \end{table}
 
-The ``Quizzes'' item can be filled automatically from \code{quiz_attempts} (for example the average of the best attempt of each quiz), while the midterm and final scores are entered by the lecturer or imported from a CSV file, in the same way as the class list. The course grade is the weighted sum of the items and is computed when it is read, so that a corrected score never leaves a stale total in the database. A student can read only his or her own rows; the authorization rule is the same as for attendance records.
+The ``Quizzes'' item can be filled automatically from \code{quiz_submissions} (for example the average of the best attempt of each quiz), while the midterm and final scores are entered by the lecturer or imported from a CSV file, in the same way as the class list. The course grade is the weighted sum of the items and is computed when it is read, so that a corrected score never leaves a stale total in the database. A student can read only his or her own rows; the authorization rule is the same as for attendance records.
 
 \subsubsection{Dashboards}
 
@@ -443,4 +443,4 @@ The main cost of this choice is speed: on a laptop without a dedicated GPU, a mo
 
 \subsubsection{Data Added to the Schema}
 
-Two tables are added: \code{document_chunks} (material, session, page, passage text, vector of 1024 dimensions) and \code{chat_messages} (student, class, question, answer, cited passages, response time, time of the question). The PostgreSQL image of the project is replaced by an image that contains the pgvector extension; the rest of the schema is unchanged.
+Two tables are added: \code{document_chunks} (material, session, page, passage text, vector of 1024 dimensions) and \code{chat_history} (student, class, question, answer, cited passages, response time, time of the question). The PostgreSQL image of the project is replaced by an image that contains the pgvector extension; the rest of the schema is unchanged.

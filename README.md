@@ -23,7 +23,8 @@ Yêu cầu: **Docker Desktop** (chờ dòng "Engine running") và **Node.js LTS*
 | 8080 | Backend API | http://localhost:8080/health |
 | 8081 | Adminer (xem database) | đường dẫn ở bước 3 |
 | 5432 | PostgreSQL 15 | `postgres` / `postgres` / `elearning` |
-| 8000 | AI service (tùy chọn) | chỉ chạy khi bật profile `ai` |
+| 8000 | AI service BKT (tùy chọn) | chạy riêng bằng FastAPI; xem `ai_service/README.md` |
+| 11434 | Ollama (tùy chọn) | bật bằng `docker compose --profile ollama up -d ollama` |
 
 Các file khác trong `scripts\`: `stop-dev.bat` (tắt, giữ dữ liệu), `reset-db.bat` (xóa sạch dữ liệu, hỏi xác nhận).
 
@@ -46,10 +47,11 @@ npm ci
 npm run dev
 ```
 
-Docker compose có ba nhóm dịch vụ:
+Docker compose có các nhóm dịch vụ:
 - Mặc định: `postgres`, `adminer`.
 - `--profile app`: backend và frontend dạng container. Chạy `docker compose --profile app up -d --build`.
-- `--profile ai`: dịch vụ AI (chưa có Dockerfile; hiện chạy bằng `python ai_service/api/main.py`).
+- `--profile ollama`: máy chủ mô hình ngôn ngữ Ollama. Sau đó kéo model bằng `docker compose exec ollama ollama pull qwen2.5:3b`.
+- PostgreSQL dùng image pgvector cho các vector embedding 1024 chiều.
 
 ## 3. Tài khoản và dữ liệu mẫu
 
@@ -70,7 +72,7 @@ Ba tầng: Frontend (Next.js 14) gọi Backend (Express, TypeScript) qua REST, B
 .
 ├── backend/          REST API
 │   ├── src/          server.ts, app.ts, config/, middleware/, routes/ (auth, academic, quizzes)
-│   └── db/           schema.sql (14 bảng, nguồn duy nhất), schema.dbml
+│   └── db/           schema.sql (19 bảng, nguồn duy nhất), schema.dbml
 ├── frontend/         Cổng BKeL (Next.js 14, React)
 ├── ai_service/       Dịch vụ AI: baseline BKT, dữ liệu ASSISTments mẫu
 ├── docs/             requirements/, architecture/, database/, diagrams/, data/ (dữ liệu môn học)

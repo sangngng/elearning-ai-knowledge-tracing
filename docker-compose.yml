@@ -3,10 +3,11 @@
 # http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning  (password: postgres).
 # Application containers are opt-in profiles and need the Dockerfiles from task S1-4:
 #   docker compose --profile app up -d --build
-#   docker compose --profile ai up -d --build      (AI lane, see management/ROADMAP.md section 5)
+#   docker compose --profile ollama up -d ollama
+#   docker compose exec ollama ollama pull qwen2.5:3b
 services:
   postgres:
-    image: postgres:15-alpine
+    image: pgvector/pgvector:pg15
     container_name: elearning_postgres
     restart: unless-stopped
     environment:
@@ -49,11 +50,14 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/elearning
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-any-shared-deployment}
       CORS_ORIGIN: http://localhost:3000
+      MATERIAL_STORAGE_DIR: /app/uploads
     ports:
       - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
+    volumes:
+      - backend_materials:/app/uploads
 
   frontend:
     profiles: ["app"]
@@ -77,5 +81,16 @@ services:
     ports:
       - "8000:8000"
 
+  ollama:
+    image: ollama/ollama:latest
+    container_name: elearning_ollama
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./.local/ollama:/root/.ollama
+
 volumes:
   postgres_data:
+  backend_materials:

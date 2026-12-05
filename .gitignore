@@ -30,6 +30,10 @@ yarn-error.log*
 
 # Database data
 postgres_data/
+.local/
+.task-npm-cache/
+.task-test-uploads/
+uploads/
 
 # OS and Editor
 .DS_Store

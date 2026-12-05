@@ -1,6 +1,6 @@
 # E-Learning AI Backend
 
-Express/TypeScript API for PostgreSQL (14 tables). The database covers semesters, course classes, enrollments, 15-session schedules, attendance PINs, session materials, and session-linked quiz telemetry.
+Express/TypeScript API for PostgreSQL with pgvector (19 tables). The database covers academic schedules, class enrollment, attendance, private course files, grade components and entries, quiz submissions, and RAG document/chat storage.
 
 ## Database setup
 
@@ -22,7 +22,8 @@ src/
   app.ts              CORS, JSON parser, health check, error handler
   config/             env.ts (environment) and database.ts (pg pool)
   middleware/auth.ts  authenticate and requireRoles
-  routes/             index.ts, auth.ts, academic.ts, quizzes.ts
+  services/access.ts  class ownership and enrollment checks shared by routes
+  routes/             academic, dashboard, grades, materials, quizzes, sessions
 ```
 
 ## Main endpoints
@@ -34,17 +35,36 @@ src/
 - `POST /api/classes/:classId/enrollments/import` — instructor of the class (or admin) imports the class list from the university registration system, body `{ "emails": ["b.nguyen@hcmut.edu.vn", ...] }` (1–500). All or nothing; returns `added`, `alreadyEnrolled`, `notFound`. The database capacity trigger rejects an import that would exceed `max_capacity` (409), also under concurrent imports. Students cannot enroll themselves.
 - `POST /api/classes/:classId/sessions` — instructor creates one session (`sessionNumber` 1–15).
 - `POST /api/classes/:classId/sessions/bulk` — instructor creates exactly sessions 1 through 15 transactionally.
+- `PUT /api/sessions/:sessionId`, `DELETE /api/sessions/:sessionId` — assigned instructor edits or deletes a session; deletion returns 409 if attendance exists.
+- `POST /api/sessions/:sessionId/materials` — multipart field `file` (PDF/PPTX, max 25 MB) and optional `title`; only the assigned instructor/admin may upload. Files are stored in private storage, not served as static files.
+- `GET /api/sessions/:sessionId/materials`, `GET /api/materials/:materialId/download` — enrolled students and class instructor may list/download materials.
+- `DELETE /api/materials/:materialId` — assigned instructor/admin only; removes the database row and stored file.
 - `POST /api/sessions/:sessionId/attendance/open` — instructor opens PIN check-in; valid 1 minute by default (`durationMinutes` 1–15). Returns the four-digit PIN and expiry.
 - `POST /api/sessions/:sessionId/attendance/close` — instructor closes check-in and clears the PIN.
 - `POST /api/sessions/:sessionId/attendance/check-in` — enrolled student body: `{ "attendanceCode": "4829" }`. Two attempts per student and session: a wrong PIN returns 401 with `attemptsLeft`; after two wrong PINs the student gets 429 and the lecturer records attendance manually. The PIN expires at the database expiry time.
 - `PUT /api/sessions/:sessionId/attendance/:userId` — assigned instructor/admin records `{ "status": "present|absent|late|excused", "note": "..." }`. Only enrolled students can be marked; an existing PIN or manual record is updated in place.
 - `GET /api/sessions/:sessionId/attendance` — assigned instructor/admin: the session (with the PIN while it is open) and every enrolled student's `status` (`null` = not checked in), `method`, `checkin_time`, `note` and `failed_pin_attempts`.
 - `GET /api/classes/:classId/attendance/summary` — instructor view of capacity, enrolled count, completed sessions, overall/per-student rates, and `sessions` (counts and rate for each numbered session). A completed session without a record counts as absent; an upcoming session without a record does not. Excused students are excluded from the rate denominator.
+- `GET /api/students/dashboard` — student-only class count, per-class attendance totals/rate and component/quiz grade summaries, plus the next 10 upcoming sessions.
+- `GET /api/classes/:classId/students/:studentId/attendance` — instructor's roster detail or a student's own per-session date/time/status, completion flag and rate; students cannot inspect another student's attendance.
+- `POST /api/classes/:classId/grade-components` — instructor creates a weighted grade item (`name`, `category`, `weightPercent`, `maxScore`).
+- `PUT /api/grade-components/:componentId/students/:studentId` — instructor enters or updates one enrolled student's score.
+- `POST /api/classes/:classId/grades/import` — all-or-nothing CSV import with headers `email,component,score`; each component must already exist in the class.
+- `GET /api/classes/:classId/grades` — instructor gradebook, including component entries and quiz submission attempts.
+- `GET /api/me/grades` — student-only grade view for the authenticated student; there is no user-id parameter to request another student's grades.
 - `GET /api/sessions/:sessionId/quizzes` — published session quiz/questions; never returns `correct_answer`.
 - `POST /api/auth/register`, `POST /api/auth/login` — account creation and login.
-- `POST /api/quizzes/:quizId/submit` — records per-question correctness, skill, attempt count, and session for AI telemetry.
+- `POST /api/quizzes/:quizId/submit` — records each attempt's score, max score, duration and timestamp, plus per-question correctness/skill telemetry.
 
 See `db/schema.dbml` for the ERD source and `db/schema.sql` for constraints, cascading deletes, and indexes.
+
+## RAG preparation
+
+The PostgreSQL service uses `pgvector/pgvector:pg15`. `document_chunks.embedding` is `vector(1024)` with a cosine HNSW index; each chunk points to its source session material and may include a page number. `chat_history` stores the user's question, grounded answer, citations, refusal flag, and latency. These tables are storage preparation only; document extraction, embeddings, and RAG answering are a later integration task.
+
+Start local Ollama with `docker compose --profile ollama up -d ollama`, then pull and try the small model with `docker compose exec ollama ollama pull qwen2.5:3b` and `docker compose exec -T ollama ollama run qwen2.5:3b "Xin chào, hãy trả lời bằng tiếng Việt."`. Model weights persist under `.local/ollama` on the host (keep this path on a drive with enough space).
+
+Uploaded teaching files persist in the `backend_materials` Docker volume. In a non-Docker backend, set `MATERIAL_STORAGE_DIR` to a private writable directory.
 
 ## Official CO2003 seed
 

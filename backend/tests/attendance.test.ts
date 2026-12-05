@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
+import { readFile, rm } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import path from 'node:path'
 import jwt from 'jsonwebtoken'
@@ -21,6 +21,10 @@ let courseId = ''
 let rosterClassId = ''
 let capacityClassId = ''
 const sessionIds: string[] = []
+let quizId = ''
+let questionId = ''
+let skillId = ''
+const uploadDir = path.resolve(__dirname, '../../.task-test-uploads')
 let server: Server
 let baseUrl = ''
 
@@ -38,9 +42,21 @@ async function request(pathname: string, user: { id: string; role: string }, met
   return { response, payload }
 }
 
+async function requestForm(pathname: string, user: { id: string; role: string }, form: FormData, method = 'POST') {
+  const response = await fetch(`${baseUrl}${pathname}`, {
+    method,
+    headers: { authorization: `Bearer ${tokenFor(user)}` },
+    body: form,
+  })
+  const payload = response.headers.get('content-type')?.includes('application/json')
+    ? await response.json() as Record<string, any> : await response.text()
+  return { response, payload }
+}
+
 before(async () => {
   process.env.DATABASE_URL = testDatabaseUrl
   process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'integration-test-secret-only-do-not-deploy'
+  process.env.MATERIAL_STORAGE_DIR = uploadDir
   ;({ pool } = await import('../src/config/database'))
   ;({ createApp } = await import('../src/app'))
   const schema = await readFile(path.resolve(__dirname, '../db/schema.sql'), 'utf8')
@@ -89,6 +105,25 @@ before(async () => {
     )
     sessionIds.push(result.rows[0].id)
   }
+  const upcomingSession = await pool.query(
+    `INSERT INTO course_sessions (class_id, session_number, title, session_date, start_time, end_time)
+     VALUES ($1, 4, 'Upcoming integration session', '2099-12-30', '07:00', '09:50') RETURNING id`,
+    [rosterClassId],
+  )
+  sessionIds.push(upcomingSession.rows[0].id)
+  const skill = await pool.query("INSERT INTO skills (code, name) VALUES ($1, 'Test Skill') RETURNING id", [`IT-${suffix}`])
+  skillId = skill.rows[0].id
+  const quiz = await pool.query(
+    `INSERT INTO quizzes (session_id, title, is_published) VALUES ($1, 'Integration quiz', true) RETURNING id`,
+    [sessionIds[0]],
+  )
+  quizId = quiz.rows[0].id
+  const question = await pool.query(
+    `INSERT INTO questions (quiz_id, skill_id, prompt, options, correct_answer, position)
+     VALUES ($1, $2, 'Pick A', '["A", "B"]'::jsonb, 'A', 1) RETURNING id`,
+    [quizId, skillId],
+  )
+  questionId = question.rows[0].id
 
   server = createServer(createApp())
   await new Promise<void>((resolve, reject) => {
@@ -103,8 +138,10 @@ before(async () => {
 after(async () => {
   if (server?.listening) await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))
   if (courseId) await pool.query('DELETE FROM courses WHERE id = $1', [courseId])
+  if (skillId) await pool.query('DELETE FROM skills WHERE id = $1', [skillId])
   if (semesterId) await pool.query('DELETE FROM semesters WHERE id = $1', [semesterId])
   for (const user of users) await pool.query('DELETE FROM users WHERE id = $1', [user.id])
+  await rm(uploadDir, { recursive: true, force: true })
   await pool.end()
 })
 
@@ -173,7 +210,7 @@ test('manual attendance updates the record and the summary includes per-session 
 
   const summary = await request(`/api/classes/${rosterClassId}/attendance/summary`, users[0])
   assert.equal(summary.response.status, 200)
-  assert.equal(summary.payload.summary.sessions.length, 3)
+  assert.equal(summary.payload.summary.sessions.length, 4)
   assert.equal(summary.payload.summary.sessions[0].lateCount, 1)
   assert.equal(summary.payload.summary.sessions[0].absentCount, 1)
   assert.equal(summary.payload.summary.sessions[0].attendanceRatePercent, 50)
@@ -203,6 +240,107 @@ test('session roster shows statuses and locked PIN attempts; schedule maps times
     assert.equal(session.period_start, 2)
     assert.equal(session.period_end, 4)
   }
+})
+
+test('course materials accept PDF/PPTX, are private to class members, and can only be deleted by the instructor', async () => {
+  const form = new FormData()
+  form.append('title', 'Week 1 notes')
+  form.append('file', new Blob(['%PDF-1.4\nTest document'], { type: 'application/pdf' }), 'week-1.pdf')
+  const uploaded = await requestForm(`/api/sessions/${sessionIds[0]}/materials`, users[0], form)
+  assert.equal(uploaded.response.status, 201)
+  assert.equal(uploaded.payload.material.original_filename, 'week-1.pdf')
+  assert.equal(Number(uploaded.payload.material.file_size_bytes), 22)
+
+  const studentList = await request(`/api/sessions/${sessionIds[0]}/materials`, users[1])
+  assert.equal(studentList.response.status, 200)
+  assert.equal(studentList.payload.materials.length, 1)
+  const outsider = await request(`/api/sessions/${sessionIds[0]}/materials`, users[3])
+  assert.equal(outsider.response.status, 403)
+
+  const download = await fetch(`${baseUrl}${uploaded.payload.material.file_url}`, {
+    headers: { authorization: `Bearer ${tokenFor(users[1])}` },
+  })
+  assert.equal(download.status, 200)
+  assert.match(await download.text(), /^%PDF-1\.4/)
+  const forbiddenDelete = await request(`/api/materials/${uploaded.payload.material.id}`, users[1], 'DELETE')
+  assert.equal(forbiddenDelete.response.status, 403)
+  const deleted = await request(`/api/materials/${uploaded.payload.material.id}`, users[0], 'DELETE')
+  assert.equal(deleted.response.status, 200)
+})
+
+test('student dashboard and per-student attendance detail use recorded session statuses', async () => {
+  const dashboard = await request('/api/students/dashboard', users[1])
+  assert.equal(dashboard.response.status, 200)
+  assert.equal(dashboard.payload.classCount, 1)
+  const classStats = dashboard.payload.classes[0]
+  assert.equal(classStats.completed_sessions, 3)
+  assert.equal(Number(classStats.present_count) + Number(classStats.late_count), 1)
+  assert.equal(classStats.absent_count, 2)
+  assert.equal(Number(classStats.attendance_rate_percent), 33.33)
+  assert.equal(dashboard.payload.upcomingSessions.length, 1)
+
+  const detail = await request(`/api/classes/${rosterClassId}/students/${users[1].id}/attendance`, users[0])
+  assert.equal(detail.response.status, 200)
+  assert.equal(detail.payload.sessions.length, 4)
+  assert.equal(detail.payload.summary.absentCount, 2)
+  const otherStudent = await request(`/api/classes/${rosterClassId}/students/${users[2].id}/attendance`, users[1])
+  assert.equal(otherStudent.response.status, 403)
+})
+
+test('quiz submissions persist each score/time and teachers can manage grades with student-only views', async () => {
+  const submit = await request(`/api/quizzes/${quizId}/submit`, users[1], 'POST', {
+    answers: [{ questionId, answer: 'A' }], durationMs: 1450,
+  })
+  assert.equal(submit.response.status, 200)
+  assert.equal(submit.payload.submission.score, '1.00')
+  assert.equal(submit.payload.submission.max_score, '1.00')
+  assert.equal(submit.payload.submission.duration_ms, 1450)
+  const retry = await request(`/api/quizzes/${quizId}/submit`, users[1], 'POST', {
+    answers: [{ questionId, answer: 'B' }], durationMs: 3200,
+  })
+  assert.equal(retry.response.status, 200)
+  assert.equal(retry.payload.submission.score, '0.00')
+
+  const quizComponent = await request(`/api/classes/${rosterClassId}/grade-components`, users[0], 'POST', {
+    name: 'Quiz', category: 'quiz', weightPercent: 60, maxScore: 10,
+  })
+  assert.equal(quizComponent.response.status, 201)
+  const midtermComponent = await request(`/api/classes/${rosterClassId}/grade-components`, users[0], 'POST', {
+    name: 'Midterm', category: 'midterm', weightPercent: 40, maxScore: 100,
+  })
+  assert.equal(midtermComponent.response.status, 201)
+  const grade = await request(`/api/grade-components/${quizComponent.payload.component.id}/students/${users[1].id}`, users[0], 'PUT', { score: 8 })
+  assert.equal(grade.response.status, 200)
+  const csv = `email,component,score\n${users[1].email},Midterm,75`
+  const imported = await request(`/api/classes/${rosterClassId}/grades/import`, users[0], 'POST', { csv })
+  assert.equal(imported.response.status, 200)
+  assert.equal(imported.payload.imported, 1)
+
+  const gradebook = await request(`/api/classes/${rosterClassId}/grades`, users[0])
+  assert.equal(gradebook.response.status, 200)
+  assert.equal(gradebook.payload.students.length, 2)
+  assert.equal(Number(gradebook.payload.students.find((student: { user_id: string }) => student.user_id === users[1].id).weighted_grade_percent), 78)
+  assert.equal(gradebook.payload.quizSubmissions.length, 2)
+  const ownGrades = await request('/api/me/grades', users[1])
+  assert.equal(ownGrades.response.status, 200)
+  assert.equal(Number(ownGrades.payload.grades[0].component_grade_percent), 78)
+  assert.equal(ownGrades.payload.grades[0].quiz_submissions.length, 2)
+  const noOtherGrades = await request('/api/me/grades', users[2])
+  assert.equal(noOtherGrades.payload.grades[0].component_grades.length, 0)
+  const forbidden = await request(`/api/classes/${rosterClassId}/grades`, users[1])
+  assert.equal(forbidden.response.status, 403)
+})
+
+test('sessions can be edited and cannot be deleted after attendance is recorded', async () => {
+  const update = await request(`/api/sessions/${sessionIds[0]}`, users[0], 'PUT', {
+    sessionNumber: 1, title: 'Edited session', sessionDate: '2026-01-05', startTime: '07:00', endTime: '09:50', room: 'B4-302',
+  })
+  assert.equal(update.response.status, 200)
+  assert.equal(update.payload.session.title, 'Edited session')
+  const blockedDelete = await request(`/api/sessions/${sessionIds[0]}`, users[0], 'DELETE')
+  assert.equal(blockedDelete.response.status, 409)
+  const deleted = await request(`/api/sessions/${sessionIds[2]}`, users[0], 'DELETE')
+  assert.equal(deleted.response.status, 200)
 })
 
 test('six simultaneous class-list imports cannot exceed the last seat', async () => {
