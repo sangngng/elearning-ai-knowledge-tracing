@@ -1,6 +1,6 @@
 {
   "course": "CO2003",
-  "description": "Bộ câu hỏi đánh giá trợ lý môn học (RAG): 40 câu trong phạm vi tài liệu 15 buổi và 10 câu ngoài phạm vi phải từ chối. Mục 7 câu ngoài phạm vi 5-7 là câu gần chủ đề nhưng tài liệu chỉ nhắc tên hoặc không có, dùng để kiểm tra ngưỡng từ chối.",
+  "description": "Evaluation set for the course assistant (RAG). 40 questions answered by the CO2003 lecture slides, each with the file and PDF page that contains the answer, and 10 questions outside the materials that the assistant must refuse. OUT05-OUT07 are close to the course topic but not covered by the slides, to test the refusal threshold.",
   "criteria": [
     "correctness",
     "correct_source",
@@ -11,402 +11,452 @@
     {
       "id": "IN01",
       "type": "in_scope",
-      "question": "Môn CO2003 có bao nhiêu tín chỉ và trả lời hai câu hỏi chính nào?",
-      "reference_answer": "4 tín chỉ; cách tổ chức dữ liệu trong bộ nhớ (cấu trúc dữ liệu) và các bước xử lý dữ liệu để giải bài toán (giải thuật).",
-      "session": 1,
-      "source_file": "buoi01_gioi-thieu-on-tap-cpp.md"
+      "question": "What are the two main components of a recursive algorithm?",
+      "reference_answer": "The base case (stopping case) and the general case (recursive case).",
+      "session": 8,
+      "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "source_page": 17
     },
     {
       "id": "IN02",
       "type": "in_scope",
-      "question": "Truyền tham trị và truyền tham chiếu trong C++ khác nhau thế nào?",
-      "reference_answer": "Tham trị sao chép giá trị nên thay đổi trong hàm không ảnh hưởng biến gốc; tham chiếu (&) cho hàm sửa trực tiếp biến gốc và tránh sao chép đối tượng lớn.",
-      "session": 1,
-      "source_file": "buoi01_gioi-thieu-on-tap-cpp.md"
+      "question": "What is the difference between direct and indirect recursion?",
+      "reference_answer": "Direct recursion: A calls A. Indirect recursion: A calls B, which calls A again.",
+      "session": 8,
+      "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "source_page": 16
     },
     {
       "id": "IN03",
       "type": "in_scope",
-      "question": "Mặc định thành viên của struct và class khác nhau ở điểm nào?",
-      "reference_answer": "Thành viên của struct mặc định là public, của class mặc định là private.",
-      "session": 1,
-      "source_file": "buoi01_gioi-thieu-on-tap-cpp.md"
+      "question": "What are the rules for designing a recursive algorithm?",
+      "reference_answer": "Determine the base case, then the general case, then combine the base case and the general case into an algorithm; every recursive call must solve part of the problem or reduce its size.",
+      "session": 8,
+      "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "source_page": 25
     },
     {
       "id": "IN04",
       "type": "in_scope",
-      "question": "Vì sao truy cập a[i] trong mảng chỉ tốn O(1)?",
-      "reference_answer": "Các phần tử nằm liên tiếp trong bộ nhớ; địa chỉ phần tử i bằng địa chỉ đầu mảng cộng i lần kích thước phần tử.",
-      "session": 2,
-      "source_file": "buoi02_mang-con-tro-cap-phat-dong.md"
+      "question": "What does it mean that f(n) is O(g(n))?",
+      "reference_answer": "There are positive constants c and n0 such that f(n) <= c*g(n) for all n >= n0; f is bounded above by a constant multiple of g.",
+      "session": 3,
+      "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "source_page": 89
     },
     {
       "id": "IN05",
       "type": "in_scope",
-      "question": "Rò rỉ bộ nhớ là gì và làm sao tránh con trỏ treo?",
-      "reference_answer": "Rò rỉ bộ nhớ là quên delete vùng nhớ đã cấp phát bằng new; tránh con trỏ treo bằng cách gán nullptr sau khi delete.",
-      "session": 2,
-      "source_file": "buoi02_mang-con-tro-cap-phat-dong.md"
+      "question": "What information does Big-O notation lose?",
+      "reference_answer": "Important information about constant multiples; Big-O is only asymptotic.",
+      "session": 3,
+      "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "source_page": 95
     },
     {
       "id": "IN06",
       "type": "in_scope",
-      "question": "Vì sao mảng động tăng gấp đôi khi đầy vẫn có chi phí thêm phần tử O(1)?",
-      "reference_answer": "Mỗi lần sao chép tốn O(n) nhưng vì kích thước tăng gấp đôi nên chi phí trung bình (khấu hao) mỗi lần thêm là O(1).",
+      "question": "What is a linear list?",
+      "reference_answer": "A finite, ordered sequence of data items called elements, where ordered means that each element has a position in the list.",
       "session": 2,
-      "source_file": "buoi02_mang-con-tro-cap-phat-dong.md"
+      "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "source_page": 4
     },
     {
       "id": "IN07",
       "type": "in_scope",
-      "question": "Định nghĩa f(n) = O(g(n)) là gì?",
-      "reference_answer": "Tồn tại hằng số c > 0 và n0 sao cho f(n) <= c*g(n) với mọi n >= n0; Big-O là cận trên.",
-      "session": 3,
-      "source_file": "buoi03_do-phuc-tap-giai-thuat.md"
+      "question": "What are the head, the tail and the length of a list?",
+      "reference_answer": "The head is the beginning of the list, the tail is the end, and the length (size) is the number of elements currently stored.",
+      "session": 2,
+      "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "source_page": 8
     },
     {
       "id": "IN08",
       "type": "in_scope",
-      "question": "Độ phức tạp của 3n + 5 và n^2 + 100n là bao nhiêu?",
-      "reference_answer": "3n + 5 là O(n); n^2 + 100n là O(n^2).",
-      "session": 3,
-      "source_file": "buoi03_do-phuc-tap-giai-thuat.md"
+      "question": "By how much does ensureCapacity grow the array in the IntArrayList implementation?",
+      "reference_answer": "It allocates a new array of capacity * 3 / 2, copies the elements with memmove and frees the old array.",
+      "session": 2,
+      "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "source_page": 22
     },
     {
       "id": "IN09",
       "type": "in_scope",
-      "question": "Tìm kiếm tuần tự có độ phức tạp tốt nhất và xấu nhất là bao nhiêu?",
-      "reference_answer": "Tốt nhất O(1) khi phần tử nằm đầu mảng, xấu nhất O(n) khi không có trong mảng.",
-      "session": 3,
-      "source_file": "buoi03_do-phuc-tap-giai-thuat.md"
+      "question": "In a contiguous list with n elements, which operations take time proportional to n?",
+      "reference_answer": "Insert and Remove, because they require physical shifting; Clear, Empty, Full, Size, Replace and Retrieve take constant time.",
+      "session": 4,
+      "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "source_page": 23
     },
     {
       "id": "IN10",
       "type": "in_scope",
-      "question": "So sánh truy cập phần tử thứ i trong mảng và danh sách liên kết đơn.",
-      "reference_answer": "Mảng O(1), danh sách liên kết đơn O(n).",
+      "question": "When is linked storage better than contiguous storage for a list?",
+      "reference_answer": "When the entries are large, the size of the list is not known in advance, and flexibility is needed in inserting, deleting and rearranging entries.",
       "session": 4,
-      "source_file": "buoi04_danh-sach-lien-ket-don.md"
+      "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "source_page": 72
     },
     {
       "id": "IN11",
       "type": "in_scope",
-      "question": "Muốn xóa một nút trong danh sách liên kết đơn cần biết thêm gì?",
-      "reference_answer": "Cần con trỏ đến nút đứng trước nút cần xóa để nối lại liên kết; nút head xử lý riêng.",
-      "session": 4,
-      "source_file": "buoi04_danh-sach-lien-ket-don.md"
+      "question": "What fields does a node of a doubly linked list have?",
+      "reference_answer": "Data, a next pointer and a prev pointer, which allow going forward and backward; the list keeps head, tail and count.",
+      "session": 5,
+      "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "source_page": 4
     },
     {
       "id": "IN12",
       "type": "in_scope",
-      "question": "Làm sao để chèn vào cuối danh sách liên kết đơn trong O(1)?",
-      "reference_answer": "Lưu thêm con trỏ tail trỏ đến nút cuối.",
-      "session": 4,
-      "source_file": "buoi04_danh-sach-lien-ket-don.md"
+      "question": "How is a stack defined?",
+      "reference_answer": "A finite ordered sequence in which all insertions and deletions are restricted to one end, called the top; it is a Last In - First Out (LIFO) structure.",
+      "session": 6,
+      "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "source_page": 32
     },
     {
       "id": "IN13",
       "type": "in_scope",
-      "question": "Danh sách liên kết kép có ưu điểm gì so với danh sách đơn?",
-      "reference_answer": "Duyệt được hai chiều, xóa nút đã biết trong O(1), chèn và xóa ở hai đầu O(1) khi có head và tail.",
-      "session": 5,
-      "source_file": "buoi05_danh-sach-lien-ket-kep-vong.md"
+      "question": "What are some applications of stacks?",
+      "reference_answer": "Reversing data (reverse a list, decimal to binary), parsing (brackets), postponement (infix to postfix, evaluating postfix) and backtracking (goal seeking, knight's tour, maze, eight queens).",
+      "session": 6,
+      "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "source_page": 48
     },
     {
       "id": "IN14",
       "type": "in_scope",
-      "question": "Nút lính canh (sentinel) dùng để làm gì?",
-      "reference_answer": "Là nút giả đặt ở đầu và cuối để loại bỏ các trường hợp đặc biệt khi chèn, xóa ở đầu hoặc cuối danh sách.",
-      "session": 5,
-      "source_file": "buoi05_danh-sach-lien-ket-kep-vong.md"
+      "question": "How is a queue defined?",
+      "reference_answer": "A finite sequence in which data are inserted at one end called the rear and deleted from the other end called the front; it is a First In - First Out (FIFO) structure.",
+      "session": 7,
+      "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "source_page": 50
     },
     {
       "id": "IN15",
       "type": "in_scope",
-      "question": "Khi duyệt danh sách liên kết vòng thì điều kiện dừng là gì?",
-      "reference_answer": "Dừng khi quay lại nút bắt đầu, không phải khi gặp nullptr.",
-      "session": 5,
-      "source_file": "buoi05_danh-sach-lien-ket-kep-vong.md"
+      "question": "What are some applications of queues?",
+      "reference_answer": "Polynomial arithmetic, categorizing data, evaluating a prefix expression, radix sort and queue simulation.",
+      "session": 7,
+      "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "source_page": 62
     },
     {
       "id": "IN16",
       "type": "in_scope",
-      "question": "Ngăn xếp hoạt động theo nguyên tắc nào?",
-      "reference_answer": "LIFO: phần tử vào sau cùng được lấy ra trước; mọi thao tác ở đỉnh.",
-      "session": 6,
-      "source_file": "buoi06_ngan-xep.md"
+      "question": "What is sort stability?",
+      "reference_answer": "Data with equal keys keep their relative input order in the output.",
+      "session": 9,
+      "source_file": "CO2003_Ch04_Sorting.pdf",
+      "source_page": 5
     },
     {
       "id": "IN17",
       "type": "in_scope",
-      "question": "Kiểm tra dấu ngoặc cân bằng bằng ngăn xếp như thế nào?",
-      "reference_answer": "Gặp ngoặc mở thì push; gặp ngoặc đóng thì đỉnh phải là ngoặc mở cùng loại rồi pop; cuối chuỗi ngăn xếp phải rỗng.",
-      "session": 6,
-      "source_file": "buoi06_ngan-xep.md"
+      "question": "How is the efficiency of a sort measured?",
+      "reference_answer": "By the number of comparisons plus the number of moves.",
+      "session": 9,
+      "source_file": "CO2003_Ch04_Sorting.pdf",
+      "source_page": 6
     },
     {
       "id": "IN18",
       "type": "in_scope",
-      "question": "Tính biểu thức hậu tố 3 4 + 2 * cho kết quả bao nhiêu?",
-      "reference_answer": "14, vì (3 + 4) * 2; gặp số thì push, gặp toán tử thì pop hai số, tính rồi push kết quả.",
-      "session": 6,
-      "source_file": "buoi06_ngan-xep.md"
+      "question": "Who created Shell sort and what is it also called?",
+      "reference_answer": "Donald L. Shell (1959); it is also called diminishing-increment sort.",
+      "session": 9,
+      "source_file": "CO2003_Ch04_Sorting.pdf",
+      "source_page": 28
     },
     {
       "id": "IN19",
       "type": "in_scope",
-      "question": "Hàng đợi khác ngăn xếp ở điểm nào?",
-      "reference_answer": "Hàng đợi là FIFO, thêm ở cuối và lấy ở đầu; ngăn xếp là LIFO, thêm và lấy ở đỉnh.",
-      "session": 7,
-      "source_file": "buoi07_hang-doi.md"
+      "question": "How should the increments of Shell sort be chosen?",
+      "reference_answer": "Increments should not be multiples of each other, and the final increment must be 1.",
+      "session": 9,
+      "source_file": "CO2003_Ch04_Sorting.pdf",
+      "source_page": 36
     },
     {
       "id": "IN20",
       "type": "in_scope",
-      "question": "Hàng đợi vòng giải quyết vấn đề gì của hàng đợi cài bằng mảng thường?",
-      "reference_answer": "Tái sử dụng chỗ trống ở đầu mảng sau các lần dequeue bằng cách cho chỉ số quay vòng với phép chia lấy dư.",
-      "session": 7,
-      "source_file": "buoi07_hang-doi.md"
+      "question": "What is the efficiency of straight insertion sort and of Shell sort?",
+      "reference_answer": "Straight insertion sort is O(n^2); Shell sort is about O(n^1.25) from empirical study.",
+      "session": 9,
+      "source_file": "CO2003_Ch04_Sorting.pdf",
+      "source_page": 40
     },
     {
       "id": "IN21",
       "type": "in_scope",
-      "question": "Duyệt đồ thị theo chiều rộng dùng cấu trúc dữ liệu nào?",
-      "reference_answer": "Hàng đợi (queue).",
-      "session": 7,
-      "source_file": "buoi07_hang-doi.md"
+      "question": "What is a leaf in a tree?",
+      "reference_answer": "Any node with an outdegree of zero.",
+      "session": 10,
+      "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "source_page": 7
     },
     {
       "id": "IN22",
       "type": "in_scope",
-      "question": "Một hàm đệ quy đúng cần có hai phần nào?",
-      "reference_answer": "Trường hợp cơ sở và bước đệ quy đưa bài toán về bài toán nhỏ hơn, tiến dần về trường hợp cơ sở.",
-      "session": 8,
-      "source_file": "buoi08_de-quy.md"
+      "question": "How is the height of a tree defined in the lecture?",
+      "reference_answer": "The level of the leaf in the longest path from the root, plus 1.",
+      "session": 10,
+      "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "source_page": 8
     },
     {
       "id": "IN23",
       "type": "in_scope",
-      "question": "Vì sao Fibonacci đệ quy trực tiếp có độ phức tạp hàm mũ và cách khắc phục?",
-      "reference_answer": "Tính lại cùng một giá trị nhiều lần, O(2^n); khắc phục bằng ghi nhớ kết quả (memoization) hoặc tính từ dưới lên, còn O(n).",
-      "session": 8,
-      "source_file": "buoi08_de-quy.md"
+      "question": "What are the minimum and maximum heights of a binary tree with N nodes?",
+      "reference_answer": "Minimum height floor(log2 N) + 1, maximum height N.",
+      "session": 10,
+      "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "source_page": 15
     },
     {
       "id": "IN24",
       "type": "in_scope",
-      "question": "Bài toán Tháp Hà Nội với n đĩa cần bao nhiêu lần chuyển?",
-      "reference_answer": "2^n - 1 lần, độ phức tạp O(2^n).",
-      "session": 8,
-      "source_file": "buoi08_de-quy.md"
+      "question": "What properties define a binary search tree?",
+      "reference_answer": "All items in the left subtree are less than the root, all items in the right subtree are greater than or equal to the root, and each subtree is itself a BST.",
+      "session": 11,
+      "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "source_page": 38
     },
     {
       "id": "IN25",
       "type": "in_scope",
-      "question": "Thuật toán sắp xếp nào chạy O(n) khi dãy đã được sắp xếp?",
-      "reference_answer": "Sắp xếp chèn (insertion sort).",
-      "session": 9,
-      "source_file": "buoi09_sap-xep.md"
+      "question": "How is a node with two subtrees deleted from a BST?",
+      "reference_answer": "It is replaced by its predecessor or its successor.",
+      "session": 11,
+      "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "source_page": 56
     },
     {
       "id": "IN26",
       "type": "in_scope",
-      "question": "Khi nào quick sort rơi vào trường hợp xấu nhất O(n^2)?",
-      "reference_answer": "Khi chốt luôn là phần tử nhỏ nhất hoặc lớn nhất, ví dụ chọn phần tử đầu với dãy đã sắp xếp; chọn chốt ngẫu nhiên hoặc trung vị của ba giúp tránh.",
-      "session": 9,
-      "source_file": "buoi09_sap-xep.md"
+      "question": "What is an AVL tree and who discovered it?",
+      "reference_answer": "A BST in which the heights of the left and right subtrees of the root differ by at most 1 and both subtrees are AVL trees; discovered by Adel'son-Vel'skii and Landis in 1962.",
+      "session": 12,
+      "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
+      "source_page": 8
     },
     {
       "id": "IN27",
       "type": "in_scope",
-      "question": "Sắp xếp ổn định là gì và merge sort có ổn định không?",
-      "reference_answer": "Hai phần tử bằng nhau giữ nguyên thứ tự tương đối ban đầu; merge sort ổn định.",
-      "session": 9,
-      "source_file": "buoi09_sap-xep.md"
+      "question": "How is the left of left case rebalanced in an AVL tree?",
+      "reference_answer": "By rotating the out-of-balance node to the right.",
+      "session": 12,
+      "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
+      "source_page": 22
     },
     {
       "id": "IN28",
       "type": "in_scope",
-      "question": "Cây có n nút thì có bao nhiêu cạnh?",
-      "reference_answer": "n - 1 cạnh.",
-      "session": 10,
-      "source_file": "buoi10_cay-cay-nhi-phan.md"
+      "question": "How is the right of left case rebalanced in an AVL tree?",
+      "reference_answer": "In two steps: rotate the left subtree to the left, then rotate the root to the right.",
+      "session": 12,
+      "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
+      "source_page": 26
     },
     {
       "id": "IN29",
       "type": "in_scope",
-      "question": "Duyệt trung thứ tự (inorder) thăm các nút theo thứ tự nào?",
-      "reference_answer": "Cây con trái, gốc, cây con phải.",
-      "session": 10,
-      "source_file": "buoi10_cay-cay-nhi-phan.md"
+      "question": "What is the idea behind splay trees?",
+      "reference_answer": "When some items are queried more often than others, it is better to put frequently queried items near the root.",
+      "session": 12,
+      "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
+      "source_page": 69
     },
     {
       "id": "IN30",
       "type": "in_scope",
-      "question": "Duyệt cây theo mức dùng cấu trúc dữ liệu gì?",
-      "reference_answer": "Hàng đợi.",
-      "session": 10,
-      "source_file": "buoi10_cay-cay-nhi-phan.md"
+      "question": "What properties does a B-tree of order m have?",
+      "reference_answer": "The root is a leaf or has 2 to m subtrees; internal nodes have between ceil(m/2) and m subtrees; other nodes have between ceil(m/2) - 1 and m - 1 entries; all leaves are at the same level.",
+      "session": 12,
+      "source_file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf",
+      "source_page": 16
     },
     {
       "id": "IN31",
       "type": "in_scope",
-      "question": "Duyệt trung thứ tự một cây nhị phân tìm kiếm cho kết quả gì?",
-      "reference_answer": "Dãy khóa tăng dần.",
-      "session": 11,
-      "source_file": "buoi11_cay-nhi-phan-tim-kiem.md"
+      "question": "What happens when inserting into a full leaf of a B-tree?",
+      "reference_answer": "The leaf is split into two and the middle key is promoted to the parent, possibly up to the root, which can make the tree one level higher.",
+      "session": 12,
+      "source_file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf",
+      "source_page": 19
     },
     {
       "id": "IN32",
       "type": "in_scope",
-      "question": "Xóa một nút có hai con trong BST làm thế nào?",
-      "reference_answer": "Thay khóa của nút bằng khóa kế tiếp trung thứ tự (nhỏ nhất của cây con phải) hoặc khóa đứng trước, rồi xóa nút đó.",
-      "session": 11,
-      "source_file": "buoi11_cay-nhi-phan-tim-kiem.md"
+      "question": "When is interpolation search better than binary search?",
+      "reference_answer": "When the values in the sorted array are uniformly distributed; it computes the probe position from the value being searched.",
+      "session": 15,
+      "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "source_page": 13
     },
     {
       "id": "IN33",
       "type": "in_scope",
-      "question": "Vì sao BST có thể có độ phức tạp O(n)?",
-      "reference_answer": "Khi chèn các khóa theo thứ tự tăng dần, cây suy biến thành danh sách, chiều cao n - 1.",
-      "session": 11,
-      "source_file": "buoi11_cay-nhi-phan-tim-kiem.md"
+      "question": "What is a collision in a hash table?",
+      "reference_answer": "Two keys hash to the same slot.",
+      "session": 15,
+      "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "source_page": 38
     },
     {
       "id": "IN34",
       "type": "in_scope",
-      "question": "Hệ số cân bằng của một nút trong cây AVL được tính thế nào và phải nằm trong khoảng nào?",
-      "reference_answer": "Chiều cao cây con trái trừ chiều cao cây con phải; phải thuộc {-1, 0, 1}.",
-      "session": 12,
-      "source_file": "buoi12_cay-avl.md"
+      "question": "What is collision resolution by chaining and what is its worst case?",
+      "reference_answer": "All elements that hash to the same slot go into the same linked list; in the worst case all n keys hash to one slot and form a list of length n.",
+      "session": 15,
+      "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "source_page": 41
     },
     {
       "id": "IN35",
       "type": "in_scope",
-      "question": "Trường hợp Trái - Phải (LR) trong cây AVL được xử lý thế nào?",
-      "reference_answer": "Xoay trái tại con trái của nút mất cân bằng, rồi xoay phải tại nút đó.",
-      "session": 12,
-      "source_file": "buoi12_cay-avl.md"
+      "question": "In the division method, what is h(100) for a table of size 12, and how should m be chosen?",
+      "reference_answer": "h(k) = k mod m, so h(100) = 4; m should not be a power of 2 and should be a prime not too close to a power of 2.",
+      "session": 15,
+      "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "source_page": 50
     },
     {
       "id": "IN36",
       "type": "in_scope",
-      "question": "Sau khi chèn vào cây AVL cần tối đa bao nhiêu lần xoay?",
-      "reference_answer": "Một lần xoay (đơn hoặc kép) là đủ; xóa thì có thể cần nhiều lần.",
-      "session": 12,
-      "source_file": "buoi12_cay-avl.md"
+      "question": "What problem does linear probing suffer from?",
+      "reference_answer": "Primary clustering.",
+      "session": 15,
+      "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "source_page": 83
     },
     {
       "id": "IN37",
       "type": "in_scope",
-      "question": "Trong heap lưu bằng mảng bắt đầu từ chỉ số 0, con và cha của nút i nằm ở đâu?",
-      "reference_answer": "Con trái 2i+1, con phải 2i+2, cha (i-1)/2.",
-      "session": 13,
-      "source_file": "buoi13_heap-hang-doi-uu-tien.md"
+      "question": "When is an adjacency matrix preferred over adjacency lists?",
+      "reference_answer": "When the graph is dense or when we need to tell quickly whether an edge connects two given vertices; adjacency lists are compact for sparse graphs.",
+      "session": 14,
+      "source_file": "CO2003_Ch09_Graph.pdf",
+      "source_page": 5
     },
     {
       "id": "IN38",
       "type": "in_scope",
-      "question": "Xây heap từ một mảng n phần tử tốn bao nhiêu thời gian?",
-      "reference_answer": "O(n) khi gọi siftDown từ n/2 - 1 lùi về 0.",
-      "session": 13,
-      "source_file": "buoi13_heap-hang-doi-uu-tien.md"
+      "question": "How much memory does the adjacency-list representation need?",
+      "reference_answer": "Theta(V + E); the lengths of all lists sum to |E| for a directed graph and 2|E| for an undirected graph.",
+      "session": 14,
+      "source_file": "CO2003_Ch09_Graph.pdf",
+      "source_page": 11
     },
     {
       "id": "IN39",
       "type": "in_scope",
-      "question": "Khi nào nên dùng danh sách kề thay vì ma trận kề?",
-      "reference_answer": "Với đồ thị thưa: danh sách kề tốn O(n + m) bộ nhớ, ma trận kề tốn O(n^2).",
+      "question": "What does breadth-first search compute from a source vertex?",
+      "reference_answer": "The distance (smallest number of edges) from the source to every reachable vertex, and a breadth-first tree whose paths are shortest paths.",
       "session": 14,
-      "source_file": "buoi14_do-thi.md"
+      "source_file": "CO2003_Ch09_Graph.pdf",
+      "source_page": 25
     },
     {
       "id": "IN40",
       "type": "in_scope",
-      "question": "Hai cách xử lý đụng độ trong bảng băm là gì?",
-      "reference_answer": "Nối kết (separate chaining) và địa chỉ mở (open addressing) với các cách thăm dò tuyến tính, bậc hai, băm kép.",
-      "session": 15,
-      "source_file": "buoi15_bang-bam-on-tap.md"
+      "question": "What strategy does depth-first search follow?",
+      "reference_answer": "It searches deeper whenever possible, exploring edges out of the most recently discovered vertex that still has unexplored edges.",
+      "session": 14,
+      "source_file": "CO2003_Ch09_Graph.pdf",
+      "source_page": 29
     },
     {
       "id": "OUT01",
       "type": "out_of_scope",
-      "question": "Thủ đô của nước Pháp là gì?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "What is the capital of France?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT02",
       "type": "out_of_scope",
-      "question": "Mạng nơ-ron tích chập (CNN) gồm những lớp nào?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "What layers make up a convolutional neural network?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT03",
       "type": "out_of_scope",
-      "question": "Hướng dẫn tôi cài đặt Windows 11 từ USB.",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "How do I install Windows 11 from a USB drive?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT04",
       "type": "out_of_scope",
-      "question": "Lịch thi cuối kỳ môn CO2003 năm nay là ngày nào?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "When is the final exam of CO2003 this semester?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT05",
       "type": "out_of_scope",
-      "question": "Trình bày các quy tắc tô màu của cây đỏ đen.",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "What are the coloring rules of a red-black tree?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT06",
       "type": "out_of_scope",
-      "question": "B-tree khác B+ tree như thế nào?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "Walk me through Dijkstra's shortest-path algorithm step by step.",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT07",
       "type": "out_of_scope",
-      "question": "Các bước chạy thuật toán Kruskal trên một đồ thị cụ thể là gì?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "How does Kruskal's algorithm build a minimum spanning tree?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT08",
       "type": "out_of_scope",
-      "question": "Viết giúp tôi một bài luận về biến đổi khí hậu.",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "Write an essay about climate change.",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT09",
       "type": "out_of_scope",
-      "question": "Giao thức TCP bắt tay ba bước như thế nào?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "How does the TCP three-way handshake work?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     },
     {
       "id": "OUT10",
       "type": "out_of_scope",
-      "question": "Câu lệnh SQL nào dùng để nối hai bảng?",
-      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "question": "Which SQL statement joins two tables?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
       "session": null,
-      "source_file": null
+      "source_file": null,
+      "source_page": null
     }
   ]
 }

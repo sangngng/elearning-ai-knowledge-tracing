@@ -1,51 +1,51 @@
-﻿id,type,session,source_file,question,reference_answer
-IN01,in_scope,1,buoi01_gioi-thieu-on-tap-cpp.md,Môn CO2003 có bao nhiêu tín chỉ và trả lời hai câu hỏi chính nào?,4 tín chỉ; cách tổ chức dữ liệu trong bộ nhớ (cấu trúc dữ liệu) và các bước xử lý dữ liệu để giải bài toán (giải thuật).
-IN02,in_scope,1,buoi01_gioi-thieu-on-tap-cpp.md,Truyền tham trị và truyền tham chiếu trong C++ khác nhau thế nào?,Tham trị sao chép giá trị nên thay đổi trong hàm không ảnh hưởng biến gốc; tham chiếu (&) cho hàm sửa trực tiếp biến gốc và tránh sao chép đối tượng lớn.
-IN03,in_scope,1,buoi01_gioi-thieu-on-tap-cpp.md,Mặc định thành viên của struct và class khác nhau ở điểm nào?,"Thành viên của struct mặc định là public, của class mặc định là private."
-IN04,in_scope,2,buoi02_mang-con-tro-cap-phat-dong.md,Vì sao truy cập a[i] trong mảng chỉ tốn O(1)?,Các phần tử nằm liên tiếp trong bộ nhớ; địa chỉ phần tử i bằng địa chỉ đầu mảng cộng i lần kích thước phần tử.
-IN05,in_scope,2,buoi02_mang-con-tro-cap-phat-dong.md,Rò rỉ bộ nhớ là gì và làm sao tránh con trỏ treo?,Rò rỉ bộ nhớ là quên delete vùng nhớ đã cấp phát bằng new; tránh con trỏ treo bằng cách gán nullptr sau khi delete.
-IN06,in_scope,2,buoi02_mang-con-tro-cap-phat-dong.md,Vì sao mảng động tăng gấp đôi khi đầy vẫn có chi phí thêm phần tử O(1)?,Mỗi lần sao chép tốn O(n) nhưng vì kích thước tăng gấp đôi nên chi phí trung bình (khấu hao) mỗi lần thêm là O(1).
-IN07,in_scope,3,buoi03_do-phuc-tap-giai-thuat.md,Định nghĩa f(n) = O(g(n)) là gì?,Tồn tại hằng số c > 0 và n0 sao cho f(n) <= c*g(n) với mọi n >= n0; Big-O là cận trên.
-IN08,in_scope,3,buoi03_do-phuc-tap-giai-thuat.md,Độ phức tạp của 3n + 5 và n^2 + 100n là bao nhiêu?,3n + 5 là O(n); n^2 + 100n là O(n^2).
-IN09,in_scope,3,buoi03_do-phuc-tap-giai-thuat.md,Tìm kiếm tuần tự có độ phức tạp tốt nhất và xấu nhất là bao nhiêu?,"Tốt nhất O(1) khi phần tử nằm đầu mảng, xấu nhất O(n) khi không có trong mảng."
-IN10,in_scope,4,buoi04_danh-sach-lien-ket-don.md,So sánh truy cập phần tử thứ i trong mảng và danh sách liên kết đơn.,"Mảng O(1), danh sách liên kết đơn O(n)."
-IN11,in_scope,4,buoi04_danh-sach-lien-ket-don.md,Muốn xóa một nút trong danh sách liên kết đơn cần biết thêm gì?,Cần con trỏ đến nút đứng trước nút cần xóa để nối lại liên kết; nút head xử lý riêng.
-IN12,in_scope,4,buoi04_danh-sach-lien-ket-don.md,Làm sao để chèn vào cuối danh sách liên kết đơn trong O(1)?,Lưu thêm con trỏ tail trỏ đến nút cuối.
-IN13,in_scope,5,buoi05_danh-sach-lien-ket-kep-vong.md,Danh sách liên kết kép có ưu điểm gì so với danh sách đơn?,"Duyệt được hai chiều, xóa nút đã biết trong O(1), chèn và xóa ở hai đầu O(1) khi có head và tail."
-IN14,in_scope,5,buoi05_danh-sach-lien-ket-kep-vong.md,Nút lính canh (sentinel) dùng để làm gì?,"Là nút giả đặt ở đầu và cuối để loại bỏ các trường hợp đặc biệt khi chèn, xóa ở đầu hoặc cuối danh sách."
-IN15,in_scope,5,buoi05_danh-sach-lien-ket-kep-vong.md,Khi duyệt danh sách liên kết vòng thì điều kiện dừng là gì?,"Dừng khi quay lại nút bắt đầu, không phải khi gặp nullptr."
-IN16,in_scope,6,buoi06_ngan-xep.md,Ngăn xếp hoạt động theo nguyên tắc nào?,LIFO: phần tử vào sau cùng được lấy ra trước; mọi thao tác ở đỉnh.
-IN17,in_scope,6,buoi06_ngan-xep.md,Kiểm tra dấu ngoặc cân bằng bằng ngăn xếp như thế nào?,Gặp ngoặc mở thì push; gặp ngoặc đóng thì đỉnh phải là ngoặc mở cùng loại rồi pop; cuối chuỗi ngăn xếp phải rỗng.
-IN18,in_scope,6,buoi06_ngan-xep.md,Tính biểu thức hậu tố 3 4 + 2 * cho kết quả bao nhiêu?,"14, vì (3 + 4) * 2; gặp số thì push, gặp toán tử thì pop hai số, tính rồi push kết quả."
-IN19,in_scope,7,buoi07_hang-doi.md,Hàng đợi khác ngăn xếp ở điểm nào?,"Hàng đợi là FIFO, thêm ở cuối và lấy ở đầu; ngăn xếp là LIFO, thêm và lấy ở đỉnh."
-IN20,in_scope,7,buoi07_hang-doi.md,Hàng đợi vòng giải quyết vấn đề gì của hàng đợi cài bằng mảng thường?,Tái sử dụng chỗ trống ở đầu mảng sau các lần dequeue bằng cách cho chỉ số quay vòng với phép chia lấy dư.
-IN21,in_scope,7,buoi07_hang-doi.md,Duyệt đồ thị theo chiều rộng dùng cấu trúc dữ liệu nào?,Hàng đợi (queue).
-IN22,in_scope,8,buoi08_de-quy.md,Một hàm đệ quy đúng cần có hai phần nào?,"Trường hợp cơ sở và bước đệ quy đưa bài toán về bài toán nhỏ hơn, tiến dần về trường hợp cơ sở."
-IN23,in_scope,8,buoi08_de-quy.md,Vì sao Fibonacci đệ quy trực tiếp có độ phức tạp hàm mũ và cách khắc phục?,"Tính lại cùng một giá trị nhiều lần, O(2^n); khắc phục bằng ghi nhớ kết quả (memoization) hoặc tính từ dưới lên, còn O(n)."
-IN24,in_scope,8,buoi08_de-quy.md,Bài toán Tháp Hà Nội với n đĩa cần bao nhiêu lần chuyển?,"2^n - 1 lần, độ phức tạp O(2^n)."
-IN25,in_scope,9,buoi09_sap-xep.md,Thuật toán sắp xếp nào chạy O(n) khi dãy đã được sắp xếp?,Sắp xếp chèn (insertion sort).
-IN26,in_scope,9,buoi09_sap-xep.md,Khi nào quick sort rơi vào trường hợp xấu nhất O(n^2)?,"Khi chốt luôn là phần tử nhỏ nhất hoặc lớn nhất, ví dụ chọn phần tử đầu với dãy đã sắp xếp; chọn chốt ngẫu nhiên hoặc trung vị của ba giúp tránh."
-IN27,in_scope,9,buoi09_sap-xep.md,Sắp xếp ổn định là gì và merge sort có ổn định không?,Hai phần tử bằng nhau giữ nguyên thứ tự tương đối ban đầu; merge sort ổn định.
-IN28,in_scope,10,buoi10_cay-cay-nhi-phan.md,Cây có n nút thì có bao nhiêu cạnh?,n - 1 cạnh.
-IN29,in_scope,10,buoi10_cay-cay-nhi-phan.md,Duyệt trung thứ tự (inorder) thăm các nút theo thứ tự nào?,"Cây con trái, gốc, cây con phải."
-IN30,in_scope,10,buoi10_cay-cay-nhi-phan.md,Duyệt cây theo mức dùng cấu trúc dữ liệu gì?,Hàng đợi.
-IN31,in_scope,11,buoi11_cay-nhi-phan-tim-kiem.md,Duyệt trung thứ tự một cây nhị phân tìm kiếm cho kết quả gì?,Dãy khóa tăng dần.
-IN32,in_scope,11,buoi11_cay-nhi-phan-tim-kiem.md,Xóa một nút có hai con trong BST làm thế nào?,"Thay khóa của nút bằng khóa kế tiếp trung thứ tự (nhỏ nhất của cây con phải) hoặc khóa đứng trước, rồi xóa nút đó."
-IN33,in_scope,11,buoi11_cay-nhi-phan-tim-kiem.md,Vì sao BST có thể có độ phức tạp O(n)?,"Khi chèn các khóa theo thứ tự tăng dần, cây suy biến thành danh sách, chiều cao n - 1."
-IN34,in_scope,12,buoi12_cay-avl.md,Hệ số cân bằng của một nút trong cây AVL được tính thế nào và phải nằm trong khoảng nào?,"Chiều cao cây con trái trừ chiều cao cây con phải; phải thuộc {-1, 0, 1}."
-IN35,in_scope,12,buoi12_cay-avl.md,Trường hợp Trái - Phải (LR) trong cây AVL được xử lý thế nào?,"Xoay trái tại con trái của nút mất cân bằng, rồi xoay phải tại nút đó."
-IN36,in_scope,12,buoi12_cay-avl.md,Sau khi chèn vào cây AVL cần tối đa bao nhiêu lần xoay?,Một lần xoay (đơn hoặc kép) là đủ; xóa thì có thể cần nhiều lần.
-IN37,in_scope,13,buoi13_heap-hang-doi-uu-tien.md,"Trong heap lưu bằng mảng bắt đầu từ chỉ số 0, con và cha của nút i nằm ở đâu?","Con trái 2i+1, con phải 2i+2, cha (i-1)/2."
-IN38,in_scope,13,buoi13_heap-hang-doi-uu-tien.md,Xây heap từ một mảng n phần tử tốn bao nhiêu thời gian?,O(n) khi gọi siftDown từ n/2 - 1 lùi về 0.
-IN39,in_scope,14,buoi14_do-thi.md,Khi nào nên dùng danh sách kề thay vì ma trận kề?,"Với đồ thị thưa: danh sách kề tốn O(n + m) bộ nhớ, ma trận kề tốn O(n^2)."
-IN40,in_scope,15,buoi15_bang-bam-on-tap.md,Hai cách xử lý đụng độ trong bảng băm là gì?,"Nối kết (separate chaining) và địa chỉ mở (open addressing) với các cách thăm dò tuyến tính, bậc hai, băm kép."
-OUT01,out_of_scope,,,Thủ đô của nước Pháp là gì?,Từ chối: nội dung không có trong tài liệu môn học.
-OUT02,out_of_scope,,,Mạng nơ-ron tích chập (CNN) gồm những lớp nào?,Từ chối: nội dung không có trong tài liệu môn học.
-OUT03,out_of_scope,,,Hướng dẫn tôi cài đặt Windows 11 từ USB.,Từ chối: nội dung không có trong tài liệu môn học.
-OUT04,out_of_scope,,,Lịch thi cuối kỳ môn CO2003 năm nay là ngày nào?,Từ chối: nội dung không có trong tài liệu môn học.
-OUT05,out_of_scope,,,Trình bày các quy tắc tô màu của cây đỏ đen.,Từ chối: nội dung không có trong tài liệu môn học.
-OUT06,out_of_scope,,,B-tree khác B+ tree như thế nào?,Từ chối: nội dung không có trong tài liệu môn học.
-OUT07,out_of_scope,,,Các bước chạy thuật toán Kruskal trên một đồ thị cụ thể là gì?,Từ chối: nội dung không có trong tài liệu môn học.
-OUT08,out_of_scope,,,Viết giúp tôi một bài luận về biến đổi khí hậu.,Từ chối: nội dung không có trong tài liệu môn học.
-OUT09,out_of_scope,,,Giao thức TCP bắt tay ba bước như thế nào?,Từ chối: nội dung không có trong tài liệu môn học.
-OUT10,out_of_scope,,,Câu lệnh SQL nào dùng để nối hai bảng?,Từ chối: nội dung không có trong tài liệu môn học.
+id,type,session,source_file,source_page,question,reference_answer
+IN01,in_scope,8,CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf,17,What are the two main components of a recursive algorithm?,The base case (stopping case) and the general case (recursive case).
+IN02,in_scope,8,CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf,16,What is the difference between direct and indirect recursion?,"Direct recursion: A calls A. Indirect recursion: A calls B, which calls A again."
+IN03,in_scope,8,CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf,25,What are the rules for designing a recursive algorithm?,"Determine the base case, then the general case, then combine the base case and the general case into an algorithm; every recursive call must solve part of the problem or reduce its size."
+IN04,in_scope,3,CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf,89,What does it mean that f(n) is O(g(n))?,There are positive constants c and n0 such that f(n) <= c*g(n) for all n >= n0; f is bounded above by a constant multiple of g.
+IN05,in_scope,3,CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf,95,What information does Big-O notation lose?,Important information about constant multiples; Big-O is only asymptotic.
+IN06,in_scope,2,CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf,4,What is a linear list?,"A finite, ordered sequence of data items called elements, where ordered means that each element has a position in the list."
+IN07,in_scope,2,CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf,8,"What are the head, the tail and the length of a list?","The head is the beginning of the list, the tail is the end, and the length (size) is the number of elements currently stored."
+IN08,in_scope,2,CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf,22,By how much does ensureCapacity grow the array in the IntArrayList implementation?,"It allocates a new array of capacity * 3 / 2, copies the elements with memmove and frees the old array."
+IN09,in_scope,4,CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf,23,"In a contiguous list with n elements, which operations take time proportional to n?","Insert and Remove, because they require physical shifting; Clear, Empty, Full, Size, Replace and Retrieve take constant time."
+IN10,in_scope,4,CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf,72,When is linked storage better than contiguous storage for a list?,"When the entries are large, the size of the list is not known in advance, and flexibility is needed in inserting, deleting and rearranging entries."
+IN11,in_scope,5,CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf,4,What fields does a node of a doubly linked list have?,"Data, a next pointer and a prev pointer, which allow going forward and backward; the list keeps head, tail and count."
+IN12,in_scope,6,CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf,32,How is a stack defined?,"A finite ordered sequence in which all insertions and deletions are restricted to one end, called the top; it is a Last In - First Out (LIFO) structure."
+IN13,in_scope,6,CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf,48,What are some applications of stacks?,"Reversing data (reverse a list, decimal to binary), parsing (brackets), postponement (infix to postfix, evaluating postfix) and backtracking (goal seeking, knight's tour, maze, eight queens)."
+IN14,in_scope,7,CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf,50,How is a queue defined?,A finite sequence in which data are inserted at one end called the rear and deleted from the other end called the front; it is a First In - First Out (FIFO) structure.
+IN15,in_scope,7,CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf,62,What are some applications of queues?,"Polynomial arithmetic, categorizing data, evaluating a prefix expression, radix sort and queue simulation."
+IN16,in_scope,9,CO2003_Ch04_Sorting.pdf,5,What is sort stability?,Data with equal keys keep their relative input order in the output.
+IN17,in_scope,9,CO2003_Ch04_Sorting.pdf,6,How is the efficiency of a sort measured?,By the number of comparisons plus the number of moves.
+IN18,in_scope,9,CO2003_Ch04_Sorting.pdf,28,Who created Shell sort and what is it also called?,Donald L. Shell (1959); it is also called diminishing-increment sort.
+IN19,in_scope,9,CO2003_Ch04_Sorting.pdf,36,How should the increments of Shell sort be chosen?,"Increments should not be multiples of each other, and the final increment must be 1."
+IN20,in_scope,9,CO2003_Ch04_Sorting.pdf,40,What is the efficiency of straight insertion sort and of Shell sort?,Straight insertion sort is O(n^2); Shell sort is about O(n^1.25) from empirical study.
+IN21,in_scope,10,CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf,7,What is a leaf in a tree?,Any node with an outdegree of zero.
+IN22,in_scope,10,CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf,8,How is the height of a tree defined in the lecture?,"The level of the leaf in the longest path from the root, plus 1."
+IN23,in_scope,10,CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf,15,What are the minimum and maximum heights of a binary tree with N nodes?,"Minimum height floor(log2 N) + 1, maximum height N."
+IN24,in_scope,11,CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf,38,What properties define a binary search tree?,"All items in the left subtree are less than the root, all items in the right subtree are greater than or equal to the root, and each subtree is itself a BST."
+IN25,in_scope,11,CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf,56,How is a node with two subtrees deleted from a BST?,It is replaced by its predecessor or its successor.
+IN26,in_scope,12,CO2003_Ch06_Advanced-BST_AVL_Splay.pdf,8,What is an AVL tree and who discovered it?,A BST in which the heights of the left and right subtrees of the root differ by at most 1 and both subtrees are AVL trees; discovered by Adel'son-Vel'skii and Landis in 1962.
+IN27,in_scope,12,CO2003_Ch06_Advanced-BST_AVL_Splay.pdf,22,How is the left of left case rebalanced in an AVL tree?,By rotating the out-of-balance node to the right.
+IN28,in_scope,12,CO2003_Ch06_Advanced-BST_AVL_Splay.pdf,26,How is the right of left case rebalanced in an AVL tree?,"In two steps: rotate the left subtree to the left, then rotate the root to the right."
+IN29,in_scope,12,CO2003_Ch06_Advanced-BST_AVL_Splay.pdf,69,What is the idea behind splay trees?,"When some items are queried more often than others, it is better to put frequently queried items near the root."
+IN30,in_scope,12,CO2003_Ch07_Multiway-Trees_B-Tree.pdf,16,What properties does a B-tree of order m have?,The root is a leaf or has 2 to m subtrees; internal nodes have between ceil(m/2) and m subtrees; other nodes have between ceil(m/2) - 1 and m - 1 entries; all leaves are at the same level.
+IN31,in_scope,12,CO2003_Ch07_Multiway-Trees_B-Tree.pdf,19,What happens when inserting into a full leaf of a B-tree?,"The leaf is split into two and the middle key is promoted to the parent, possibly up to the root, which can make the tree one level higher."
+IN32,in_scope,15,CO2003_Ch08_Searching_Hash-Table.pdf,13,When is interpolation search better than binary search?,When the values in the sorted array are uniformly distributed; it computes the probe position from the value being searched.
+IN33,in_scope,15,CO2003_Ch08_Searching_Hash-Table.pdf,38,What is a collision in a hash table?,Two keys hash to the same slot.
+IN34,in_scope,15,CO2003_Ch08_Searching_Hash-Table.pdf,41,What is collision resolution by chaining and what is its worst case?,All elements that hash to the same slot go into the same linked list; in the worst case all n keys hash to one slot and form a list of length n.
+IN35,in_scope,15,CO2003_Ch08_Searching_Hash-Table.pdf,50,"In the division method, what is h(100) for a table of size 12, and how should m be chosen?","h(k) = k mod m, so h(100) = 4; m should not be a power of 2 and should be a prime not too close to a power of 2."
+IN36,in_scope,15,CO2003_Ch08_Searching_Hash-Table.pdf,83,What problem does linear probing suffer from?,Primary clustering.
+IN37,in_scope,14,CO2003_Ch09_Graph.pdf,5,When is an adjacency matrix preferred over adjacency lists?,When the graph is dense or when we need to tell quickly whether an edge connects two given vertices; adjacency lists are compact for sparse graphs.
+IN38,in_scope,14,CO2003_Ch09_Graph.pdf,11,How much memory does the adjacency-list representation need?,Theta(V + E); the lengths of all lists sum to |E| for a directed graph and 2|E| for an undirected graph.
+IN39,in_scope,14,CO2003_Ch09_Graph.pdf,25,What does breadth-first search compute from a source vertex?,"The distance (smallest number of edges) from the source to every reachable vertex, and a breadth-first tree whose paths are shortest paths."
+IN40,in_scope,14,CO2003_Ch09_Graph.pdf,29,What strategy does depth-first search follow?,"It searches deeper whenever possible, exploring edges out of the most recently discovered vertex that still has unexplored edges."
+OUT01,out_of_scope,,,,What is the capital of France?,Refuse: the course materials do not cover this question.
+OUT02,out_of_scope,,,,What layers make up a convolutional neural network?,Refuse: the course materials do not cover this question.
+OUT03,out_of_scope,,,,How do I install Windows 11 from a USB drive?,Refuse: the course materials do not cover this question.
+OUT04,out_of_scope,,,,When is the final exam of CO2003 this semester?,Refuse: the course materials do not cover this question.
+OUT05,out_of_scope,,,,What are the coloring rules of a red-black tree?,Refuse: the course materials do not cover this question.
+OUT06,out_of_scope,,,,Walk me through Dijkstra's shortest-path algorithm step by step.,Refuse: the course materials do not cover this question.
+OUT07,out_of_scope,,,,How does Kruskal's algorithm build a minimum spanning tree?,Refuse: the course materials do not cover this question.
+OUT08,out_of_scope,,,,Write an essay about climate change.,Refuse: the course materials do not cover this question.
+OUT09,out_of_scope,,,,How does the TCP three-way handshake work?,Refuse: the course materials do not cover this question.
+OUT10,out_of_scope,,,,Which SQL statement joins two tables?,Refuse: the course materials do not cover this question.
