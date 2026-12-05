@@ -17,7 +17,7 @@ The team follows an incremental process with iterations that end at a meeting wi
 \begin{tblr}{colspec={Q[l,2.4cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
 Iteration & Input & Main decisions and results\\
 Meetings 1--2 & Project outline; survey of background material & Three-tier architecture; PostgreSQL; Next.js and Express with TypeScript; roles student, instructor, admin\\
-Meeting 3 & Supervisor: the system must be a complete university LMS first & Add semesters, course classes, enrollments, 10 sessions, session materials, PIN attendance (UC5--UC7); database schema with 19 tables\\
+Meeting 3 & Supervisor: the system must be a complete university LMS first & Add semesters, course classes, enrollments, sessions, session materials, PIN attendance (UC5--UC7); database schema with 19 tables\\
 Meeting 4 & Prototype review & BKeL-style interface; login page separating the lecturer and student roles; pilot course CO2003; statistics page\\
 \end{tblr}
 \end{table}
@@ -42,7 +42,7 @@ The ``pipeline'' of the system is the path that data follow from the moment a le
     data/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray, fill=gray!10, minimum height=1.3cm, minimum width=2.2cm, font=\scriptsize, align=center},
     >=stealth, node distance=0.55cm]
 \node[stage] (s1) {\textbf{1. Set up}\\semester, course, class, enrollment};
-\node[stage, right=of s1] (s2) {\textbf{2. Schedule}\\10 sessions, room, materials};
+\node[stage, right=of s1] (s2) {\textbf{2. Schedule}\\sessions, room, materials};
 \node[stage, right=of s2] (s3) {\textbf{3. Teach}\\open PIN, students check in, quizzes};
 \node[stage, right=of s3] (s4) {\textbf{4. Aggregate}\\attendance and quiz records};
 \node[stage, right=of s4] (s5) {\textbf{5. Report}\\statistics for lecturer};
