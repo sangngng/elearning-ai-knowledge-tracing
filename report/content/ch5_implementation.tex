@@ -294,30 +294,36 @@ Skill code & Content & Questions\\
 
 \subsection{Traceability: From Requirements to Code}
 
-Table~\ref{tab:trace} shows, for every functional requirement, where it is implemented and its status at the date of this report. ``API'' means the endpoint exists in the back end; ``UI'' means a screen exists in the prototype.
+Table~\ref{tab:trace} shows, for every functional requirement, where it is implemented and its status on 6 December 2026. ``API'' means the endpoint exists in the back end; ``UI'' means a screen in the browser uses that endpoint on data stored in PostgreSQL.
 
 \begin{table}[H]
 \centering
-\caption{Requirements traceability and implementation status (November 2026)}
+\caption{Requirements traceability and implementation status (6 December 2026)}
 \label{tab:trace}
 \begin{tblr}{colspec={Q[l,1.2cm]X[l]Q[l,2.0cm]Q[l,2.0cm]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
 ID & Where implemented & API & UI\\
 FR1 & \code{/api/auth/*}, login page & Yes & Yes\\
-FR2 & \code{/api/schedule}, course cards & Yes & Yes\\
-FR3 & \code{/enrollments/import}, trigger & Yes & No\\
-FR4 & \code{/sessions}, \code{/sessions/bulk} & Create only & Yes\\
+FR2 & \code{/api/classes}, \code{/api/schedule}, course cards & Yes & Yes\\
+FR3 & \code{/enrollments/import}, capacity trigger, participants tab & Yes & Yes\\
+FR4 & \code{/sessions}, \code{/sessions/bulk}, \code{PUT}/\code{DELETE /sessions/:id} & Yes & Yes (bulk in API only)\\
 FR5 & \code{CHECK}/\code{UNIQUE} (number, time range); room-conflict check is not implemented yet & Partial & Partial\\
 FR6 & \code{/api/schedule}, timetable tab & Yes & Yes\\
-FR7 & \code{session_materials}, sessions tab & Read & Yes\\
+FR7 & \code{session_materials}, sessions tab & Yes & Yes\\
 FR8 & \code{/attendance/open} & Yes & Yes\\
 FR9 & \code{/attendance/check-in} & Yes & Yes\\
 FR10 & Check-in transaction & Yes & Yes\\
-FR11 & \code{/attendance/close}; manual marking & Close only & Yes\\
-FR12 & \code{/attendance/summary} (per-session rates in progress) & Partial & Yes\\
-FR13 & \code{/quizzes/:id/submit} & Yes & Yes\\
-FR14 & Question creation & No & No\\
+FR11 & \code{/attendance/close}, manual marking & Yes & Yes\\
+FR12 & \code{/attendance/summary}, session roster, statistics tab & Yes & Yes\\
+FR13 & \code{/quizzes/:id/submit}, \code{quiz_submissions} & Yes & Yes\\
+FR14 & Question and quiz creation & No & No\\
 FR15 & Theme variables & --- & Yes\\
+FR16 & \code{/sessions/:id/materials}, \code{/materials/:id/download} & Yes & Yes\\
+FR17 & \code{/grade-components}, \code{/grades}, \code{/grades/import}, \code{/me/grades} & Yes & Yes\\
+FR18 & \code{/students/dashboard}, dashboard page & Yes & Yes\\
+FR19 & \code{/classes/:id/students/:id/attendance}, participants tab & Yes & Yes\\
+FR20--FR21 & \code{document_chunks}, \code{chat_history} (schema only) & No & No\\
+FR22 & Role column only & No & No\\
 \end{tblr}
 \end{table}
 
-\noindent\textit{Note.} ``UI = Yes'' means that a screen exists in the prototype. The screens currently use demonstration data kept in the front end and are not yet connected to the REST API; the connection is in progress.
+\noindent\textit{Note.} Every screen marked ``Yes'' calls the REST API with the user's token; no figure on these screens comes from data kept in the front end. The only exception is the skill radar, which still shows sample values until the knowledge-tracing model is trained in the second semester.
