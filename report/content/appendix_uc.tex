@@ -21,8 +21,8 @@ Status & Implemented\\
 Requirements & FR1\\
 Description & A student, lecturer or administrator signs in with an e-mail address and a password and is taken to the home page of his or her role.\\
 Pre-conditions & The user has an account.\\
-Main flow & (1) The user opens the login page and chooses the role tab (student or lecturer). (2) The user enters e-mail and password and submits. (3) The system checks the password against the stored bcrypt hash. (4) The system issues a signed token (JWT) that carries the user id and role. (5) The browser stores the token for the session and opens the home page of the role.\\
-Alternative and exception flows & A1. Wrong e-mail or password: the system shows an error without saying which field was wrong. A2. The account role does not match the chosen tab: the system shows the correct role to use.\\
+Main flow & (1) The user opens the login page. (2) The user enters e-mail and password and submits. (3) The system checks the password against the stored bcrypt hash. (4) The system issues a signed token (JWT) that carries the user id and role. (5) The browser stores the token for the session and opens the home page of the role.\\
+Alternative and exception flows & A1. Wrong e-mail or password: the system shows an error without saying which field was wrong. A2. Quick login: instead of typing, the user may press a demo account card, which submits that account's e-mail and password (demo data only). A3. Self-registration exists in the API (POST /api/auth/register) but no screen offers it yet.\\
 Post-conditions & The user is authenticated; every later request carries the token.\\
 \end{tblr}
 \end{minipage}
@@ -367,7 +367,7 @@ Status & Implemented\\
 Requirements & FR3\\
 Description & The lecturer imports the list of students of a class exported from the university registration system.\\
 Pre-conditions & The class exists and the lecturer teaches it; the students have accounts.\\
-Main flow & (1) The lecturer opens the participants tab and chooses Import. (2) The lecturer selects a file or pastes the list of student codes. (3) The system checks each code and enrolls the students in one transaction, locking the class row. (4) The system reports how many students were added, already enrolled or not found.\\
+Main flow & (1) The lecturer opens the participants tab and chooses Import. (2) The lecturer selects a CSV file or pastes a list of student e-mail addresses. (3) The system checks each e-mail address and enrolls the students in one transaction, locking the class row. (4) The system reports how many students were added, already enrolled or not found.\\
 Alternative and exception flows & A1. Import would exceed the capacity: the database trigger rejects the extra rows and the report says so. A2. E-mail without an account: listed as not found and skipped.\\
 Post-conditions & The enrollments of the class are updated.\\
 \end{tblr}
@@ -417,10 +417,10 @@ Post-conditions & None (read only).\\
 Actor & Lecturer\\
 Status & Implemented\\
 Requirements & FR4, FR5\\
-Description & The lecturer creates the fifteen sessions of a class in one step or one by one, and edits or deletes a session.\\
+Description & The lecturer creates the sessions of a class one by one (the API can also create all fifteen in one step), and edits or deletes a session.\\
 Pre-conditions & The lecturer teaches the class.\\
-Main flow & (1) The lecturer opens the sessions tab and chooses Create. (2) The lecturer enters number, title, date, periods and room, or the first date and room for all fifteen sessions. (3) The system validates number, time range and conflicts and saves the sessions in one transaction. (4) To edit or delete, the lecturer selects a session; the system saves the change.\\
-Alternative and exception flows & A1. Invalid or conflicting data: nothing is saved and the error is shown. A2. Delete of a session that has attendance: rejected. A3. Session number already used, or end time before start time: rejected. A4. Session with attendance records: deletion refused. Bulk create exists in the API only.\\
+Main flow & (1) The lecturer opens the sessions tab and chooses Create. (2) The lecturer enters number, title, date, start and end time and room. (3) The system validates the number (1 to 15, unique in the class) and the time range and saves the session. (4) To edit or delete, the lecturer selects a session; the system saves the change.\\
+Alternative and exception flows & A1. Invalid or conflicting data: nothing is saved and the error is shown. A2. Delete of a session that has attendance: rejected. A3. Session number already used, or end time before start time: rejected. A4. Bulk creation of all fifteen sessions exists in the API only; the screen creates one session at a time.\\
 Post-conditions & The sessions appear in the course page and in the timetable.\\
 \end{tblr}
 \end{minipage}
@@ -447,7 +447,7 @@ Status & Partial\\
 Requirements & FR16\\
 Description & The lecturer uploads, lists and deletes the files of a session; uploaded files are indexed for the course assistant.\\
 Pre-conditions & The lecturer teaches the class; the session exists.\\
-Main flow & (1) The lecturer opens a session and chooses Add material. (2) The lecturer selects a PDF or slide file and a title. (3) The system stores the file and its metadata. (4) The AI service extracts the text and indexes the passages. (5) Students of the class see the material (UC06).\\
+Main flow & (1) The lecturer opens a session and chooses Add material. (2) The lecturer selects a PDF or PPTX file of at most 25 MB (the title is taken from the file name). (3) The system stores the file and its metadata. (4) The AI service extracts the text and indexes the passages. (5) Students of the class see the material (UC06).\\
 Alternative and exception flows & A1. Unsupported or too large file: rejected. A2. File without text (scanned pages): stored but reported as not indexed. A3. Gap today: files are stored and shown to students but are not yet indexed for the course assistant.\\
 Post-conditions & The material and its passages are stored.\\
 \end{tblr}
@@ -579,7 +579,7 @@ Status & Implemented\\
 Requirements & FR19\\
 Description & The lecturer sees, for one student, every past session with date, time and status, the missed sessions and the percentage.\\
 Pre-conditions & The lecturer teaches the class; the student is enrolled.\\
-Main flow & (1) The lecturer selects a student in the participants or statistics tab. (2) The system returns the student's status in each past session. (3) The page lists the missed sessions first and shows the counts and the percentage.\\
+Main flow & (1) The lecturer selects a student in the participants tab. (2) The system returns the student's status in each past session. (3) The page lists the missed sessions first and shows the counts and the percentage.\\
 Alternative and exception flows & A1. No finished session yet: the rate is shown as a dash.\\
 Post-conditions & None (read only).\\
 \end{tblr}
@@ -658,7 +658,7 @@ Requirements & FR17\\
 Description & The lecturer defines the grade components of a class, enters or imports scores, and sees the grade sheet of the class.\\
 Pre-conditions & The lecturer teaches the class.\\
 Main flow & (1) The lecturer defines grade items with weights whose total is at most 100\%. (2) The lecturer enters scores per student or imports a CSV file. (3) The page also lists every stored quiz attempt of the class. (4) The page shows one row per student with each item and the weighted total.\\
-Alternative and exception flows & A1. Score outside the range of the item, or total weight above 100\%: rejected.\\
+Alternative and exception flows & A1. Score outside the range of the item, or total weight above 100\%: rejected (the screen checks the total weight; the API does not yet).\\
 Post-conditions & Grades are stored; each student sees his or her own (UC10).\\
 \end{tblr}
 \end{minipage}
