@@ -417,10 +417,10 @@ Post-conditions & None (read only).\\
 Actor & Lecturer\\
 Status & Implemented\\
 Requirements & FR4, FR5\\
-Description & The lecturer creates the sessions of a class one by one (the API can also create all ten in one step), and edits or deletes a session.\\
+Description & The lecturer creates the sessions of a class one by one (the API can also create several in one step), and edits or deletes a session.\\
 Pre-conditions & The lecturer teaches the class.\\
-Main flow & (1) The lecturer opens the sessions tab and chooses Create. (2) The lecturer enters number, title, date, start and end time and room. (3) The system validates the number (1 to 10, unique in the class) and the time range and saves the session. (4) To edit or delete, the lecturer selects a session; the system saves the change.\\
-Alternative and exception flows & A1. Invalid or conflicting data: nothing is saved and the error is shown. A2. Delete of a session that has attendance: rejected. A3. Session number already used, or end time before start time: rejected. A4. Bulk creation of all ten sessions exists in the API only; the screen creates one session at a time.\\
+Main flow & (1) The lecturer opens the sessions tab and chooses Create. (2) The lecturer enters number, title, date, start and end time and room. (3) The system validates the number (1 or greater, unique in the class) and the time range and saves the session. (4) To edit or delete, the lecturer selects a session; the system saves the change.\\
+Alternative and exception flows & A1. Invalid or conflicting data: nothing is saved and the error is shown. A2. Delete of a session that has attendance: rejected. A3. Session number already used, or end time before start time: rejected. A4. Bulk creation of several sessions exists in the API only; the screen creates one session at a time.\\
 Post-conditions & The sessions appear in the course page and in the timetable.\\
 \end{tblr}
 \end{minipage}
