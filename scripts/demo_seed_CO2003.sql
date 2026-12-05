@@ -114,3 +114,75 @@ cross join lateral (
          case when h.r = 1 then 20 else 3 + h.r % 7 end as minute
 ) x
 where cs.class_id = '55555555-5555-4555-8555-555555555555' and cs.session_number <= 7 and x.status <> 'absent';
+
+-- Quiz results: sessions 1-6 have already been held, so most students have submitted their quiz.
+-- Deterministic: a fixed ability per student (mixed from the last digit of the id, so b.nguyen is above average) and a hash per question,
+-- so the same answers are produced every time the file is loaded. About one submission in twelve is missing.
+create temporary table demo_quiz_plan as
+select q.id as quiz_id, cs.id as session_id, cs.session_date, e.user_id,
+       ((right(e.user_id::text, 1))::int * 5) % 8 as ability
+from quizzes q
+join course_sessions cs on cs.id = q.session_id
+join enrollments e on e.class_id = cs.class_id and e.status = 'enrolled'
+where cs.class_id = '55555555-5555-4555-8555-555555555555'
+  and cs.session_number <= 6
+  and abs(hashtext(q.id::text || e.user_id::text)) % 12 <> 0;
+
+insert into quiz_interactions(user_id, session_id, question_id, skill_id, is_correct, attempt_count, created_at)
+select p.user_id, p.session_id, qu.id, qu.skill_id,
+       (abs(hashtext(qu.id::text || p.user_id::text)) % 100) < 45 + p.ability * 6,
+       1,
+       (p.session_date + time '20:00' + make_interval(mins => qu.position)) at time zone 'Asia/Ho_Chi_Minh'
+from demo_quiz_plan p
+join questions qu on qu.quiz_id = p.quiz_id;
+
+insert into quiz_submissions(quiz_id, user_id, score, max_score, duration_ms, submitted_at)
+select p.quiz_id, p.user_id,
+       count(*) filter (where i.is_correct), count(*),
+       (180 + abs(hashtext(p.quiz_id::text || p.user_id::text)) % 420) * 1000,
+       max(i.created_at)
+from demo_quiz_plan p
+join questions qu on qu.quiz_id = p.quiz_id
+join quiz_interactions i on i.question_id = qu.id and i.user_id = p.user_id
+group by p.quiz_id, p.user_id;
+
+drop table demo_quiz_plan;
+
+-- Grade book: four components (weights add up to 100). Attendance, quiz average and the assignment are graded;
+-- the midterm is graded; the final exam has not taken place yet, so it has no scores.
+insert into grade_components(id, class_id, name, category, weight_percent, max_score) values
+  ('cccccccc-cccc-4ccc-8ccc-000000000001','55555555-5555-4555-8555-555555555555','Chuyên cần','other',10,10),
+  ('cccccccc-cccc-4ccc-8ccc-000000000002','55555555-5555-4555-8555-555555555555','Quiz trung bình','quiz',20,10),
+  ('cccccccc-cccc-4ccc-8ccc-000000000003','55555555-5555-4555-8555-555555555555','Bài tập lớn','other',20,10),
+  ('cccccccc-cccc-4ccc-8ccc-000000000004','55555555-5555-4555-8555-555555555555','Giữa kỳ','midterm',20,10),
+  ('cccccccc-cccc-4ccc-8ccc-000000000005','55555555-5555-4555-8555-555555555555','Cuối kỳ','final',30,10);
+
+-- Attendance score = share of the 7 held sessions the student attended (present, late or excused) x 10.
+insert into grade_entries(component_id, user_id, score, graded_by, note)
+select 'cccccccc-cccc-4ccc-8ccc-000000000001', e.user_id,
+       round(10.0 * count(ar.id) filter (where ar.status in ('present','late','excused')) / 7, 2),
+       '11111111-1111-4111-8111-111111111111', 'Tính từ bảng điểm danh buổi 1-7'
+from enrollments e
+join course_sessions cs on cs.class_id = e.class_id and cs.session_number <= 7
+left join attendance_records ar on ar.session_id = cs.id and ar.user_id = e.user_id
+where e.class_id = '55555555-5555-4555-8555-555555555555' and e.status = 'enrolled'
+group by e.user_id;
+
+-- Quiz average: mean percentage of the submitted quizzes, on a 10-point scale.
+insert into grade_entries(component_id, user_id, score, graded_by, note)
+select 'cccccccc-cccc-4ccc-8ccc-000000000002', qs.user_id,
+       round(avg(10.0 * qs.score / qs.max_score), 2),
+       '11111111-1111-4111-8111-111111111111', 'Trung bình các quiz buổi 1-6'
+from quiz_submissions qs
+group by qs.user_id;
+
+-- Assignment and midterm: a deterministic score per student around a level set by the student's ability.
+insert into grade_entries(component_id, user_id, score, graded_by, note)
+select c.id, e.user_id,
+       least(10, greatest(3, round(2 * (5.2 + (((right(e.user_id::text,1))::int * 5) % 8) * 0.5
+                 + ((abs(hashtext(c.id::text || e.user_id::text)) % 21) - 10) / 10.0)) / 2)),
+       '11111111-1111-4111-8111-111111111111',
+       case c.category when 'midterm' then 'Thi giữa kỳ tuần 13' else 'Nộp đúng hạn' end
+from grade_components c
+join enrollments e on e.class_id = c.class_id and e.status = 'enrolled'
+where c.id in ('cccccccc-cccc-4ccc-8ccc-000000000003','cccccccc-cccc-4ccc-8ccc-000000000004');
