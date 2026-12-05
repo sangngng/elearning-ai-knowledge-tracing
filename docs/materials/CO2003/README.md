@@ -2,7 +2,7 @@
 
 The materials of the pilot course are the lecture slides of CO2003 Data Structures and Algorithms (MEng. Tran Ngoc Bao Duy and the Department of Computer Science, Faculty of Computer Science and Engineering, HCMUT), taken from the university LMS. They are in English. Session 13 (heaps) has no chapter in the slides, so the team wrote a short note for it.
 
-The slides belong to their authors and this repository is public, so they are **not committed**. Each member keeps a copy in `materials/CO2003/` at the root of the repository; that folder is ignored by git.
+The slides are stored in `materials/CO2003/` at the root of the repository. They remain the work of their authors and are included only for this course project.
 
 ## Files
 
@@ -44,9 +44,8 @@ The mapping is in `manifest.json`.
 
 ## Loading the materials into the demo class
 
-1. Copy the slides into `materials/CO2003/` with the file names above.
-2. Start the system and load the demo data (`scripts/start-dev.bat`, `scripts/load-demo-data.bat`).
-3. Run `scripts/load-materials.bat` (or `node scripts/load_materials.mjs --api http://localhost:8080`).
+1. Start the system and load the demo data (`scripts/start-dev.bat`, `scripts/load-demo-data.bat`).
+2. Run `scripts/load-materials.bat` (or `node scripts/load_materials.mjs --api http://localhost:8080`).
 
 The script logs in as the demo lecturer and uploads each file to its sessions through the materials API. Files already attached to a session are skipped, so it can be run again.
 

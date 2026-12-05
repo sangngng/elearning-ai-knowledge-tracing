@@ -1,7 +1,7 @@
 {
   "course_code": "CO2003",
   "course_name": "Data Structures and Algorithms",
-  "source": "Lecture slides of the CO2003 course (MEng. Tran Ngoc Bao Duy and the Department of Computer Science, Faculty of Computer Science and Engineering, HCMUT), downloaded from the university LMS. The files are not stored in this public repository; put them in materials/CO2003/ (ignored by git).",
+  "source": "Lecture slides of the CO2003 course (MEng. Tran Ngoc Bao Duy and the Department of Computer Science, Faculty of Computer Science and Engineering, HCMUT), downloaded from the university LMS. The files are stored in materials/CO2003/.",
   "files": {
     "CH01": { "file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf", "title": "Chapter 1 - Basic Concepts, Recursion and Complexity of Algorithms" },
     "CH02": { "file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf", "title": "Chapter 2 - Lists (Part 1): Array List and Singly Linked List" },

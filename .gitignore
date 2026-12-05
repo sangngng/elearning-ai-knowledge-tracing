@@ -56,5 +56,3 @@ report/*.pdf
 *.fdb_latexmk
 *.fls
 
-# Lecture slides of the course (copyright of their authors; keep out of the public repository)
-/materials/
