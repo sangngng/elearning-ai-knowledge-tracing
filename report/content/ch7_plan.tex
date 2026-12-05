@@ -5,7 +5,7 @@
 
 This report presented the first phase of the project ``Design of an E-Learning System with AI Integration'': a university-grade e-learning platform in the style of BKeL. We analyzed the needs of lecturers and students, specified seven use cases, and designed a three-tier architecture and a fourteen-table relational schema in third normal form. The most important design contributions are the numbered-session model of a class, the capacity trigger with row locking, the composite foreign key that keeps quiz telemetry consistent with the skill of its question, and a PIN attendance protocol with expiry, rate limiting, constant-time comparison and one record per student and session.
 
-The implementation consists of a typed Express API with authentication, role checks and the attendance transaction, and a Next.js prototype that reproduces the BKeL visual identity with a light and a dark theme. A pilot dataset for CO2003 provides ten sessions and 48 skill-labeled questions. The front end is connected to the API, and the attendance flow is covered by automated tests. The report also states the current gaps. Of the 28 use cases counted in Section~\ref{sec:uc-inventory}, 13 are implemented, 5 are partial and 10 are planned; the most important missing pieces are grades, session materials and the course assistant, for which the design is given in Sections~\ref{sec:grade-design} and~\ref{sec:rag-design}.
+The implementation consists of a typed Express API with authentication, role checks and the attendance transaction, and a Next.js prototype that reproduces the BKeL visual identity with a light and a dark theme. A pilot dataset for CO2003 provides ten sessions and 48 skill-labeled questions. The front end is connected to the API, and the attendance flow is covered by automated tests. The report also states the current gaps. Of the 28 use cases counted in Section~\ref{sec:uc-inventory}, 20 are implemented, 1 is partial and 7 are planned; the most important missing piece is the course assistant, whose design is given in Section~\ref{sec:rag-design}.
 
 \subsection{Direction Given by the Supervisor}
 
@@ -13,7 +13,7 @@ After the third meeting, the supervisor asked the team to finish the e-learning 
 
 \begin{enumerate}
     \item The intelligent feature of this semester is a course assistant based on retrieval-augmented generation: a student asks a question and the system answers from the content stored in the system (the lessons and materials of the course) and not from outside sources. Knowledge tracing moves to the graduation project in HK262.
-    \item The report must give the exact number of use cases, state which are finished, and draw a separate diagram for each use case. Section~\ref{sec:uc-inventory} answers the first two points; the diagrams are in progress.
+    \item The report must give the exact number of use cases, state which are finished, and draw a separate diagram for each use case. Section~\ref{sec:uc-inventory} answers the first two points, and Appendix~\ref{app:uc} gives the 28 diagrams and specifications.
     \item The next meeting must present all basic functions grouped by role (student, lecturer, administrator) with their number.
     \item The dashboards must show, for a student, the number of classes, the timetable, the sessions attended and missed and the grade of each course; and for a lecturer, the attendance of each session, the list of students, the number, dates and percentage of absences of each student, and the grades.
 \end{enumerate}
