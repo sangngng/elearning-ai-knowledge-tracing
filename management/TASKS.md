@@ -9,7 +9,7 @@ Trạng thái: `todo`, `doing`, `review`, `done`. Bảng được rà vào vào 
 
 | ID | Nhiệm vụ | Hạn | Kết quả nộp | Tiêu chí chấp nhận | Trạng thái |
 |---|---|---|---|---|---|
-| S1-3 | Script seed CO2003 từ `docs/data/*.json`: 1 giảng viên, 8 sinh viên, 1 lớp, 15 buổi, 11 kỹ năng, 40 câu hỏi, mật khẩu băm bcrypt | 17/11 | `backend/db/seed.ts` (hoặc `seed.sql`) và lệnh `npm run seed` | Chạy hai lần cho cùng kết quả; sau seed đăng nhập được bằng tài khoản mẫu | done |
+| S1-3 | Script seed CO2003 từ `docs/data/*.json`: 1 giảng viên, 8 sinh viên, 1 lớp, 10 buổi, 10 kỹ năng, 48 câu hỏi, mật khẩu băm bcrypt | 17/11 | `backend/db/seed.ts` (hoặc `seed.sql`) và lệnh `npm run seed` | Chạy hai lần cho cùng kết quả; sau seed đăng nhập được bằng tài khoản mẫu | done |
 | S1-14 | Thêm `GET /api/me` và `GET /api/classes` (lớp của tôi, kèm sĩ số) cho frontend | 17/11 | Hai endpoint, tài liệu trong `backend/README.md` | Sinh viên thấy lớp đã ghi danh, giảng viên thấy lớp đang dạy; có test | done |
 | S1-5 | Chạy thật test case T13-T16 và ghi kết quả | 18/11 | `docs/testing/T13-T16.md` kèm log hoặc ảnh | Mỗi case có kết quả Đạt/Không đạt và bằng chứng | done |
 | S1-4 | Dockerfile cho backend và frontend; `docker compose --profile app up` chạy được | 19/11 | Hai Dockerfile, compose chạy | Từ máy sạch, một lệnh lên đủ DB, API, giao diện; `/health` trả `ok` | doing |
@@ -17,15 +17,15 @@ Trạng thái: `todo`, `doing`, `review`, `done`. Bảng được rà vào vào 
 | S1-7 | Test đồng thời cho trigger sĩ số lớp (nhiều yêu cầu ghi danh cùng lúc) | 20/11 | Script và kết quả | Không vượt `max_capacity` dù chạy song song | doing |
 | S1-12 | Viết mục API và bảo mật cho báo cáo (endpoint, xác thực, rate limit, trigger) | 21/11 | 3-4 trang, Markdown hoặc LaTeX | Số liệu khớp mã nguồn hiện tại | review |
 | S1-19 | API giảng viên điểm danh thủ công: `PUT /api/sessions/:sessionId/attendance/:userId`, trạng thái `present`, `absent`, `late`, `excused`, ghi chú và `method=manual` | 19/11 | Endpoint, tài liệu, kiểm thử | Chỉ giảng viên lớp gọi được; sinh viên ngoài lớp bị từ chối; có thể sửa trạng thái | done |
-| S1-20 | Bổ sung thống kê chuyên cần theo từng buổi: có mặt, muộn, vắng, có phép và tỷ lệ cho biểu đồ 15 buổi | 20/11 | Mảng `sessions` trong attendance summary | Số liệu khớp `attendance_records`; buổi hoàn thành chưa có bản ghi được tính vắng | done |
+| S1-20 | Bổ sung thống kê chuyên cần theo từng buổi: có mặt, muộn, vắng, có phép và tỷ lệ cho biểu đồ 10 buổi | 20/11 | Mảng `sessions` trong attendance summary | Số liệu khớp `attendance_records`; buổi hoàn thành chưa có bản ghi được tính vắng | done |
 
 ### Tuấn (Yêu cầu, dữ liệu, tài liệu)
 
 | ID | Nhiệm vụ | Hạn | Kết quả nộp | Tiêu chí chấp nhận | Trạng thái |
 |---|---|---|---|---|---|
 | S1-8 | Viết lại đặc tả chi tiết UC1-UC3 cùng định dạng UC5-UC7 | 18/11 | Cập nhật docx và `USE_CASES_SUMMARY.md` | Đủ tiền điều kiện, luồng chính, luồng thay thế, hậu điều kiện, ngoại lệ | todo |
-| S1-15 | Cân bằng ngân hàng câu hỏi: mỗi kỹ năng tối thiểu 4 câu (hiện DSA-COMPLEXITY và DSA-RECURSION chỉ có 1) | 19/11 | `docs/data/dsa_co2003_questions_en.json` cập nhật và danh sách thay đổi | Mỗi kỹ năng có từ 4 câu; có đáp án đúng và giải thích; độ khó phân bố dễ/vừa/khó | todo |
-| S1-9 | Rà 40 câu hỏi và nhãn 11 kỹ năng với nội dung 15 buổi | 19/11 | Danh sách sửa và JSON đã chốt | Mỗi câu thuộc đúng một kỹ năng của buổi tương ứng | todo |
+| S1-15 | Cân bằng ngân hàng câu hỏi: mỗi kỹ năng tối thiểu 4 câu (trước đó DSA-COMPLEXITY và DSA-RECURSION chỉ có 1) | 19/11 | `docs/data/dsa_co2003_questions_en.json` cập nhật và danh sách thay đổi | Mỗi kỹ năng có từ 4 câu; có đáp án đúng và giải thích; độ khó phân bố dễ/vừa/khó | done |
+| S1-9 | Rà 48 câu hỏi và nhãn 10 kỹ năng với nội dung 10 buổi | 19/11 | Danh sách sửa và JSON đã chốt | Mỗi câu thuộc đúng một kỹ năng của buổi tương ứng | done |
 | S1-16 | Cập nhật sơ đồ 01, 02, 04 (.drawio và .png): bỏ khái niệm bài giảng (lessons), dùng buổi học (sessions) | 20/11 | Tệp sơ đồ mới trong `docs/diagrams/` | Khớp với `backend/db/schema.sql` và danh sách endpoint | done |
 | S1-10 | Đối chiếu 44 tài liệu tham khảo, thêm ngày truy cập cho nguồn online | 20/11 | Danh sách đã sửa (BibTeX hoặc văn bản) | Từng mục đúng tác giả, năm, nhan đề, đường dẫn mở được | todo |
 | S1-11 | Viết mục so sánh BKeL/Moodle và mục rủi ro cho báo cáo | 21/11 | 4-5 trang | Có nguồn trích dẫn; khớp với phạm vi hệ thống | todo |
@@ -54,7 +54,7 @@ Phụ thuộc: S1-1 cần S1-3 và S1-14; S1-6 cần S1-3; S1-17 cần S1-8, S1-
 | S2-6 | Báo cáo đạt 50 trang (mốc 30/11) | Cả nhóm | 30/11 |
 | S2-7 | Test end-to-end toàn bộ use case và danh sách lỗi | Tuấn | 04/12 |
 | S2-8 | Sửa lỗi, kiểm tra hiệu năng truy vấn lịch và tổng hợp điểm danh | Hào, Sang | 05/12 |
-| S2-11 | Hỗ trợ nhiều môn ở CSDL và API: bỏ giới hạn cứng 15 buổi (`session_number` từ 1, số buổi theo từng lớp), `sessions/bulk` nhận số buổi bất kỳ, thêm `GET /api/courses`; có test | Hào | 29/11 |
+| S2-11 | Hỗ trợ nhiều môn ở CSDL và API: nới giới hạn cứng 10 buổi (`session_number` từ 1, số buổi theo từng lớp), `sessions/bulk` nhận số buổi bất kỳ, thêm `GET /api/courses`; có test | Hào | 29/11 |
 | S2-12 | Giao diện nhiều môn: danh sách khóa học và trang môn học lấy từ API, bỏ dữ liệu gắn cứng CO2003 | Sang | 04/12 |
 | S2-13 | Bộ dữ liệu môn thứ hai (ít buổi hơn, khoảng 10 câu hỏi gắn kỹ năng) để kiểm chứng nhiều môn | Tuấn | 01/12 |
 | S2-9 | Làn AI giai đoạn A: ghi chú BKT/DKT, hợp đồng dữ liệu và API, chạy baseline BKT | Sang | 06/12 |

@@ -22,7 +22,10 @@ Thực tế có 6 kỹ năng dưới 4 câu, không chỉ 2.
 
 Độ khó toàn bộ: 22 dễ, 26 vừa, 4 khó (trước đó chỉ có 1 câu khó). Câu khó mới: Q43, Q46, Q50.
 
-## Cần đồng bộ thủ công (chưa làm)
+## Cập nhật 06/12/2026
+Giáo trình CO2003 được chia lại thành 10 buổi (9 chương + buổi ôn tập). Ngân hàng hiện có 48 câu, 10 kỹ năng: kỹ năng DSA-HEAP bị bỏ vì không có chương riêng (Q49, Q50 được gán lại), các câu còn lại được gán lại theo chương. Buổi 7 (B-tree) và buổi 10 (ôn tập) không có câu hỏi. Nguồn chuẩn là `dsa_co2003_questions_en.json`; các bảng bên trên là lịch sử ngày 21/11.
+
+## Việc đồng bộ ngày 21/11 (đã hoàn tất sau 06/12)
 Cùng bộ 40 câu còn nằm ở các nơi sau, cần thêm 12 câu mới hoặc tạo lại từ JSON:
 - `docs/data/DSA_CO2003_sessions_and_questions_EN.md` (ghi "Total: 40 questions")
 - `frontend/app/data/co2003QuestionBank.js`

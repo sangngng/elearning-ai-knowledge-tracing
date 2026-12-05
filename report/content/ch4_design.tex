@@ -17,7 +17,7 @@ The team follows an incremental process with iterations that end at a meeting wi
 \begin{tblr}{colspec={Q[l,2.4cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
 Iteration & Input & Main decisions and results\\
 Meetings 1--2 & Project outline; survey of background material & Three-tier architecture; PostgreSQL; Next.js and Express with TypeScript; roles student, instructor, admin\\
-Meeting 3 & Supervisor: the system must be a complete university LMS first & Add semesters, course classes, enrollments, 15 sessions, session materials, PIN attendance (UC5--UC7); database schema with 19 tables\\
+Meeting 3 & Supervisor: the system must be a complete university LMS first & Add semesters, course classes, enrollments, 10 sessions, session materials, PIN attendance (UC5--UC7); database schema with 19 tables\\
 Meeting 4 & Prototype review & BKeL-style interface; login page separating the lecturer and student roles; pilot course CO2003; statistics page\\
 \end{tblr}
 \end{table}
@@ -42,7 +42,7 @@ The ``pipeline'' of the system is the path that data follow from the moment a le
     data/.style={cylinder, shape border rotate=90, aspect=0.25, draw=gray, fill=gray!10, minimum height=1.3cm, minimum width=2.2cm, font=\scriptsize, align=center},
     >=stealth, node distance=0.55cm]
 \node[stage] (s1) {\textbf{1. Set up}\\semester, course, class, enrollment};
-\node[stage, right=of s1] (s2) {\textbf{2. Schedule}\\15 sessions, room, materials};
+\node[stage, right=of s1] (s2) {\textbf{2. Schedule}\\10 sessions, room, materials};
 \node[stage, right=of s2] (s3) {\textbf{3. Teach}\\open PIN, students check in, quizzes};
 \node[stage, right=of s3] (s4) {\textbf{4. Aggregate}\\attendance and quiz records};
 \node[stage, right=of s4] (s5) {\textbf{5. Report}\\statistics for lecturer};
@@ -60,7 +60,7 @@ The ``pipeline'' of the system is the path that data follow from the moment a le
 
 \begin{enumerate}
     \item \textbf{Set up.} An administrator creates the semester (e.g.\ HK261), the course catalog entry (CO2003) and the class (CC01) with a capacity; the class list is imported from the university registration system.
-    \item \textbf{Schedule.} The lecturer creates the 15 sessions in one transactional call and attaches materials to each session.
+    \item \textbf{Schedule.} The lecturer creates the 10 sessions in one transactional call and attaches materials to each session.
     \item \textbf{Teach.} During a session, the lecturer opens attendance; students check in with the PIN; students may take the quiz of the session.
     \item \textbf{Aggregate.} Every check-in becomes a row in \code{attendance_records}; every answer becomes a row in \code{quiz_interactions}. Rows are append-only in normal use.
     \item \textbf{Report.} The statistics endpoint aggregates the rows into enrollment, participation and rates.
@@ -107,7 +107,7 @@ Figure~\ref{fig:arch} shows the architecture. The browser runs the Next.js appli
 Component & Responsibility\\
 Next.js application & Renders pages, keeps UI state (theme, active tab, modals), calls the API, shows feedback (toasts, countdowns).\\
 Auth middleware & Verifies the JWT of every protected request and attaches the user and the role to the request.\\
-Academic routes & Schedule of the current user, sessions of a class, bulk creation of the 15 sessions, import of class lists.\\
+Academic routes & Schedule of the current user, sessions of a class, bulk creation of the 10 sessions, import of class lists.\\
 Attendance routes & Open and close the window, check in with the PIN, class attendance summary.\\
 Quiz routes & Return published questions without the answer key; record the interactions of a submission.\\
 Expiry sweep & A timer in the server process that closes attendance windows whose expiry has passed (every 15 seconds).\\
@@ -180,7 +180,7 @@ Figure~\ref{fig:erd} shows the ERD of the schema. The core schema in the figure 
 \label{fig:erd}
 \end{figure}
 
-The central entity is \code{course_classes}: it is an \emph{offering} of a \code{course} in a \code{semester} taught by an instructor. Students are linked to it through \code{enrollments}. A class owns fifteen \code{course_sessions}; each session owns its \code{session_materials}, \code{attendance_records}, \code{quizzes} and \code{attendance_pin_attempts}.
+The central entity is \code{course_classes}: it is an \emph{offering} of a \code{course} in a \code{semester} taught by an instructor. Students are linked to it through \code{enrollments}. A class owns up to ten \code{course_sessions}; each session owns its \code{session_materials}, \code{attendance_records}, \code{quizzes} and \code{attendance_pin_attempts}.
 
 \subsubsection{Data Dictionary}
 
@@ -197,7 +197,7 @@ Table & Main columns, constraints and meaning\\
 \code{courses} & Catalog entry: \code{instructor_id} (owner), \code{title}, \code{description}, \code{is_published}.\\
 \code{course_classes} & An offering: \code{course_id} (cascade), \code{semester_id} (restrict), \code{class_code}, \code{instructor_id} (restrict), \code{max_capacity > 0}, \code{default_room}. \code{UNIQUE (semester_id, class_code)}.\\
 \code{enrollments} & \code{class_id}, \code{user_id}, \code{status} $\in$ \{enrolled, dropped\}, \code{enrolled_at}, \code{final_grade} in $[0,100]$. \code{UNIQUE (class_id, user_id)}. Capacity trigger.\\
-\code{course_sessions} & \code{class_id}, \code{session_number} in $[1,15]$, \code{title}, \code{session_date}, \code{start_time}, \code{end_time}, \code{room}, and the attendance state: \code{attendance_code}, \code{is_attendance_open}, \code{attendance_expires_at}. \code{UNIQUE (class_id, session_number)}.\\
+\code{course_sessions} & \code{class_id}, \code{session_number} in $[1,10]$, \code{title}, \code{session_date}, \code{start_time}, \code{end_time}, \code{room}, and the attendance state: \code{attendance_code}, \code{is_attendance_open}, \code{attendance_expires_at}. \code{UNIQUE (class_id, session_number)}.\\
 \code{session_materials} & \code{session_id}, \code{title}, \code{material_type} $\in$ \{slide, code, video\}, \code{file_url}, \code{position}. \code{UNIQUE (session_id, position)}.\\
 \end{tblr}
 \end{table}
@@ -292,7 +292,7 @@ GET & \code{/api/schedule?semesterId=} & Sessions of the current user (enrolled 
 GET & \code{/api/classes/:classId/sessions} & Sessions and materials of a class; the PIN is visible only to its instructor or an administrator while active\\
 POST & \code{/api/classes/:classId/enrollments/import} & Lecturer imports the class list by student e-mail; all or nothing; the trigger keeps the capacity\\
 POST & \code{/api/classes/:classId/sessions} & Instructor creates one session\\
-POST & \code{/api/classes/:classId/sessions/bulk} & Instructor creates sessions 1--15 in one transaction\\
+POST & \code{/api/classes/:classId/sessions/bulk} & Instructor creates sessions 1--10 in one transaction\\
 POST & \code{/api/sessions/:id/attendance/open} & Open the window (one minute by default, 1--15 allowed); returns PIN and expiry\\
 POST & \code{/api/sessions/:id/attendance/close} & Close the window and clear the PIN\\
 POST & \code{/api/sessions/:id/attendance/check-in} & Enrolled student submits \texttt{\{attendanceCode\}}\\

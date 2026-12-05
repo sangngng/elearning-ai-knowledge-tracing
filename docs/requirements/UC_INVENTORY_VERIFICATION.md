@@ -52,14 +52,14 @@ Con số này đúng như báo cáo. UC16 tính là Có (trừ tạo hàng loạ
 ### 1. Đặc tả trong báo cáo lệch với code (mình đã sửa trong `appendix_uc.tex` bản mới)
 - **UC01:** ghi có "tab chọn vai trò" và luồng A2 "sai vai trò". Màn hình đăng nhập thật không có tab này (chỉ có thẻ đăng nhập nhanh tài khoản demo). Đã sửa; thêm ghi chú API đăng ký có nhưng chưa có màn hình đăng ký.
 - **UC14:** ghi "danh sách mã số sinh viên", code dùng **email**. Đã sửa.
-- **UC16:** ghi tạo cả 15 buổi một lần, có tiết học và kiểm tra trùng lịch. Giao diện chỉ tạo từng buổi, nhập giờ bắt đầu và kết thúc, không kiểm tra trùng lịch. Đã sửa.
+- **UC16:** ghi tạo cả 10 buổi một lần, có tiết học và kiểm tra trùng lịch. Giao diện chỉ tạo từng buổi, nhập giờ bắt đầu và kết thúc, không kiểm tra trùng lịch. Đã sửa.
 - **UC17:** ghi nhập "tiêu đề"; giao diện lấy tên file làm tiêu đề, hỗ trợ PDF và PPTX tối đa 25 MB. Đã sửa.
 - **UC22:** ghi mở từ tab Thành viên hoặc Thống kê; chỉ tab Thành viên có. Đã sửa.
 - **UC25:** ghi "tổng trọng số vượt 100% bị từ chối"; **chỉ giao diện kiểm tra**, API thì không. Đã ghi rõ.
 
 ### 2. Lỗi nhỏ ở code (báo Hào hoặc Sang)
 - `POST /api/classes/:id/grade-components` không kiểm tra tổng trọng số ≤ 100% (chỉ `GradeComponentModal` kiểm tra).
-- Giao diện chặn tối đa 15 buổi và ô số buổi từ 1-15; `schema.sql` cũng có `CHECK (session_number BETWEEN 1 AND 15)`. Việc S2-11 (hỗ trợ nhiều môn, bỏ giới hạn 15) chưa làm.
+- Giao diện chặn tối đa 10 buổi và ô số buổi từ 1-10; `schema.sql` cũng có `CHECK (session_number BETWEEN 1 AND 10)`. Việc S2-11 (hỗ trợ nhiều môn, bỏ giới hạn 10) chưa làm.
 - Tab **"Bản đồ năng lực AI"** (`RadarTab`) hiển thị dữ liệu mẫu cố định (`SKILL_MASTERY_SAMPLE`). Thầy đã chuyển Knowledge Tracing sang học kỳ 2 và quy ước chung là "mọi số liệu lấy từ CSDL". Nên ẩn tab này khi demo, hoặc ghi rõ là dữ liệu minh họa, vì thầy có thể hỏi.
 - Báo cáo tiến độ của Hào ghi các thay đổi **chưa commit hoặc push** (nhánh `feat/hao-pre-demo-22-11`). Bản zip bạn gửi đã có các thay đổi đó, nhưng nên nhắc Hào push trước buổi họp.
 

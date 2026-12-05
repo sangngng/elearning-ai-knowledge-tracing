@@ -33,8 +33,8 @@ ID & Requirement & Use case\\
 FR1 & A user can register (as a student) and log in with e-mail and password; lecturers and administrators are provisioned by an administrator. & UC1\\
 FR2 & The system shows the user's courses for the active semester as cards. & UC1\\
 FR3 & The class list of a class is imported from the university registration system, which the system does not replace: a lecturer or administrator imports the list by student e-mail. The number of enrolled students must never exceed the maximum capacity of the class. & UC5, UC7\\
-FR4 & A lecturer can create the fifteen sessions of a class in one operation, or one session at a time, and can edit or delete a session. & UC5\\
-FR5 & The system validates sessions: unique number in $[1,15]$, end time after start time, and no conflict. & UC5\\
+FR4 & A lecturer can create the sessions of a class in one operation (all ten at once through the API), or one session at a time, and can edit or delete a session. & UC5\\
+FR5 & The system validates sessions: unique number in $[1,10]$, end time after start time, and no conflict. & UC5\\
 FR6 & A student sees a weekly timetable with the sessions of the classes in which he or she is enrolled; the current session is highlighted. & UC5\\
 FR7 & Each session has an ordered list of materials of type slide, code or video. & UC1, UC5\\
 FR8 & A lecturer can open an attendance window; the system generates a random four-digit PIN and an expiry time of one minute. & UC6\\
@@ -122,7 +122,7 @@ UC1 & Log in and view session content & Student & Authenticate and open the cont
 UC2 & Take a multiple-choice quiz & Student & Answer questions one by one and receive immediate feedback & 1\\
 UC3 & Create a question and assign a skill label & Lecturer & Add a question to the bank with a skill label & 1\\
 UC4 & View competency chart & Student & See the level per skill computed from quiz history & 2\\
-UC5 & Manage sessions and timetable & Lecturer (Student views) & Create and maintain the 15 sessions; view the weekly timetable & 1\\
+UC5 & Manage sessions and timetable & Lecturer (Student views) & Create and maintain the sessions; view the weekly timetable & 1\\
 UC6 & Take attendance with a PIN & Lecturer, Student & Open a time-limited window; students check in with a PIN & 1\\
 UC7 & View enrollment and attendance statistics & Lecturer & See capacity, participation per session and rate per student & 1\\
 \end{tblr}
@@ -144,13 +144,13 @@ UC1--UC3 are described by their main flow in Table~\ref{tab:uc-summary}; the thr
 \begin{tblr}{colspec={Q[l,3cm]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
 Field & Content\\
 Primary actor & Lecturer; secondary actors: Student (views the timetable), System\\
-Description & The lecturer creates and manages the fifteen sessions of a class in the current semester (title, date, period, room). Students view the weekly timetable.\\
+Description & The lecturer creates and manages the sessions of a class (at most ten) in the current semester (title, date, period, room). Students view the weekly timetable.\\
 Trigger & The lecturer selects ``Manage sessions'' for a class, or a student opens the timetable page.\\
 Pre-conditions & The user is logged in; the class (e.g.\ CO2003--CC01) exists in the active semester (e.g.\ HK261); the lecturer is in charge of the class.\\
-Main flow & (1) The lecturer selects the class. (2) The system lists sessions 1--15 and a ``Create sessions'' action. (3) The lecturer chooses ``Create 15 sessions'' or adds one session. (4) The lecturer enters number, title, date, start time, end time, room (default: the default room of the class). (5) The system validates the data. (6) The system saves and confirms. (7) The system displays the weekly grid and highlights today's session. (8) A student opens the timetable, selects a week and sees the sessions of the classes he or she is enrolled in; a click shows the details and materials.\\
+Main flow & (1) The lecturer selects the class. (2) The system lists sessions 1--10 and a ``Create sessions'' action. (3) The lecturer chooses ``Create all sessions'' or adds one session. (4) The lecturer enters number, title, date, start time, end time, room (default: the default room of the class). (5) The system validates the data. (6) The system saves and confirms. (7) The system displays the weekly grid and highlights today's session. (8) A student opens the timetable, selects a week and sees the sessions of the classes he or she is enrolled in; a click shows the details and materials.\\
 Alternative flows & A1 Edit a session (re-validate and save). A2 Delete a session after confirmation; related attendance and quiz data are removed by \texttt{ON DELETE CASCADE}. A3 Switch the week or switch between grid and list view.\\
 Exception flows & E1 Room or time conflict: error, choose again. E2 Invalid data (missing field, date outside the semester, end not after start). E3 No permission (not the lecturer of the class). E4 System error: data are kept in the form for retry.\\
-Business rules & BR1 Each class has exactly 15 sessions numbered 1--15, unique. BR2 Each session owns its materials, attendance and quiz.\\
+Business rules & BR1 A class has at most 10 sessions (nine chapters and a review) numbered 1--10, unique. BR2 Each session owns its materials, attendance and quiz.\\
 Post-conditions & All sessions are stored in \code{course_sessions}; the timetable shows them correctly.\\
 \end{tblr}
 \end{table}
@@ -180,10 +180,10 @@ Post-conditions & Every successful check-in has a record with status \emph{prese
 \begin{tblr}{colspec={Q[l,3cm]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
 Field & Content\\
 Primary actor & Lecturer; secondary actor: System\\
-Description & The lecturer views, for a class: enrolled students against capacity, the average attendance rate, the participation rate of each of the fifteen sessions and the attendance rate of each student.\\
+Description & The lecturer views, for a class: enrolled students against capacity, the average attendance rate, the participation rate of each session and the attendance rate of each student.\\
 Trigger & The lecturer selects ``Class statistics''.\\
 Pre-conditions & The lecturer is logged in and in charge of the class; the class has enrollments; at least one session has taken place (otherwise only enrollment is shown).\\
-Main flow & (1) The lecturer opens ``Class statistics''. (2) The system shows enrolled/capacity (e.g.\ 45/60) and the number of dropped students. (3) The system shows the average attendance rate. (4) The system draws a bar chart of participation for sessions 1--15. (5) The system shows a per-student table: present, absent, late, excused, percentage. (6) The lecturer clicks a bar to see the details of the session.\\
+Main flow & (1) The lecturer opens ``Class statistics''. (2) The system shows enrolled/capacity (e.g.\ 45/60) and the number of dropped students. (3) The system shows the average attendance rate. (4) The system draws a bar chart of participation for the sessions of the class. (5) The system shows a per-student table: present, absent, late, excused, percentage. (6) The lecturer clicks a bar to see the details of the session.\\
 Alternative flows & A1 Filter by semester, class or range of sessions. A2 Sort by rate; highlight students under the threshold (e.g.\ 80\%). A3 Export the table to a file (if supported).\\
 Exception flows & E1 No attendance yet: show enrollment and the message ``No session has been recorded yet''. E2 No student in the class. E3 No permission. E4 System error with reload.\\
 Business rules & BR1 Attendance rate = (present + late) / sessions held $\times$ 100\%; excused sessions are removed from the denominator. BR2 Only students with status \emph{enrolled} are counted.\\
@@ -205,7 +205,7 @@ R1 & At most one semester is active at a time. & Partial unique index on \code{s
 R2 & A class code is unique within a semester. & \code{UNIQUE (semester_id, class_code)}\\
 R3 & A student has at most one enrollment row per class; a dropped student can re-enroll. & \code{UNIQUE (class_id, user_id)} and status column\\
 R4 & A class never exceeds its capacity, whatever the source of the class list. & Trigger with \texttt{FOR UPDATE}\\
-R5 & Session numbers are 1--15 and unique within a class. & \code{CHECK} and \code{UNIQUE (class_id, session_number)}\\
+R5 & Session numbers are 1--10 and unique within a class. & \code{CHECK} and \code{UNIQUE (class_id, session_number)}\\
 R6 & A session ends after it starts. & \code{CHECK (end_time > start_time)}\\
 R7 & A PIN has exactly four digits; the window is open if and only if a PIN and an expiry exist. & Two \code{CHECK} constraints\\
 R8 & One attendance record per student per session; present and late records have a time and a method. & \code{UNIQUE (session_id, user_id)} and \code{CHECK}\\

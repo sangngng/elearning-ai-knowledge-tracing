@@ -17,7 +17,7 @@ Họp GVHD vào Chủ nhật, hai tuần một lần. Cập nhật lần cuối:
 | Backend | Typecheck đạt; đăng ký, đăng nhập, lịch, buổi học, điểm danh PIN (1 phút, 2 lần nhập), quiz đã có; đã sửa lỗi check-in PIN trả 500 | Chưa có test tự động; chưa có `GET /api/me`, danh sách lớp của tôi |
 | Frontend | Build đạt; mọi trang nối API (21/11); T13–T16 tự động | Bản đồ năng lực còn dữ liệu minh họa (chờ AI) |
 | Docker | Compose chạy được PostgreSQL | Chưa có Dockerfile cho backend và frontend |
-| Dữ liệu CO2003 | 15 buổi, 40 câu, 11 kỹ năng | Phân bố không đều: DSA-COMPLEXITY và DSA-RECURSION chỉ có 1 câu |
+| Dữ liệu CO2003 | 10 buổi (9 chương + ôn tập), 48 câu, 10 kỹ năng | Đã cân bằng ngân hàng câu hỏi (mỗi kỹ năng tối thiểu 4 câu); buổi 7 và buổi 10 không có câu hỏi |
 | Sơ đồ | Use case, kiến trúc, hoạt động, ERD | Sơ đồ 01, 02, 04 còn nhắc bài giảng (lessons) cũ |
 
 ## 3. Các buổi họp và mốc báo cáo
@@ -82,7 +82,7 @@ Quyết định: tích hợp AI chỉ bắt đầu khi hệ thống đủ UC1-UC
 | Tài liệu tham khảo viết từ trí nhớ | Sai thông tin trích dẫn | S1-10: đối chiếu từng mục | Tuấn |
 | Báo cáo 50 và 70 trang | Trượt mốc | Nội dung viết trước hạn theo bảng việc; có danh sách mục dự phòng để thêm | Sang |
 | AI lấn thời gian của hệ thống | Hệ thống thiếu hoàn thiện khi bảo vệ | Giới hạn ngân sách làn AI; chỉ tích hợp sau G3 | Sang |
-| Hệ thống gắn cứng một môn (15 buổi, dữ liệu CO2003) | Không mở rộng được sang môn khác | S2-11, S2-12, S2-13 | Hào, Sang, Tuấn |
+| Hệ thống gắn cứng một môn (10 buổi, dữ liệu CO2003) | Không mở rộng được sang môn khác | S2-11, S2-12, S2-13 | Hào, Sang, Tuấn |
 | Ba người cùng sửa một kho | Xung đột merge | Nhánh ngắn, pull request, mỗi thư mục một chủ (xem CONTRIBUTING.md) | Cả nhóm |
 
 ## 9. Nếu bị trễ (thứ tự cắt giảm)
