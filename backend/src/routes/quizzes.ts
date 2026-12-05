@@ -14,6 +14,10 @@ quizRouter.post('/api/quizzes/:quizId/submit', authenticate, async (req: AuthReq
     if (new Set(answers.map((answer) => answer.questionId)).size !== answers.length) {
       return res.status(400).json({ error: 'Each questionId may appear only once per submission' })
     }
+    const durationMs = req.body?.durationMs ?? null
+    if (durationMs !== null && (!Number.isInteger(durationMs) || durationMs < 0)) {
+      return res.status(400).json({ error: 'durationMs must be a non-negative integer' })
+    }
     await client.query('BEGIN')
     const quiz = await client.query(
       `SELECT q.id, q.session_id
@@ -41,8 +45,15 @@ quizRouter.post('/api/quizzes/:quizId/submit', authenticate, async (req: AuthReq
       )
       results.push({ questionId: q.id, skillId: q.skill_id, isCorrect, ...interaction.rows[0] })
     }
+    const score = results.filter((r) => r.isCorrect).length
+    const submission = await client.query(
+      `INSERT INTO quiz_submissions (quiz_id, user_id, score, max_score, duration_ms)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, score, max_score, duration_ms, submitted_at`,
+      [req.params.quizId, req.user!.id, score, results.length, durationMs],
+    )
     await client.query('COMMIT')
-    return res.json({ quizId: req.params.quizId, results, score: results.filter((r) => r.isCorrect).length, total: results.length })
+    return res.json({ quizId: req.params.quizId, results, score, total: results.length, submission: submission.rows[0] })
   } catch (error) { await client.query('ROLLBACK').catch(() => undefined); return next(error) }
   finally { client.release() }
 })

@@ -2,6 +2,7 @@ import { randomInt, timingSafeEqual } from 'node:crypto'
 import { Router } from 'express'
 import { pool } from '../config/database'
 import { authenticate, requireRoles, type AuthRequest } from '../middleware/auth'
+import { canManageClass, classExists } from '../services/access'
 
 export const academicRouter = Router()
 
@@ -34,20 +35,6 @@ function validSession(item: SessionInput) {
     && typeof item.title === 'string' && item.title.trim().length > 0
     && /^\d{4}-\d{2}-\d{2}$/.test(item.sessionDate)
     && timePattern.test(item.startTime) && timePattern.test(item.endTime)
-}
-
-async function canManageClass(classId: string, user: NonNullable<AuthRequest['user']>) {
-  if (user.role === 'admin') return classExists(classId)
-  const result = await pool.query(
-    'SELECT 1 FROM course_classes WHERE id = $1 AND instructor_id = $2',
-    [classId, user.id],
-  )
-  return Boolean(result.rowCount)
-}
-
-async function classExists(classId: string) {
-  const result = await pool.query('SELECT 1 FROM course_classes WHERE id = $1', [classId])
-  return Boolean(result.rowCount)
 }
 
 academicRouter.use(authenticate)
@@ -182,7 +169,9 @@ academicRouter.get('/api/classes/:classId/sessions', async (req: AuthRequest, re
               cs.attendance_expires_at,
               COALESCE((SELECT json_agg(json_build_object(
                 'id', sm.id, 'title', sm.title, 'materialType', sm.material_type,
-                'fileUrl', sm.file_url, 'position', sm.position
+                'fileUrl', sm.file_url, 'position', sm.position,
+                'originalFilename', sm.original_filename, 'mimeType', sm.mime_type,
+                'fileSizeBytes', sm.file_size_bytes, 'createdAt', sm.created_at
               ) ORDER BY sm.position) FROM session_materials sm WHERE sm.session_id = cs.id), '[]'::json) AS materials
        FROM course_sessions cs
        WHERE cs.class_id = $1
@@ -388,8 +377,8 @@ academicRouter.put('/api/sessions/:sessionId/attendance/:userId', requireRoles('
     }
     const result = await pool.query(
       `INSERT INTO attendance_records (session_id, user_id, status, checkin_time, method, note)
-       SELECT cs.id, $2, $3,
-              CASE WHEN $3 IN ('present', 'late') THEN now() ELSE NULL END,
+       SELECT cs.id, $2, $3::text,
+              CASE WHEN $3::text IN ('present', 'late') THEN now() ELSE NULL END,
               'manual', $4
        FROM course_sessions cs JOIN course_classes cc ON cc.id = cs.class_id
        WHERE cs.id = $1 AND ($5 = 'admin' OR cc.instructor_id = $6)

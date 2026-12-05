@@ -1,7 +1,8 @@
--- E-Learning AI PostgreSQL schema (14 tables, 3NF).
+-- E-Learning AI PostgreSQL schema (19 tables, 3NF + pgvector RAG storage).
 -- Safe to rerun: every statement is idempotent.
 
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
+CREATE EXTENSION IF NOT EXISTS vector;
 
 DO $$ BEGIN
   CREATE TYPE user_role AS ENUM ('student', 'instructor', 'admin');
@@ -128,6 +129,12 @@ CREATE TABLE IF NOT EXISTS session_materials (
   UNIQUE (session_id, position)
 );
 
+-- Uploaded course files are kept in private server storage; only this metadata is exposed by APIs.
+ALTER TABLE session_materials ADD COLUMN IF NOT EXISTS original_filename TEXT;
+ALTER TABLE session_materials ADD COLUMN IF NOT EXISTS storage_key TEXT;
+ALTER TABLE session_materials ADD COLUMN IF NOT EXISTS mime_type TEXT;
+ALTER TABLE session_materials ADD COLUMN IF NOT EXISTS file_size_bytes BIGINT;
+
 CREATE TABLE IF NOT EXISTS quizzes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id UUID NOT NULL REFERENCES course_sessions(id) ON DELETE CASCADE,
@@ -159,6 +166,81 @@ CREATE TABLE IF NOT EXISTS quiz_interactions (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
   CONSTRAINT quiz_interactions_question_skill_fk
     FOREIGN KEY (question_id, skill_id) REFERENCES questions(id, skill_id) ON DELETE CASCADE
+);
+
+-- One row per submitted quiz attempt. Score is stored as earned points out of max_score.
+CREATE TABLE IF NOT EXISTS quiz_submissions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  quiz_id UUID NOT NULL REFERENCES quizzes(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  score NUMERIC(8,2) NOT NULL CHECK (score >= 0),
+  max_score NUMERIC(8,2) NOT NULL CHECK (max_score > 0 AND score <= max_score),
+  duration_ms INTEGER CHECK (duration_ms IS NULL OR duration_ms >= 0),
+  submitted_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- Teacher-managed grade components and their per-student scores use a 0..max_score scale.
+CREATE TABLE IF NOT EXISTS grade_components (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  class_id UUID NOT NULL REFERENCES course_classes(id) ON DELETE CASCADE,
+  name VARCHAR(160) NOT NULL,
+  category VARCHAR(24) NOT NULL DEFAULT 'other' CHECK (category IN ('quiz', 'midterm', 'final', 'other')),
+  weight_percent NUMERIC(5,2) NOT NULL CHECK (weight_percent >= 0 AND weight_percent <= 100),
+  max_score NUMERIC(8,2) NOT NULL DEFAULT 10 CHECK (max_score > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (class_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS grade_entries (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  component_id UUID NOT NULL REFERENCES grade_components(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  score NUMERIC(8,2) NOT NULL CHECK (score >= 0),
+  graded_by UUID NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  note TEXT,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (component_id, user_id)
+);
+
+CREATE OR REPLACE FUNCTION enforce_grade_entry_max_score() RETURNS trigger AS $$
+DECLARE component_max NUMERIC(8,2);
+BEGIN
+  SELECT max_score INTO component_max FROM grade_components WHERE id = NEW.component_id;
+  IF component_max IS NOT NULL AND NEW.score > component_max THEN
+    RAISE EXCEPTION 'Grade score exceeds component max_score' USING ERRCODE = '23514';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS grade_entry_max_score_trigger ON grade_entries;
+CREATE TRIGGER grade_entry_max_score_trigger
+BEFORE INSERT OR UPDATE OF component_id, score ON grade_entries
+FOR EACH ROW EXECUTE FUNCTION enforce_grade_entry_max_score();
+
+-- RAG preparation: document chunks carry their source material and 1024-dimensional embedding.
+CREATE TABLE IF NOT EXISTS document_chunks (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  material_id UUID NOT NULL REFERENCES session_materials(id) ON DELETE CASCADE,
+  chunk_index INTEGER NOT NULL CHECK (chunk_index >= 0),
+  content TEXT NOT NULL,
+  page_number INTEGER CHECK (page_number IS NULL OR page_number > 0),
+  embedding vector(1024),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  UNIQUE (material_id, chunk_index)
+);
+
+CREATE TABLE IF NOT EXISTS chat_history (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  class_id UUID NOT NULL REFERENCES course_classes(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  question TEXT NOT NULL,
+  answer TEXT NOT NULL,
+  citations JSONB NOT NULL DEFAULT '[]'::jsonb,
+  refused BOOLEAN NOT NULL DEFAULT false,
+  latency_ms INTEGER CHECK (latency_ms IS NULL OR latency_ms >= 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 CREATE TABLE IF NOT EXISTS attendance_records (
@@ -196,6 +278,12 @@ CREATE INDEX IF NOT EXISTS attendance_pin_attempts_rate_limit_idx ON attendance_
 CREATE INDEX IF NOT EXISTS quiz_interactions_user_skill_time_idx ON quiz_interactions(user_id, skill_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS quiz_interactions_session_user_time_idx ON quiz_interactions(session_id, user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS quiz_interactions_question_attempt_idx ON quiz_interactions(user_id, question_id, attempt_count DESC);
+CREATE INDEX IF NOT EXISTS quiz_submissions_user_quiz_time_idx ON quiz_submissions(user_id, quiz_id, submitted_at DESC);
+CREATE INDEX IF NOT EXISTS grade_components_class_idx ON grade_components(class_id, category, name);
+CREATE INDEX IF NOT EXISTS grade_entries_user_component_idx ON grade_entries(user_id, component_id);
+CREATE INDEX IF NOT EXISTS document_chunks_material_idx ON document_chunks(material_id, chunk_index);
+CREATE INDEX IF NOT EXISTS document_chunks_embedding_idx ON document_chunks USING hnsw (embedding vector_cosine_ops) WHERE embedding IS NOT NULL;
+CREATE INDEX IF NOT EXISTS chat_history_class_user_time_idx ON chat_history(class_id, user_id, created_at DESC);
 
 COMMENT ON COLUMN questions.correct_answer IS 'Private answer key. Never include this column in learner-facing API responses.';
 COMMENT ON COLUMN course_sessions.attendance_code IS 'Four-digit PIN returned only to the assigned instructor while the attendance window is active.';
@@ -205,3 +293,4 @@ CREATE TABLE IF NOT EXISTS schema_version (
   applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 INSERT INTO schema_version (version) VALUES (1) ON CONFLICT (version) DO NOTHING;
+INSERT INTO schema_version (version) VALUES (2) ON CONFLICT (version) DO NOTHING;
