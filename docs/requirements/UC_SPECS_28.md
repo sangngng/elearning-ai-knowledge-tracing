@@ -605,7 +605,7 @@ Sơ đồ tổng quan theo vai trò: `docs/diagrams/uc/00_Overview_by_role.png`.
 
 **Luồng thay thế và ngoại lệ (Alternative and exception flows)**
 
-- A1. Score outside the range of the item, or total weight above 100%: rejected (the screen checks the total weight; the API does not yet).
+- A1. Score outside the range of the item, or total weight above 100%: rejected (checked both by the screen and by the API).
 
 ## UC26 — Manage users and roles
 

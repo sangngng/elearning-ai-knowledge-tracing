@@ -658,7 +658,7 @@ Requirements & FR17\\
 Description & The lecturer defines the grade components of a class, enters or imports scores, and sees the grade sheet of the class.\\
 Pre-conditions & The lecturer teaches the class.\\
 Main flow & (1) The lecturer defines grade items with weights whose total is at most 100\%. (2) The lecturer enters scores per student or imports a CSV file. (3) The page also lists every stored quiz attempt of the class. (4) The page shows one row per student with each item and the weighted total.\\
-Alternative and exception flows & A1. Score outside the range of the item, or total weight above 100\%: rejected (the screen checks the total weight; the API does not yet).\\
+Alternative and exception flows & A1. Score outside the range of the item, or total weight above 100\%: rejected (checked both by the screen and by the API).\\
 Post-conditions & Grades are stored; each student sees his or her own (UC10).\\
 \end{tblr}
 \end{minipage}

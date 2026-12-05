@@ -41,13 +41,33 @@ gradesRouter.post('/api/classes/:classId/grade-components', requireRoles('instru
       return res.status(400).json({ error: 'Provide name, category, weightPercent (0..100) and maxScore (>0)' })
     }
     if (!(await canManageClass(classId, req.user!))) return res.status(404).json({ error: 'Class not found or not assigned to you' })
-    const result = await pool.query(
-      `INSERT INTO grade_components (class_id, name, category, weight_percent, max_score)
-       VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, class_id, name, category, weight_percent, max_score, created_at`,
-      [classId, name.trim(), category, weightPercent, maxScore],
-    )
-    return res.status(201).json({ component: result.rows[0] })
+    const client = await pool.connect()
+    try {
+      await client.query('BEGIN')
+      // Lock the class row so two concurrent requests cannot both pass the weight check.
+      await client.query('SELECT id FROM course_classes WHERE id = $1 FOR UPDATE', [classId])
+      const total = await client.query(
+        'SELECT COALESCE(sum(weight_percent), 0)::float AS total FROM grade_components WHERE class_id = $1', [classId],
+      )
+      const currentTotal = Number(total.rows[0].total)
+      if (currentTotal + weightPercent > 100 + 1e-9) {
+        await client.query('ROLLBACK')
+        return res.status(400).json({ error: `Total weight would be ${currentTotal + weightPercent}%; it must not exceed 100% (current total ${currentTotal}%)` })
+      }
+      const result = await client.query(
+        `INSERT INTO grade_components (class_id, name, category, weight_percent, max_score)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id, class_id, name, category, weight_percent, max_score, created_at`,
+        [classId, name.trim(), category, weightPercent, maxScore],
+      )
+      await client.query('COMMIT')
+      return res.status(201).json({ component: result.rows[0] })
+    } catch (error) {
+      await client.query('ROLLBACK').catch(() => undefined)
+      throw error
+    } finally {
+      client.release()
+    }
   } catch (error) { return next(error) }
 })
 

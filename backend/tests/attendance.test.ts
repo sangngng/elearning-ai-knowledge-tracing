@@ -366,3 +366,20 @@ test('DATE columns are returned as YYYY-MM-DD strings so session dates do not sh
   assert.ok(body.sessions.length > 0)
   for (const s of body.sessions) assert.match(s.session_date, /^\d{4}-\d{2}-\d{2}$/)
 })
+
+test('grade component weights cannot add up to more than 100 percent, even with simultaneous requests', async () => {
+  const weightClass = await pool.query(
+    `INSERT INTO course_classes (course_id, semester_id, class_code, instructor_id, max_capacity)
+     VALUES ($1, $2, $3, $4, 5) RETURNING id`,
+    [courseId, semesterId, `WEIGHT-${suffix}`, users[0].id],
+  )
+  const classId = weightClass.rows[0].id as string
+  const post = (name: string, weightPercent: number) =>
+    request(`/api/classes/${classId}/grade-components`, users[0], 'POST', { name, category: 'quiz', weightPercent, maxScore: 10 })
+  assert.equal((await post('Quiz A', 60)).response.status, 201)
+  assert.equal((await post('Quiz B', 50)).response.status, 400)
+  const racing = await Promise.all(['C', 'D', 'E', 'F'].map((letter) => post(`Quiz ${letter}`, 20)))
+  assert.equal(racing.filter((item) => item.response.status === 201).length, 2)
+  const total = await pool.query('SELECT sum(weight_percent)::float AS total FROM grade_components WHERE class_id = $1', [classId])
+  assert.equal(total.rows[0].total, 100)
+})
