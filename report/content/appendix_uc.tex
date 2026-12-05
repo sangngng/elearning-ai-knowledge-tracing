@@ -1,0 +1,744 @@
+\section{Diagrams and Specifications of the 28 Use Cases}
+\label{app:uc}
+
+This appendix gives one diagram and one specification for each use case of Table~\ref{tab:uc-inventory}, as requested by the supervisor at the fifth meeting. Each diagram shows the primary actor, any secondary actor, and the use cases that are included or that extend it. The border of the use case follows the convention of Figures~\ref{fig:uc-student}--\ref{fig:uc-admin}: solid for implemented, thick for partial and dashed for planned. For partial and planned use cases, the flows describe the target behavior, and the alternative flows state what is missing today.
+
+\subsection{Use Cases Common to Every Role}
+\subsubsection*{UC01 --- Log in}
+\addcontentsline{toc}{subsubsection}{UC01 --- Log in}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC01 Log in};
+\node[act] (a) at (-4.3,0) {User};
+\draw (a) -- (m);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & User\\
+Status & Implemented\\
+Requirements & FR1\\
+Description & A student, lecturer or administrator signs in with an e-mail address and a password and is taken to the home page of his or her role.\\
+Pre-conditions & The user has an account.\\
+Main flow & (1) The user opens the login page and chooses the role tab (student or lecturer). (2) The user enters e-mail and password and submits. (3) The system checks the password against the stored bcrypt hash. (4) The system issues a signed token (JWT) that carries the user id and role. (5) The browser stores the token for the session and opens the home page of the role.\\
+Alternative and exception flows & A1. Wrong e-mail or password: the system shows an error without saying which field was wrong. A2. The account role does not match the chosen tab: the system shows the correct role to use.\\
+Post-conditions & The user is authenticated; every later request carries the token.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC02 --- Log out}
+\addcontentsline{toc}{subsubsection}{UC02 --- Log out}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC02 Log out};
+\node[act] (a) at (-4.3,0) {User};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & User\\
+Status & Implemented\\
+Requirements & FR1\\
+Description & The user ends the session on the current browser.\\
+Pre-conditions & The user is logged in.\\
+Main flow & (1) The user opens the account menu and chooses Log out. (2) The browser deletes the stored token and the cached user data. (3) The system returns to the login page.\\
+Alternative and exception flows & None.\\
+Post-conditions & No request from this browser is authenticated until the user logs in again.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC03 --- View and update personal profile}
+\addcontentsline{toc}{subsubsection}{UC03 --- View and update personal profile}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC03 View and update personal profile};
+\node[act] (a) at (-4.3,0) {User};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & User\\
+Status & Planned\\
+Requirements & ---\\
+Description & The user sees his or her name, e-mail, student or staff code and role, and can change the display name and the password.\\
+Pre-conditions & The user is logged in.\\
+Main flow & (1) The user opens the profile page. (2) The system shows the profile data. (3) The user edits the display name, or enters the current password and a new password twice. (4) The system validates the data and saves it.\\
+Alternative and exception flows & A1. Current password wrong or new passwords do not match: the system rejects the change.\\
+Post-conditions & The profile is updated; a new password is stored only as a hash.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsection{Use Cases of the Student Role}
+\subsubsection*{UC04 --- View my classes}
+\addcontentsline{toc}{subsubsection}{UC04 --- View my classes}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC04 View my classes};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Implemented\\
+Requirements & FR2\\
+Description & The student sees the classes of the active semester in which he or she is enrolled.\\
+Pre-conditions & The student is logged in.\\
+Main flow & (1) The student opens the home page or ``My courses''. (2) The system returns the classes of the student in the active semester with course code, name, class code and lecturer. (3) The page shows one card per class; a click opens the course page.\\
+Alternative and exception flows & A1. The student has no class: the page shows an empty state.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC05 --- View the weekly timetable}
+\addcontentsline{toc}{subsubsection}{UC05 --- View the weekly timetable}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC05 View the weekly timetable};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Implemented\\
+Requirements & FR6\\
+Description & The student sees the sessions of all his or her classes placed in the periods of the HCMUT day for one week.\\
+Pre-conditions & The student is logged in and enrolled in at least one class.\\
+Main flow & (1) The student opens the timetable. (2) The system returns the sessions of the week with date, start and end period, room and title. (3) The page places each session in its day and periods and highlights today. (4) The student moves to the previous or next week.\\
+Alternative and exception flows & A1. No session in the week: the grid is empty.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC06 --- View session content and materials}
+\addcontentsline{toc}{subsubsection}{UC06 --- View session content and materials}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpa] (m) at (0,0) {UC06 View session content and materials};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Partial\\
+Requirements & FR7, FR16\\
+Description & The student opens a session of a course and reads its title, objective and materials.\\
+Pre-conditions & The student is enrolled in the class.\\
+Main flow & (1) The student opens the course page and a session. (2) The system returns the session details and the list of materials. (3) The student opens or downloads a material.\\
+Alternative and exception flows & A1. No material uploaded: the session shows only its description. A2. Gap today: materials cannot be uploaded yet (UC17), so the list is empty.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC07 --- Check in with a PIN}
+\addcontentsline{toc}{subsubsection}{UC07 --- Check in with a PIN}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC07 Check in with a PIN};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Implemented\\
+Requirements & FR9, FR10\\
+Description & During a session the student records his or her presence by entering the four-digit PIN shown by the lecturer.\\
+Pre-conditions & The student is enrolled; the lecturer has opened attendance for the session (UC18).\\
+Main flow & (1) The check-in box appears on the course page within a few seconds of the lecturer opening attendance. (2) The student enters the PIN and submits. (3) The system checks the window, the enrollment and the number of attempts, and compares the PIN. (4) The system records the student as present with the method ``PIN'' and the time.\\
+Alternative and exception flows & A1. Wrong PIN: the attempt is counted and the remaining attempts are shown. A2. Second wrong PIN: the student is locked for the session and must ask the lecturer (UC19). A3. Window closed or expired, or student already checked in: the system rejects the request.\\
+Post-conditions & One attendance record exists for the student and the session.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC08 --- View my attendance history}
+\addcontentsline{toc}{subsubsection}{UC08 --- View my attendance history}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC08 View my attendance history};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Implemented\\
+Requirements & FR12\\
+Description & The student sees his or her status in every past session of a course and the attendance rate.\\
+Pre-conditions & The student is enrolled in the class.\\
+Main flow & (1) The student opens the attendance tab of a course. (2) The system returns one row per past session with date, time and status. (3) The page shows the list and the attendance rate.\\
+Alternative and exception flows & A1. No session has taken place yet: the list is empty.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC09 --- Take a quiz}
+\addcontentsline{toc}{subsubsection}{UC09 --- Take a quiz}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC09 Take a quiz};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Implemented\\
+Requirements & FR13\\
+Description & The student answers the multiple-choice quiz of a session; the server grades it.\\
+Pre-conditions & The student is enrolled; the quiz is published.\\
+Main flow & (1) The student opens the quiz of a session. (2) The system sends the questions and options without the answer key. (3) The student answers and submits. (4) The server grades each answer, stores one interaction per question and returns the score and the correct options.\\
+Alternative and exception flows & A1. Unanswered questions: the page asks for confirmation before submitting.\\
+Post-conditions & One interaction row per answered question is stored.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC10 --- View my quiz results and course grades}
+\addcontentsline{toc}{subsubsection}{UC10 --- View my quiz results and course grades}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC10 View my quiz results and course grades};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Planned\\
+Requirements & FR17\\
+Description & The student sees the score of each quiz attempt and the grade components and total grade of each course.\\
+Pre-conditions & The student is enrolled; results or grades exist.\\
+Main flow & (1) The student opens the grades tab of a course. (2) The system returns the quiz attempts and the grade items with the student's scores. (3) The page shows each item, its weight and the weighted total.\\
+Alternative and exception flows & A1. No grade entered yet: the item is shown as not graded.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC11 --- View my personal dashboard}
+\addcontentsline{toc}{subsubsection}{UC11 --- View my personal dashboard}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpa] (m) at (0,0) {UC11 View my personal dashboard};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\node[uco] (i1) at (5.0,-1.10) {UC05 View the weekly timetable};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i1);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student\\
+Status & Partial\\
+Requirements & FR18\\
+Description & The student sees a summary of the semester: number of classes, timetable of the week, sessions attended and missed and the grade of each course.\\
+Pre-conditions & The student is logged in.\\
+Main flow & (1) The student opens the home page. (2) The system returns the summary of each enrolled class. (3) The page shows the totals as figures, the week's timetable and one row per course with attendance and grade.\\
+Alternative and exception flows & A1. Gap today: the totals over all courses and the grades are not available.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC12 --- Ask the course assistant}
+\addcontentsline{toc}{subsubsection}{UC12 --- Ask the course assistant}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC12 Ask the course assistant};
+\node[act] (a) at (-4.3,0) {Student};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\node[act] (s) at (5.0,1.3) {AI service};
+\draw (m) -- (s);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Student; secondary: AI service\\
+Status & Planned\\
+Requirements & FR20, FR21\\
+Description & The student asks a question about a course; the assistant answers only from the materials of the course and cites them.\\
+Pre-conditions & The student is enrolled; the class has indexed materials.\\
+Main flow & (1) The student opens the assistant on the course page and types a question. (2) The back end checks the enrollment and forwards the question to the AI service. (3) The AI service retrieves the closest passages of the class materials. (4) The local language model writes the answer from these passages; the answer appears progressively with its sources. (5) The system stores the question, the answer and the response time.\\
+Alternative and exception flows & A1. No passage close enough: the assistant replies that the course materials do not cover the question, without calling the model. A2. AI service unavailable: the page shows an error and the question is not lost.\\
+Post-conditions & The exchange is stored in the chat history.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsection{Use Cases of the Lecturer Role}
+\subsubsection*{UC13 --- View the classes I teach}
+\addcontentsline{toc}{subsubsection}{UC13 --- View the classes I teach}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC13 View the classes I teach};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Implemented\\
+Requirements & FR2\\
+Description & The lecturer sees the classes assigned to him or her in the active semester.\\
+Pre-conditions & The lecturer is logged in.\\
+Main flow & (1) The lecturer opens the home page. (2) The system returns the classes of the lecturer with enrollment and capacity. (3) The page shows one card per class.\\
+Alternative and exception flows & A1. No class assigned: empty state.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC14 --- Import the class list}
+\addcontentsline{toc}{subsubsection}{UC14 --- Import the class list}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpa] (m) at (0,0) {UC14 Import the class list};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\node[act] (s) at (5.0,1.3) {Administrator};
+\draw (m) -- (s);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer; secondary: Administrator\\
+Status & Partial\\
+Requirements & FR3\\
+Description & The lecturer imports the list of students of a class exported from the university registration system.\\
+Pre-conditions & The class exists and the lecturer teaches it; the students have accounts.\\
+Main flow & (1) The lecturer opens the participants tab and chooses Import. (2) The lecturer selects a file or pastes the list of student codes. (3) The system checks each code and enrolls the students in one transaction, locking the class row. (4) The system reports how many students were added, already enrolled or not found.\\
+Alternative and exception flows & A1. Import would exceed the capacity: the database trigger rejects the extra rows and the report says so. A2. Gap today: the endpoint exists but the screen does not.\\
+Post-conditions & The enrollments of the class are updated.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC15 --- View the students of a class}
+\addcontentsline{toc}{subsubsection}{UC15 --- View the students of a class}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC15 View the students of a class};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Implemented\\
+Requirements & FR12\\
+Description & The lecturer sees the enrolled students with code, name, sessions attended and attendance rate.\\
+Pre-conditions & The lecturer teaches the class.\\
+Main flow & (1) The lecturer opens the participants tab. (2) The system returns the students and their attendance summary. (3) The lecturer sorts or searches the list.\\
+Alternative and exception flows & A1. No student enrolled: empty state.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC16 --- Manage sessions}
+\addcontentsline{toc}{subsubsection}{UC16 --- Manage sessions}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpa] (m) at (0,0) {UC16 Manage sessions};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Partial\\
+Requirements & FR4, FR5\\
+Description & The lecturer creates the fifteen sessions of a class in one step or one by one, and edits or deletes a session.\\
+Pre-conditions & The lecturer teaches the class.\\
+Main flow & (1) The lecturer opens the sessions tab and chooses Create. (2) The lecturer enters number, title, date, periods and room, or the first date and room for all fifteen sessions. (3) The system validates number, time range and conflicts and saves the sessions in one transaction. (4) To edit or delete, the lecturer selects a session; the system saves the change.\\
+Alternative and exception flows & A1. Invalid or conflicting data: nothing is saved and the error is shown. A2. Delete of a session that has attendance: rejected. A3. Gap today: create and bulk create exist in the API only; edit and delete do not exist.\\
+Post-conditions & The sessions appear in the course page and in the timetable.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC17 --- Manage session materials}
+\addcontentsline{toc}{subsubsection}{UC17 --- Manage session materials}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC17 Manage session materials};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\node[act] (s) at (5.0,1.3) {AI service};
+\draw (m) -- (s);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer; secondary: AI service\\
+Status & Planned\\
+Requirements & FR16\\
+Description & The lecturer uploads, lists and deletes the files of a session; uploaded files are indexed for the course assistant.\\
+Pre-conditions & The lecturer teaches the class; the session exists.\\
+Main flow & (1) The lecturer opens a session and chooses Add material. (2) The lecturer selects a PDF or slide file and a title. (3) The system stores the file and its metadata. (4) The AI service extracts the text and indexes the passages. (5) Students of the class see the material (UC06).\\
+Alternative and exception flows & A1. Unsupported or too large file: rejected. A2. File without text (scanned pages): stored but reported as not indexed.\\
+Post-conditions & The material and its passages are stored.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC18 --- Open and close PIN attendance}
+\addcontentsline{toc}{subsubsection}{UC18 --- Open and close PIN attendance}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC18 Open and close PIN attendance};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\node[uco] (e0) at (0,-1.50) {UC19 Mark attendance manually};
+\draw[rel] (e0) -- node[lab, right] {$\ll$extend$\gg$} (m);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Implemented\\
+Requirements & FR8, FR11\\
+Description & The lecturer opens an attendance window for a session; the system generates a PIN that the lecturer shows to the class.\\
+Pre-conditions & The lecturer teaches the class; the session is today.\\
+Main flow & (1) The lecturer selects the session and chooses Open attendance, optionally with a lifetime of 1 to 15 minutes. (2) The system generates a random four-digit PIN and its expiry time. (3) The page shows the PIN, a countdown and the live list of the class. (4) When the time is up or the lecturer chooses Close, the window closes and the PIN is erased.\\
+Alternative and exception flows & A1. A window is already open for the session: the existing one is shown.\\
+Post-conditions & Check-ins (UC07) are accepted only while the window is open.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC19 --- Mark attendance manually}
+\addcontentsline{toc}{subsubsection}{UC19 --- Mark attendance manually}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC19 Mark attendance manually};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Implemented\\
+Requirements & FR11\\
+Description & The lecturer sets the status of a student in a session to present, late, absent or excused.\\
+Pre-conditions & The lecturer teaches the class; the session exists.\\
+Main flow & (1) The lecturer opens the attendance list of the session. (2) The lecturer clicks the status of a student. (3) The system creates or updates the record with the method ``manual'' and the lecturer as author.\\
+Alternative and exception flows & A1. Student not enrolled: rejected.\\
+Post-conditions & The record of the student for the session has the new status.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC20 --- View the attendance of one session}
+\addcontentsline{toc}{subsubsection}{UC20 --- View the attendance of one session}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC20 View the attendance of one session};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Implemented\\
+Requirements & FR12\\
+Description & The lecturer sees every student of the class with his or her status in one session, updated live while attendance is open.\\
+Pre-conditions & The lecturer teaches the class.\\
+Main flow & (1) The lecturer selects a session in the attendance tab. (2) The system returns the students with status, method and time, and the locked students. (3) While the window is open the list refreshes automatically.\\
+Alternative and exception flows & None.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC21 --- View attendance statistics of the class}
+\addcontentsline{toc}{subsubsection}{UC21 --- View attendance statistics of the class}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucd] (m) at (0,0) {UC21 View attendance statistics of the class};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Implemented\\
+Requirements & FR12\\
+Description & The lecturer sees enrollment against capacity and the participation of each session as a chart.\\
+Pre-conditions & The lecturer teaches the class.\\
+Main flow & (1) The lecturer opens the statistics tab. (2) The system aggregates the attendance records of all sessions. (3) The page shows the figures and one bar per session.\\
+Alternative and exception flows & A1. No session has taken place: zero values.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC22 --- View the attendance record of one student}
+\addcontentsline{toc}{subsubsection}{UC22 --- View the attendance record of one student}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpa] (m) at (0,0) {UC22 View the attendance record of one student};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Partial\\
+Requirements & FR19\\
+Description & The lecturer sees, for one student, every past session with date, time and status, the missed sessions and the percentage.\\
+Pre-conditions & The lecturer teaches the class; the student is enrolled.\\
+Main flow & (1) The lecturer selects a student in the participants or statistics tab. (2) The system returns the student's status in each past session. (3) The page lists the missed sessions first and shows the counts and the percentage.\\
+Alternative and exception flows & A1. Gap today: counts and rate are shown; the list of missed sessions is not.\\
+Post-conditions & None (read only).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC23 --- Manage the question bank}
+\addcontentsline{toc}{subsubsection}{UC23 --- Manage the question bank}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC23 Manage the question bank};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Planned\\
+Requirements & FR14\\
+Description & The lecturer creates, edits and deletes multiple-choice questions and labels each with a skill.\\
+Pre-conditions & The lecturer teaches the course.\\
+Main flow & (1) The lecturer opens the question bank of the course. (2) The lecturer enters the stem, four options, the correct option and the skill. (3) The system validates and saves the question.\\
+Alternative and exception flows & A1. Missing option or skill: rejected. A2. Delete of a question already answered by students: the question is archived instead.\\
+Post-conditions & The question is available for quizzes.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC24 --- Create a quiz for a session}
+\addcontentsline{toc}{subsubsection}{UC24 --- Create a quiz for a session}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC24 Create a quiz for a session};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Planned\\
+Requirements & FR14\\
+Description & The lecturer builds the quiz of a session from questions of the bank and publishes it.\\
+Pre-conditions & The session and the questions exist.\\
+Main flow & (1) The lecturer opens a session and chooses Create quiz. (2) The lecturer selects questions from the bank, filtered by skill. (3) The lecturer saves and publishes the quiz.\\
+Alternative and exception flows & A1. No question selected: rejected.\\
+Post-conditions & Students of the class can take the quiz (UC09).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC25 --- Enter and view student grades}
+\addcontentsline{toc}{subsubsection}{UC25 --- Enter and view student grades}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC25 Enter and view student grades};
+\node[act] (a) at (-4.3,0) {Lecturer};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Lecturer\\
+Status & Planned\\
+Requirements & FR17\\
+Description & The lecturer defines the grade components of a class, enters or imports scores, and sees the grade sheet of the class.\\
+Pre-conditions & The lecturer teaches the class.\\
+Main flow & (1) The lecturer defines grade items with weights that sum to 100\%. (2) The lecturer enters scores per student or imports a CSV file. (3) The system fills the quiz item from the stored quiz attempts. (4) The page shows one row per student with each item and the weighted total.\\
+Alternative and exception flows & A1. Score outside the range of the item, or weights not summing to 100\%: rejected.\\
+Post-conditions & Grades are stored; each student sees his or her own (UC10).\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsection{Use Cases of the Administrator Role}
+\subsubsection*{UC26 --- Manage users and roles}
+\addcontentsline{toc}{subsubsection}{UC26 --- Manage users and roles}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC26 Manage users and roles};
+\node[act] (a) at (-4.3,0) {Administrator};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Administrator\\
+Status & Planned\\
+Requirements & FR22\\
+Description & The administrator creates, edits and deactivates accounts and assigns the role of each account.\\
+Pre-conditions & The administrator is logged in.\\
+Main flow & (1) The administrator opens user management and searches a user or chooses Create. (2) The administrator enters name, e-mail, code and role. (3) The system validates uniqueness and saves the account.\\
+Alternative and exception flows & A1. E-mail or code already used: rejected.\\
+Post-conditions & The account exists with the given role.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC27 --- Manage semesters}
+\addcontentsline{toc}{subsubsection}{UC27 --- Manage semesters}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC27 Manage semesters};
+\node[act] (a) at (-4.3,0) {Administrator};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Administrator\\
+Status & Planned\\
+Requirements & FR22\\
+Description & The administrator creates semesters with their dates and sets the active one.\\
+Pre-conditions & The administrator is logged in.\\
+Main flow & (1) The administrator opens semester management. (2) The administrator enters code (e.g.\ HK261), start and end dates. (3) The administrator marks one semester as active.\\
+Alternative and exception flows & A1. Overlapping dates or end before start: rejected.\\
+Post-conditions & The active semester determines the classes shown to users.\\
+\end{tblr}
+\end{minipage}
+\bigskip
+
+\subsubsection*{UC28 --- Manage courses and classes, assign lecturers}
+\addcontentsline{toc}{subsubsection}{UC28 --- Manage courses and classes, assign lecturers}
+\noindent\begin{minipage}{\linewidth}
+\begin{center}\vspace{2pt}
+\begin{tikzpicture}[ucd/.style={ellipse, draw, fill=cyan!8, text width=3.0cm, minimum height=0.85cm, align=center, font=\scriptsize, inner sep=1pt}, ucpa/.style={ucd, very thick}, ucpl/.style={ucd, dashed, fill=gray!6}, uco/.style={ucd, fill=white, draw=gray}, act/.style={rectangle, draw, rounded corners, fill=teal!10, minimum width=1.9cm, minimum height=0.7cm, font=\scriptsize\bfseries, align=center}, rel/.style={->, dashed, >=stealth}, lab/.style={font=\tiny, fill=white, inner sep=1pt}]
+\node[ucpl] (m) at (0,0) {UC28 Manage courses and classes, assign lecturers};
+\node[act] (a) at (-4.3,0) {Administrator};
+\draw (a) -- (m);
+\node[uco] (i0) at (5.0,0.00) {UC01 Log in};
+\draw[rel] (m) -- node[lab, above] {$\ll$include$\gg$} (i0);
+\end{tikzpicture}
+\end{center}
+\vspace{8pt}
+\begin{tblr}{width=\linewidth, colspec={Q[l,3.2cm]X[l]}, hline{1,Z}={0.8pt}, rowsep=1.2pt, rows={font=\small}, column{1}={font=\small\bfseries}}
+Actor & Administrator\\
+Status & Planned\\
+Requirements & FR22\\
+Description & The administrator maintains the course catalog and the classes of a semester and assigns a lecturer and a capacity to each class.\\
+Pre-conditions & The semester exists.\\
+Main flow & (1) The administrator creates or edits a course (code, name, credits). (2) The administrator creates a class of the course in a semester with code and capacity. (3) The administrator assigns the lecturer.\\
+Alternative and exception flows & A1. Capacity lower than the current enrollment: rejected.\\
+Post-conditions & The class appears for its lecturer (UC13).\\
+\end{tblr}
+\end{minipage}
+\bigskip
