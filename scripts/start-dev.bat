@@ -23,17 +23,22 @@ if not exist backend\.env (
   copy backend\.env.example backend\.env >nul
   powershell -NoProfile -Command "$s=[guid]::NewGuid().ToString('N')+[guid]::NewGuid().ToString('N'); (Get-Content 'backend\.env') -replace '^JWT_SECRET=.*',('JWT_SECRET='+$s) | Set-Content 'backend\.env'"
 )
-if not exist backend\node_modules (
+rem Reinstall packages when package-lock.json changed since the last install (e.g. after git pull).
+fc /b backend\package-lock.json backend\node_modules\.lock-stamp >nul 2>&1
+if errorlevel 1 (
   pushd backend
   call npm ci
+  if not errorlevel 1 copy /y package-lock.json node_modules\.lock-stamp >nul
   popd
 )
 
 echo [3/4] Preparing the frontend...
 if not exist frontend\.env.local copy frontend\.env.example frontend\.env.local >nul
-if not exist frontend\node_modules (
+fc /b frontend\package-lock.json frontend\node_modules\.lock-stamp >nul 2>&1
+if errorlevel 1 (
   pushd frontend
   call npm ci
+  if not errorlevel 1 copy /y package-lock.json node_modules\.lock-stamp >nul
   popd
 )
 

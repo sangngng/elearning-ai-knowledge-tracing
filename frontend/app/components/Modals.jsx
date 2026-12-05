@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import Icon from './Icon';
 import { useFocusTrapEscape, useLockBodyScroll } from './ui';
 import { api, fmtDate, hm } from '../lib/api';
@@ -19,10 +20,12 @@ export function Toasts({ items }) {
   );
 }
 
-function Frame({ onClose, wide, title, subtitle, children, footer }) {
+export function Frame({ onClose, wide, title, subtitle, children, footer }) {
   useLockBodyScroll(true);
   useFocusTrapEscape(onClose);
-  return (
+  // Rendered into <body>: a modal opened inside an animated (transformed) view would otherwise be
+  // positioned relative to that view and sit under the sticky tab bar.
+  return createPortal(
     <div className="backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
@@ -32,7 +35,8 @@ function Frame({ onClose, wide, title, subtitle, children, footer }) {
         <div className="modal-body">{children}</div>
         {footer && <div className="modal-foot">{footer}</div>}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

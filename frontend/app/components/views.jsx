@@ -2,6 +2,7 @@
 
 import Icon from './Icon';
 import { Cover, CountUp, Progress } from './ui';
+import { StudentDashboardPanel } from './Manage';
 import { dayName, fmtDate, hm, sessionPhase, sessionWindow, splitCourseTitle } from '../lib/api';
 
 const COVERS = [
@@ -182,6 +183,8 @@ export function DashboardView({ app }) {
           <p>Tổng quan các lớp của bạn trong học kỳ.</p>
         </div>
       </div>
+
+      {app.user.role === 'student' && <StudentDashboardPanel app={app} />}
 
       <div className="two-col">
         <section className="card card-pad" style={{ display: 'grid', gap: 14, alignContent: 'start' }}>

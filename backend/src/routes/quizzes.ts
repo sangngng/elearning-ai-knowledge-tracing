@@ -46,14 +46,18 @@ quizRouter.post('/api/quizzes/:quizId/submit', authenticate, async (req: AuthReq
       results.push({ questionId: q.id, skillId: q.skill_id, isCorrect, ...interaction.rows[0] })
     }
     const score = results.filter((r) => r.isCorrect).length
+    // The maximum score is the number of questions in the quiz, not the number answered,
+    // so skipping questions cannot raise the percentage.
+    const totalQuestions = await client.query('SELECT count(*)::integer AS total FROM questions WHERE quiz_id = $1', [req.params.quizId])
+    const maxScore = Math.max(totalQuestions.rows[0].total as number, results.length)
     const submission = await client.query(
       `INSERT INTO quiz_submissions (quiz_id, user_id, score, max_score, duration_ms)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id, score, max_score, duration_ms, submitted_at`,
-      [req.params.quizId, req.user!.id, score, results.length, durationMs],
+      [req.params.quizId, req.user!.id, score, maxScore, durationMs],
     )
     await client.query('COMMIT')
-    return res.json({ quizId: req.params.quizId, results, score, total: results.length, submission: submission.rows[0] })
+    return res.json({ quizId: req.params.quizId, results, score, total: maxScore, answered: results.length, submission: submission.rows[0] })
   } catch (error) { await client.query('ROLLBACK').catch(() => undefined); return next(error) }
   finally { client.release() }
 })

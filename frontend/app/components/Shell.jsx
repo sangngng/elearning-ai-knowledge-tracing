@@ -207,7 +207,7 @@ export default function Shell({ app, children }) {
                   </div>
                   <div className="pop-sep" />
                   <button className="pop-item" onClick={() => { setMenu(null); app.toast('Hồ sơ cá nhân sẽ có ở phiên bản tiếp theo', 'info'); }}><Icon name="user" size={18} /> Hồ sơ cá nhân</button>
-                  <button className="pop-item" onClick={() => { setMenu(null); app.toast('Bảng điểm sẽ có ở phiên bản tiếp theo', 'info'); }}><Icon name="grades" size={18} /> Bảng điểm học tập</button>
+                  <button className="pop-item" onClick={() => { setMenu(null); if (user.role === 'student') setView('dashboard'); else if (classes[0]) openCourse((activeClass || classes[0]).class_id, 'grades'); }}><Icon name="grades" size={18} /> Bảng điểm học tập</button>
                   <button className="pop-item" onClick={() => { setMenu(null); app.toast('Tùy chọn tài khoản sẽ có ở phiên bản tiếp theo', 'info'); }}><Icon name="settings" size={18} /> Tùy chọn tài khoản</button>
                   <div className="pop-sep" />
                   <button className="pop-item danger" onClick={logout}><Icon name="logout" size={18} /> Đăng xuất</button>

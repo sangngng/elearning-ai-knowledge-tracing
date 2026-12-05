@@ -355,3 +355,14 @@ test('six simultaneous class-list imports cannot exceed the last seat', async ()
   const enrolled = await pool.query("SELECT count(*)::integer AS count FROM enrollments WHERE class_id = $1 AND status = 'enrolled'", [capacityClassId])
   assert.equal(enrolled.rows[0].count, 1)
 })
+
+test('DATE columns are returned as YYYY-MM-DD strings so session dates do not shift with the server time zone', async () => {
+  const direct = await pool.query("SELECT DATE '2026-09-08' AS d")
+  assert.equal(direct.rows[0].d, '2026-09-08')
+  const token = tokenFor(users[1])
+  const response = await fetch(`${baseUrl}/api/classes/${rosterClassId}/sessions`, { headers: { Authorization: `Bearer ${token}` } })
+  const body = await response.json() as { sessions: Array<{ session_date: string }> }
+  assert.equal(response.status, 200)
+  assert.ok(body.sessions.length > 0)
+  for (const s of body.sessions) assert.match(s.session_date, /^\d{4}-\d{2}-\d{2}$/)
+})

@@ -54,9 +54,45 @@ export interface AttendanceSummary {
   sessions: Array<{ sessionId: string; sessionNumber: number; title: string; sessionDate: string; enrolledCount: number; presentCount: number; lateCount: number; absentCount: number; excusedCount: number; attendanceRatePercent: string | number | null }>;
 }
 
+export interface MaterialRow {
+  id: string; session_id: string; title: string; material_type: string; file_url: string; position: number;
+  original_filename: string | null; mime_type: string | null; file_size_bytes: number | null; created_at: string;
+}
+
+export interface DashboardClass {
+  class_id: string; class_code: string; course_id: string; course_title: string; semester_code: string; instructor_name: string;
+  completed_sessions: number; present_count: number; late_count: number; absent_count: number; excused_count: number;
+  attendance_rate_percent: string | number | null; component_grade_percent: string | number | null; quiz_average_percent: string | number | null;
+}
+export interface StudentDashboard {
+  studentId: string; classCount: number; classes: DashboardClass[];
+  upcomingSessions: Array<{ session_id: string; session_number: number; title: string; session_date: string; start_time: string; end_time: string; room: string | null; class_id: string; class_code: string; course_title: string; instructor_name: string }>;
+}
+
+export type DetailStatus = AttendanceStatus | 'upcoming';
+export interface StudentAttendanceDetail {
+  student: { id: string; name: string; email: string }; classId: string;
+  summary: { completedSessions: number; presentCount: number; lateCount: number; absentCount: number; excusedCount: number; attendanceRatePercent: number | null };
+  sessions: Array<{ session_id: string; session_number: number; title: string; session_date: string; start_time: string; end_time: string; room: string | null; status: DetailStatus; checkin_time: string | null; method: string | null; note: string | null; completed: boolean }>;
+}
+
+export interface GradeCell { componentId: string; componentName: string; category: string; score: string | number; maxScore: string | number; weightPercent: string | number }
+export interface GradeComponent { id: string; class_id: string; name: string; category: 'quiz' | 'midterm' | 'final' | 'other'; weight_percent: string | number; max_score: string | number }
+export interface QuizSubmissionRow { id: string; quiz_id: string; quiz_title: string; user_id: string; student_name: string; score: number; max_score: number; score_percent: string | number; duration_ms: number | null; submitted_at: string }
+export interface ClassGrades {
+  classId: string; components: GradeComponent[];
+  students: Array<{ user_id: string; name: string; email: string; grades: GradeCell[]; weighted_grade_percent: string | number | null }>;
+  quizSubmissions: QuizSubmissionRow[];
+}
+export interface MyGradeRow {
+  class_id: string; class_code: string; course_title: string; semester_code: string;
+  component_grade_percent: string | number | null; component_grades: GradeCell[];
+  quiz_submissions: Array<{ submissionId: string; quizId: string; quizTitle: string; score: number; maxScore: number; scorePercent: string | number; durationMs: number | null; submittedAt: string }>;
+}
+
 export interface QuizQuestion { id: string; skillId: string; skillCode: string; prompt: string; options: Array<{ id: string; text: string }>; position: number }
 export interface Quiz { quizId: string; quizTitle: string; questions: QuizQuestion[] }
-export interface QuizResult { quizId: string; score: number; total: number; results: Array<{ questionId: string; skillId: string; isCorrect: boolean; attempt_count: number; created_at: string }> }
+export interface QuizResult { quizId: string; score: number; total: number; answered?: number; results: Array<{ questionId: string; skillId: string; isCorrect: boolean; attempt_count: number; created_at: string }> }
 
 /* ------------------------------------------------------------------- errors */
 export class ApiError extends Error {
@@ -93,17 +129,20 @@ const MESSAGES: Record<number, string> = {
   500: 'Máy chủ gặp lỗi. Vui lòng thử lại.',
 };
 
-interface RequestOptions { method?: 'GET' | 'POST' | 'PUT'; body?: unknown; auth?: boolean }
+interface RequestOptions { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; auth?: boolean; contentType?: string }
 
-export async function request<T>(path: string, { method = 'GET', body, auth = true }: RequestOptions = {}): Promise<T> {
+export async function request<T>(path: string, { method = 'GET', body, auth = true, contentType }: RequestOptions = {}): Promise<T> {
   const headers: Record<string, string> = {};
   const token = auth ? getToken() : null;
   if (token) headers.Authorization = `Bearer ${token}`;
-  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  let payload: BodyInit | undefined;
+  if (body instanceof FormData) payload = body; // the browser sets the multipart boundary
+  else if (typeof body === 'string') { payload = body; headers['Content-Type'] = contentType || 'text/plain'; }
+  else if (body !== undefined) { payload = JSON.stringify(body); headers['Content-Type'] = 'application/json'; }
 
   let response: Response;
   try {
-    response = await fetch(`${API_URL}${path}`, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    response = await fetch(`${API_URL}${path}`, { method, headers, body: payload });
   } catch {
     throw new ApiError(0, MESSAGES[0]);
   }
@@ -140,9 +179,87 @@ export const api = {
   setAttendance: (sessionId: string, userId: string, status: AttendanceStatus, note?: string) =>
     request<{ attendance: unknown }>(`/api/sessions/${sessionId}/attendance/${userId}`, { method: 'PUT', body: note ? { status, note } : { status } }),
   quizzes: (sessionId: string) => request<{ quizzes: Quiz[] }>(`/api/sessions/${sessionId}/quizzes`),
-  submitQuiz: (quizId: string, answers: Array<{ questionId: string; answer: string }>) =>
-    request<QuizResult>(`/api/quizzes/${quizId}/submit`, { method: 'POST', body: { answers } }),
+  submitQuiz: (quizId: string, answers: Array<{ questionId: string; answer: string }>, durationMs?: number) =>
+    request<QuizResult>(`/api/quizzes/${quizId}/submit`, { method: 'POST', body: durationMs === undefined ? { answers } : { answers, durationMs } }),
+
+  // Dashboards and attendance records
+  studentDashboard: () => request<StudentDashboard>('/api/students/dashboard'),
+  studentAttendance: (classId: string, studentId: string) =>
+    request<StudentAttendanceDetail>(`/api/classes/${classId}/students/${studentId}/attendance`),
+
+  // Class list
+  importClassList: (classId: string, emails: string[]) =>
+    request<{ added: number; alreadyEnrolled: number; notFound: string[] }>(`/api/classes/${classId}/enrollments/import`, { method: 'POST', body: { emails } }),
+
+  // Sessions
+  createSession: (classId: string, s: { sessionNumber: number; title: string; sessionDate: string; startTime: string; endTime: string; room?: string | null }) =>
+    request<{ session: Session }>(`/api/classes/${classId}/sessions`, { method: 'POST', body: s }),
+  updateSession: (sessionId: string, s: { sessionNumber: number; title: string; sessionDate: string; startTime: string; endTime: string; room?: string | null }) =>
+    request<{ session: Session }>(`/api/sessions/${sessionId}`, { method: 'PUT', body: s }),
+  deleteSession: (sessionId: string) => request<{ deleted: true }>(`/api/sessions/${sessionId}`, { method: 'DELETE' }),
+
+  // Materials
+  materials: (sessionId: string) => request<{ materials: MaterialRow[] }>(`/api/sessions/${sessionId}/materials`),
+  uploadMaterial: (sessionId: string, file: File, title?: string) => {
+    const form = new FormData();
+    if (title) form.append('title', title);
+    form.append('file', file);
+    return request<{ material: MaterialRow }>(`/api/sessions/${sessionId}/materials`, { method: 'POST', body: form });
+  },
+  deleteMaterial: (materialId: string) => request<{ deleted: true }>(`/api/materials/${materialId}`, { method: 'DELETE' }),
+
+  // Grades
+  myGrades: () => request<{ grades: MyGradeRow[] }>('/api/me/grades'),
+  classGrades: (classId: string) => request<ClassGrades>(`/api/classes/${classId}/grades`),
+  createGradeComponent: (classId: string, c: { name: string; category: GradeComponent['category']; weightPercent: number; maxScore: number }) =>
+    request<{ component: GradeComponent }>(`/api/classes/${classId}/grade-components`, { method: 'POST', body: c }),
+  setGrade: (componentId: string, studentId: string, score: number) =>
+    request<{ grade: unknown }>(`/api/grade-components/${componentId}/students/${studentId}`, { method: 'PUT', body: { score } }),
+  importGrades: (classId: string, csv: string) =>
+    request<{ imported: number }>(`/api/classes/${classId}/grades/import`, { method: 'POST', body: csv, contentType: 'text/csv' }),
 };
+
+/** Downloads a protected file with the access token and returns it as a Blob. */
+export async function fetchFile(path: string): Promise<Blob> {
+  const token = getToken();
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+  } catch {
+    throw new ApiError(0, MESSAGES[0]);
+  }
+  if (!response.ok) {
+    let message = MESSAGES[response.status] || `Lỗi ${response.status}`;
+    try { const data = await response.json(); if (typeof data?.error === 'string') message = data.error; } catch { /* not JSON */ }
+    throw new ApiError(response.status, message);
+  }
+  return response.blob();
+}
+
+/** Opens a session material in a new tab (PDF) or saves it (other types). */
+export async function openMaterial(fileUrl: string, filename: string): Promise<void> {
+  const tab = window.open('', '_blank'); // opened before the await so pop-up blockers allow it
+  try {
+    const blob = await fetchFile(fileUrl);
+    const url = URL.createObjectURL(blob);
+    if (blob.type === 'application/pdf' && tab) {
+      tab.location.href = url;
+    } else {
+      tab?.close();
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    }
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  } catch (err) {
+    tab?.close();
+    throw err;
+  }
+}
+
+export const pct = (value: string | number | null | undefined, digits = 1): string =>
+  value === null || value === undefined || value === '' ? '—' : `${Number(value).toFixed(digits).replace(/\.0+$/, '')}%`;
+export const fileSize = (bytes: number | null | undefined) =>
+  !bytes ? '' : bytes >= 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 
 /* ------------------------------------------------------------------ helpers */
 const DAY_NAMES = ['Chủ nhật', 'Thứ Hai', 'Thứ Ba', 'Thứ Tư', 'Thứ Năm', 'Thứ Sáu', 'Thứ Bảy'];

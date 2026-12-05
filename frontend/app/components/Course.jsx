@@ -6,6 +6,7 @@ import { Avatar, CountUp, Donut, Progress, RadarChart, Ring } from './ui';
 import { SKILL_MASTERY_SAMPLE } from '../data/skillMasterySample';
 import { api, dayName, dayOf, fmtDate, hm, sessionPhase, sessionWindow, splitCourseTitle } from '../lib/api';
 import { classProgress } from './views';
+import { GradesTab, ImportClassListModal, SessionAdminActions, SessionFormModal, SessionMaterials, StudentAttendanceModal } from './Manage';
 
 const STATUS = {
   present: { label: 'Có mặt', short: 'CM', tone: 'badge-ok', color: 'var(--ok)' },
@@ -17,13 +18,14 @@ const NONE = { label: 'Chưa điểm danh', tone: '', color: 'var(--border)' };
 const PIN_MAX_ATTEMPTS = 2;
 const PIN_DURATIONS = [1, 2, 3, 5, 10, 15];
 
-const STUDENT_TABS = ['sessions', 'attendance', 'timetable', 'quiz', 'radar'];
-const LECTURER_TABS = ['sessions', 'attendance', 'timetable', 'participants', 'analytics', 'quiz', 'radar'];
+const STUDENT_TABS = ['sessions', 'attendance', 'timetable', 'grades', 'quiz', 'radar'];
+const LECTURER_TABS = ['sessions', 'attendance', 'timetable', 'participants', 'grades', 'analytics', 'quiz', 'radar'];
 const TAB_INFO = {
   sessions: { label: 'Buổi học', icon: 'book' },
   attendance: { label: 'Điểm danh', icon: 'check-circle' },
   timetable: { label: 'Thời khóa biểu', icon: 'calendar' },
   participants: { label: 'Thành viên', icon: 'users' },
+  grades: { label: 'Điểm', icon: 'grades' },
   analytics: { label: 'Thống kê', icon: 'chart' },
   quiz: { label: 'Bài kiểm tra', icon: 'zap' },
   radar: { label: 'Bản đồ năng lực AI', icon: 'brain' },
@@ -184,7 +186,8 @@ export default function Course({ app, cls }) {
             {tab === 'sessions' && <SessionsTab ctx={ctx} />}
             {tab === 'attendance' && (isLecturer ? <LecturerAttendance ctx={ctx} setFocusId={setFocusId} /> : <StudentAttendance ctx={ctx} />)}
             {tab === 'timetable' && <TimetableTab schedule={schedule} classId={cls.class_id} />}
-            {tab === 'participants' && <ParticipantsTab cls={cls} />}
+            {tab === 'participants' && <ParticipantsTab app={app} cls={cls} />}
+            {tab === 'grades' && <GradesTab app={app} cls={cls} isLecturer={isLecturer} />}
             {tab === 'analytics' && <AnalyticsTab cls={cls} sessions={sessions} />}
             {tab === 'quiz' && <QuizTab ctx={ctx} />}
             {tab === 'radar' && <RadarTab user={user} />}
@@ -231,15 +234,22 @@ function TabBar({ tabs, value, onChange }) {
 }
 
 /* ============================================================== SESSIONS */
-const MATERIAL_ICON = { slide: ['file', 'var(--bad)', 'var(--bad-soft)'], code: ['code', 'var(--ai, #6d5efc)', 'var(--surface-3)'], video: ['layers', 'var(--info)', 'var(--info-soft)'] };
-
 function SessionsTab({ ctx }) {
-  const { app, isLecturer, sessions, mine, focusId, goAttendance } = ctx;
+  const { app, cls, isLecturer, sessions, mine, focusId, goAttendance, reload } = ctx;
   const [open, setOpen] = useState(focusId);
+  const [adding, setAdding] = useState(false);
   const now = useNow(sessions.some((s) => s.is_attendance_open));
 
   return (
     <div className="session-list stagger">
+      {isLecturer && (
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <span className="muted" style={{ fontSize: 13 }}>{sessions.length}/15 buổi • mở một buổi để quản lý tài liệu, sửa hoặc xóa buổi</span>
+          <button className="btn btn-sm btn-primary" disabled={sessions.length >= 15} onClick={() => setAdding(true)}><Icon name="calendar" size={14} /> Thêm buổi học</button>
+        </div>
+      )}
+      {adding && <SessionFormModal app={app} cls={cls} session={null} sessions={sessions} onClose={() => setAdding(false)} onSaved={reload} />}
+      {sessions.length === 0 && <div className="card empty"><i><Icon name="calendar" size={28} /></i><b>Lớp chưa có buổi học</b></div>}
       {sessions.map((s) => {
         const phase = sessionPhase(s);
         const isOpen = open === s.id;
@@ -273,31 +283,12 @@ function SessionsTab({ ctx }) {
             <div className="session-body">
               <div>
                 <div className="session-inner">
-                  <div style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-                    <span className="eyebrow">Tài liệu buổi học</span>
-                    {s.materials.length === 0 ? (
-                      <p className="muted" style={{ fontSize: 13 }}>Chưa có tài liệu cho buổi này.</p>
-                    ) : (
-                      <ul className="topics">
-                        {s.materials.map((m) => (
-                          <li key={m.id}><a href={m.fileUrl} target="_blank" rel="noreferrer">{m.title}</a> <span className="muted">({m.materialType})</span></li>
-                        ))}
-                      </ul>
-                    )}
+                  <div style={{ display: 'grid', gap: 14, alignContent: 'start' }}>
+                    <SessionMaterials app={app} session={s} isLecturer={isLecturer} onChanged={reload} />
+                    {isLecturer && <SessionAdminActions app={app} cls={cls} session={s} sessions={sessions} reload={reload} />}
                   </div>
 
                   <div className="activities">
-                    {s.materials.slice(0, 2).map((m) => {
-                      const [icon, color, bg] = MATERIAL_ICON[m.materialType] || MATERIAL_ICON.slide;
-                      return (
-                        <div className="activity" key={m.id}>
-                          <div className="a-ico" style={{ background: bg, color }}><Icon name={icon} size={20} /></div>
-                          <div className="a-txt"><b>{m.title}</b><span>{m.materialType}</span></div>
-                          <a className="btn btn-sm" href={m.fileUrl} target="_blank" rel="noreferrer"><Icon name="link" size={15} /> Mở</a>
-                        </div>
-                      );
-                    })}
-
                     <div className={`activity ${s.is_attendance_open ? 'hl-ok' : ''}`}>
                       <div className="a-ico tone-ok"><Icon name="key" size={20} /></div>
                       <div className="a-txt">
@@ -650,8 +641,11 @@ function useSummary(classId) {
   return { summary, error, load };
 }
 
-function ParticipantsTab({ cls }) {
+function ParticipantsTab({ app, cls }) {
   const { summary, error, load } = useSummary(cls.class_id);
+  const [importing, setImporting] = useState(false);
+  const [detail, setDetail] = useState(null);
+  const afterImport = async () => { await load(); await app.reload(); };
   if (error) return <ErrorBox error={error} onRetry={load} />;
   if (!summary) return <Loading />;
   return (
@@ -659,9 +653,12 @@ function ParticipantsTab({ cls }) {
       <div className="card-head">
         <div>
           <h3 className="card-title">Thành viên lớp {summary.class_code}</h3>
-          <p className="card-sub">{summary.enrolled_count}/{summary.max_capacity} sinh viên • danh sách lấy từ hệ thống đăng ký môn học</p>
+          <p className="card-sub">{summary.enrolled_count}/{summary.max_capacity} sinh viên • bấm vào một sinh viên để xem chi tiết điểm danh</p>
         </div>
+        <button className="btn btn-sm btn-primary" onClick={() => setImporting(true)}><Icon name="users" size={14} /> Nhập danh sách lớp</button>
       </div>
+      {importing && <ImportClassListModal app={app} cls={cls} onClose={() => setImporting(false)} onDone={afterImport} />}
+      {detail && <StudentAttendanceModal cls={cls} student={detail} onClose={() => setDetail(null)} />}
       <div className="table-wrap">
         <table className="tbl">
           <thead><tr><th>Họ và tên</th><th>Vai trò</th><th>Buổi có mặt</th><th>Chuyên cần</th></tr></thead>
@@ -675,7 +672,7 @@ function ParticipantsTab({ cls }) {
               const rate = s.attendanceRatePercent === null ? null : Number(s.attendanceRatePercent);
               const tone = rate === null ? '' : rate >= 90 ? 'ok' : rate >= 80 ? '' : 'warn';
               return (
-                <tr key={s.userId}>
+                <tr key={s.userId} className="clickable-row" tabIndex={0} onClick={() => setDetail(s)} onKeyDown={(e) => { if (e.key === 'Enter') setDetail(s); }}>
                   <td><div className="person"><Avatar name={s.name} size="sm" /><div><b>{s.name}</b><span>{s.email}</span></div></div></td>
                   <td><span className="badge">Sinh viên</span></td>
                   <td>{s.attendedSessions}/{s.completedSessions - s.excusedSessions}{s.excusedSessions ? <span className="muted"> (+{s.excusedSessions} có phép)</span> : null}</td>

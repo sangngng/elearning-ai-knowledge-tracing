@@ -1,5 +1,10 @@
-import { Pool } from 'pg'
+import { Pool, types } from 'pg'
 import { env } from './env'
+
+// DATE columns (OID 1082) stay "YYYY-MM-DD" strings. By default pg turns them into a JS Date at
+// local midnight, which JSON then writes in UTC: on a machine in UTC+7 every session date came out
+// one day early ("2026-09-07T17:00:00.000Z" for 2026-09-08).
+types.setTypeParser(1082, (value) => value)
 
 export const pool = new Pool({
   connectionString: env.databaseUrl,
