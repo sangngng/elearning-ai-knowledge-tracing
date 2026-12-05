@@ -116,7 +116,7 @@ const toInputDate = (v) => String(v || '').slice(0, 10);
 /** Tạo mới (session = null) hoặc sửa một buổi học. */
 export function SessionFormModal({ app, cls, session, sessions, onClose, onSaved }) {
   const used = new Set(sessions.filter((s) => s.id !== session?.id).map((s) => s.session_number));
-  const firstFree = Array.from({ length: 10 }, (_, i) => i + 1).find((n) => !used.has(n)) ?? 1;
+  const firstFree = (used.size ? Math.max(...used) : 0) + 1;
   const [form, setForm] = useState({
     sessionNumber: session?.session_number ?? firstFree,
     title: session?.title ?? '',
@@ -132,7 +132,7 @@ export function SessionFormModal({ app, cls, session, sessions, onClose, onSaved
   const save = async (e) => {
     e.preventDefault();
     const n = Number(form.sessionNumber);
-    if (!Number.isInteger(n) || n < 1 || n > 10) return setError('Số buổi phải từ 1 đến 10.');
+    if (!Number.isInteger(n) || n < 1) return setError('Số buổi phải là số nguyên từ 1 trở lên.');
     if (used.has(n)) return setError(`Buổi ${n} đã tồn tại trong lớp này.`);
     if (!form.title.trim()) return setError('Nhập tên buổi học.');
     if (form.endTime <= form.startTime) return setError('Giờ kết thúc phải sau giờ bắt đầu.');
@@ -153,14 +153,14 @@ export function SessionFormModal({ app, cls, session, sessions, onClose, onSaved
   return (
     <Frame
       title={session ? `Sửa Buổi ${session.session_number}` : 'Thêm buổi học'}
-      subtitle={`Lớp ${cls.class_code} • mỗi lớp có tối đa 10 buổi`}
+      subtitle={`Lớp ${cls.class_code} • giảng viên có thể thêm buổi học khi cần`}
       onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Hủy</button><button className="btn btn-primary" form="session-form" disabled={busy}>{busy ? 'Đang lưu…' : 'Lưu'}</button></>}
     >
       <form id="session-form" onSubmit={save} style={{ display: 'grid', gap: 14 }}>
         <InlineError text={error} />
         <div className="form-grid">
-          <div className="field"><label htmlFor="sf-n">Buổi số</label><input id="sf-n" className="input" type="number" min="1" max="10" value={form.sessionNumber} onChange={set('sessionNumber')} /></div>
+          <div className="field"><label htmlFor="sf-n">Buổi số</label><input id="sf-n" className="input" type="number" min="1" value={form.sessionNumber} onChange={set('sessionNumber')} /></div>
           <div className="field"><label htmlFor="sf-d">Ngày học</label><input id="sf-d" className="input" type="date" value={form.sessionDate} onChange={set('sessionDate')} required /></div>
           <div className="field span-2"><label htmlFor="sf-t">Tên buổi học</label><input id="sf-t" className="input" maxLength={200} value={form.title} onChange={set('title')} placeholder="Ví dụ: Sorting" required /></div>
           <div className="field"><label htmlFor="sf-s">Bắt đầu</label><input id="sf-s" className="input" type="time" value={form.startTime} onChange={set('startTime')} required /></div>

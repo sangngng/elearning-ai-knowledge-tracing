@@ -244,8 +244,8 @@ function SessionsTab({ ctx }) {
     <div className="session-list stagger">
       {isLecturer && (
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
-          <span className="muted" style={{ fontSize: 13 }}>{sessions.length}/10 buổi • mở một buổi để quản lý tài liệu, sửa hoặc xóa buổi</span>
-          <button className="btn btn-sm btn-primary" disabled={sessions.length >= 10} onClick={() => setAdding(true)}><Icon name="calendar" size={14} /> Thêm buổi học</button>
+          <span className="muted" style={{ fontSize: 13 }}>{sessions.length} buổi • mở một buổi để quản lý tài liệu, sửa hoặc xóa buổi</span>
+          <button className="btn btn-sm btn-primary" onClick={() => setAdding(true)}><Icon name="calendar" size={14} /> Thêm buổi học</button>
         </div>
       )}
       {adding && <SessionFormModal app={app} cls={cls} session={null} sessions={sessions} onClose={() => setAdding(false)} onSaved={reload} />}

@@ -59,7 +59,7 @@ Con số này đúng như báo cáo. UC16 tính là Có (trừ tạo hàng loạ
 
 ### 2. Lỗi nhỏ ở code (báo Hào hoặc Sang)
 - `POST /api/classes/:id/grade-components` không kiểm tra tổng trọng số ≤ 100% (chỉ `GradeComponentModal` kiểm tra).
-- Giao diện chặn tối đa 10 buổi và ô số buổi từ 1-10; `schema.sql` cũng có `CHECK (session_number BETWEEN 1 AND 10)`. Việc S2-11 (hỗ trợ nhiều môn, bỏ giới hạn 10) chưa làm.
+- Không còn giới hạn số buổi mỗi lớp (06/12): `schema.sql` chỉ yêu cầu `session_number >= 1`, giảng viên thêm buổi tùy ý; môn mẫu CO2003 có 10 buổi. Việc S2-11 (hỗ trợ nhiều môn) chưa làm.
 - Tab **"Bản đồ năng lực AI"** (`RadarTab`) hiển thị dữ liệu mẫu cố định (`SKILL_MASTERY_SAMPLE`). Thầy đã chuyển Knowledge Tracing sang học kỳ 2 và quy ước chung là "mọi số liệu lấy từ CSDL". Nên ẩn tab này khi demo, hoặc ghi rõ là dữ liệu minh họa, vì thầy có thể hỏi.
 - Báo cáo tiến độ của Hào ghi các thay đổi **chưa commit hoặc push** (nhánh `feat/hao-pre-demo-22-11`). Bản zip bạn gửi đã có các thay đổi đó, nhưng nên nhắc Hào push trước buổi họp.
 

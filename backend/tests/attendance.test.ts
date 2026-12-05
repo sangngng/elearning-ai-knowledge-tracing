@@ -343,6 +343,17 @@ test('sessions can be edited and cannot be deleted after attendance is recorded'
   assert.equal(deleted.response.status, 200)
 })
 
+test('a class has no fixed number of sessions: session 11 and higher can be added and duplicates are rejected', async () => {
+  const body = { title: 'Extra session', sessionDate: '2026-02-02', startTime: '07:00', endTime: '09:50' }
+  const created = await request(`/api/classes/${rosterClassId}/sessions`, users[0], 'POST', { ...body, sessionNumber: 11 })
+  assert.equal(created.response.status, 201)
+  assert.equal(created.payload.session.session_number, 11)
+  const duplicate = await request(`/api/classes/${rosterClassId}/sessions`, users[0], 'POST', { ...body, sessionNumber: 11 })
+  assert.equal(duplicate.response.status, 409)
+  const invalid = await request(`/api/classes/${rosterClassId}/sessions`, users[0], 'POST', { ...body, sessionNumber: 0 })
+  assert.equal(invalid.response.status, 400)
+})
+
 test('six simultaneous class-list imports cannot exceed the last seat', async () => {
   const attempts = await Promise.all(users.slice(1).map((student) => request(
     `/api/classes/${capacityClassId}/enrollments/import`,

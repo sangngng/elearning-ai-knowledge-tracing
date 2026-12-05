@@ -28,13 +28,13 @@ type SessionInput = {
   room?: string | null
 }
 
-// A class has at most 10 sessions: nine chapters plus a review session (matches schema.sql).
-const MAX_SESSIONS = 10
+// A class has no fixed number of sessions: a lecturer can add as many as the course needs.
+const MAX_SESSION_NUMBER = 32767 // SMALLINT column
 
 function validSession(item: SessionInput) {
   return Boolean(item && typeof item === 'object')
     && Number.isInteger(item.sessionNumber)
-    && item.sessionNumber >= 1 && item.sessionNumber <= MAX_SESSIONS
+    && item.sessionNumber >= 1 && item.sessionNumber <= MAX_SESSION_NUMBER
     && typeof item.title === 'string' && item.title.trim().length > 0
     && /^\d{4}-\d{2}-\d{2}$/.test(item.sessionDate)
     && timePattern.test(item.startTime) && timePattern.test(item.endTime)
@@ -224,17 +224,16 @@ academicRouter.post('/api/classes/:classId/sessions', requireRoles('instructor',
   } catch (error) { return next(error) }
 })
 
-// Creates exactly the 10 numbered sessions in one transaction.
+// Creates any number of numbered sessions in one transaction (numbers must be unique).
 academicRouter.post('/api/classes/:classId/sessions/bulk', requireRoles('instructor', 'admin'), async (req: AuthRequest, res, next) => {
   const client = await pool.connect()
   try {
     const classId = routeParam(req.params.classId)
     const sessions = req.body?.sessions as SessionInput[]
-    if (!uuidPattern.test(classId) || !Array.isArray(sessions) || sessions.length !== MAX_SESSIONS
+    if (!uuidPattern.test(classId) || !Array.isArray(sessions) || sessions.length < 1 || sessions.length > 200
       || sessions.some((item) => !validSession(item))
-      || new Set(sessions.map((item) => item.sessionNumber)).size !== MAX_SESSIONS
-      || !Array.from({ length: MAX_SESSIONS }, (_, index) => index + 1).every((num) => sessions.some((item) => item.sessionNumber === num))) {
-      return res.status(400).json({ error: 'sessions must contain each valid sessionNumber from 1 through 10 exactly once' })
+      || new Set(sessions.map((item) => item.sessionNumber)).size !== sessions.length) {
+      return res.status(400).json({ error: 'sessions must be a non-empty list of valid sessions with unique sessionNumber values' })
     }
     if (!(await canManageClass(classId, req.user!))) return res.status(404).json({ error: 'Class not found or not assigned to you' })
     await client.query('BEGIN')

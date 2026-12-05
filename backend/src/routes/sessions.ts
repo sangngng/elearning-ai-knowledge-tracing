@@ -11,11 +11,11 @@ const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/
 const routeParam = (value: string | string[]) => Array.isArray(value) ? value[0] ?? '' : value
 type SessionUpdate = { sessionNumber: number; title: string; sessionDate: string; startTime: string; endTime: string; room?: string | null }
 
-const MAX_SESSIONS = 10 // keep in step with schema.sql and academic.ts
+const MAX_SESSION_NUMBER = 32767 // SMALLINT column; a class has no fixed number of sessions
 
 function validSession(item: SessionUpdate) {
   return Boolean(item && typeof item === 'object')
-    && Number.isInteger(item.sessionNumber) && item.sessionNumber >= 1 && item.sessionNumber <= MAX_SESSIONS
+    && Number.isInteger(item.sessionNumber) && item.sessionNumber >= 1 && item.sessionNumber <= MAX_SESSION_NUMBER
     && typeof item.title === 'string' && item.title.trim().length > 0 && item.title.trim().length <= 200
     && typeof item.sessionDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.sessionDate)
     && typeof item.startTime === 'string' && timePattern.test(item.startTime)

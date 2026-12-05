@@ -54,7 +54,7 @@ Phụ thuộc: S1-1 cần S1-3 và S1-14; S1-6 cần S1-3; S1-17 cần S1-8, S1-
 | S2-6 | Báo cáo đạt 50 trang (mốc 30/11) | Cả nhóm | 30/11 |
 | S2-7 | Test end-to-end toàn bộ use case và danh sách lỗi | Tuấn | 04/12 |
 | S2-8 | Sửa lỗi, kiểm tra hiệu năng truy vấn lịch và tổng hợp điểm danh | Hào, Sang | 05/12 |
-| S2-11 | Hỗ trợ nhiều môn ở CSDL và API: nới giới hạn cứng 10 buổi (`session_number` từ 1, số buổi theo từng lớp), `sessions/bulk` nhận số buổi bất kỳ, thêm `GET /api/courses`; có test | Hào | 29/11 |
+| S2-11 | Hỗ trợ nhiều môn ở CSDL và API: thêm `GET /api/courses` (giới hạn số buổi đã bỏ ngày 06/12: `session_number` từ 1, `sessions/bulk` nhận số buổi bất kỳ); có test | Hào | 29/11 |
 | S2-12 | Giao diện nhiều môn: danh sách khóa học và trang môn học lấy từ API, bỏ dữ liệu gắn cứng CO2003 | Sang | 04/12 |
 | S2-13 | Bộ dữ liệu môn thứ hai (ít buổi hơn, khoảng 10 câu hỏi gắn kỹ năng) để kiểm chứng nhiều môn | Tuấn | 01/12 |
 | S2-9 | Làn AI giai đoạn A: ghi chú BKT/DKT, hợp đồng dữ liệu và API, chạy baseline BKT | Sang | 06/12 |

@@ -44,7 +44,7 @@ Registration hashes the password with bcrypt and inserts a student. Login verifi
 
 \subsubsection{Bulk Creation of Sessions}
 
-The endpoint \code{POST /api/classes/:classId/sessions/bulk} creates sessions 1--10 inside one database transaction. If one session is invalid (for example, its end time is before its start time) the whole request is rolled back, so a class never ends up with a partial timetable. This follows the business rule that a class has exactly ten sessions (R5 in Table~\ref{tab:br}).
+The endpoint \code{POST /api/classes/:classId/sessions/bulk} creates a list of numbered sessions (the pilot class uses 1--10) inside one database transaction. If one session is invalid (for example, its end time is before its start time) the whole request is rolled back, so a class never ends up with a partial timetable. Session numbers must be unique within a class (R5 in Table~\ref{tab:br}); the number of sessions is not fixed.
 
 \subsubsection{PIN Attendance}
 
