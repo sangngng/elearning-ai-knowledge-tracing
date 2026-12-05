@@ -14,7 +14,7 @@ At the same time, in-class attendance is easy to abuse. A plain ``tick'' button 
 The project aims at an e-learning platform that behaves like a real university LMS rather than a collection of quiz pages. Concretely, the problems addressed in this report are:
 
 \begin{enumerate}
-    \item \textbf{Academic structure.} The system must represent semesters, courses, course classes (an offering of a course in one semester, e.g.\ CO2003--CC01 in HK261), enrollments with a maximum capacity, and the fifteen numbered sessions of each class with date, time and room.
+    \item \textbf{Academic structure.} The system must represent semesters, courses, course classes (an offering of a course in one semester, e.g.\ CO2003--CC01 in HK261), enrollments with a maximum capacity, and the numbered sessions of each class (at most ten in the pilot course) with date, time and room.
     \item \textbf{Trustworthy attendance.} The system must let the lecturer open an attendance window in class and generate a random PIN that is valid for a short time. Students check in with the PIN. The system must prevent duplicate check-ins, guessing of the PIN and check-in after the window is closed.
     \item \textbf{Course content per session.} Every session must have its own materials (slides, code, videos) so that students can find what belongs to ``Week 7'' without searching.
     \item \textbf{Reports for the lecturer.} The lecturer must see enrollment against capacity, the participation rate of every session and the attendance rate of every student.
@@ -35,7 +35,7 @@ The specific objectives of Phase~1 are to:
     \item implement a front-end prototype that follows the BKeL visual identity;
     \item add a course assistant that answers questions of students from the materials of their courses only, using retrieval-augmented generation;
     \item provide dashboards with attendance and grades for students and lecturers;
-    \item prepare a realistic dataset for one pilot course, \emph{Data Structures and Algorithms} (CO2003), including a fifteen-session outline and a labeled bank of forty multiple-choice questions;
+    \item prepare a realistic dataset for one pilot course, \emph{Data Structures and Algorithms} (CO2003), including a ten-session outline (nine chapters and a review) and a labeled bank of 48 multiple-choice questions;
     \item document the design, the known limitations and a plan for the next semester.
 \end{itemize}
 
@@ -51,7 +51,7 @@ The main contributions of the first phase are:
     \item a \textbf{PIN attendance protocol} that combines a cryptographically secure random generator, a short expiry, a background sweep, a constant-time comparison, one record per student and session, and rate limiting;
     \item a \textbf{front-end prototype} with 100\% vector icons, light and dark themes, and the pages ``My courses'', ``Sessions'', ``Attendance'', ``Timetable'', ``Statistics'' and ``Quiz'';
     \item the \textbf{design of a course assistant} based on retrieval-augmented generation that runs entirely on the machine of the system;
-    \item a \textbf{pilot dataset} for CO2003: fifteen sessions, eleven skill labels and forty questions with answers and explanations.
+    \item a \textbf{pilot dataset} for CO2003: ten sessions, ten skill labels and 48 questions with answers and explanations.
 \end{enumerate}
 
 \subsection{Team and Division of Work}
@@ -87,7 +87,7 @@ No. & Date & Content & Status\\
 1 & 27/09/2026 & Agree on the outline and division of responsibilities & Done\\
 2 & 11/10/2026 & Survey of background material and the plan of the system & Done\\
 3 & 25/10/2026 & Initial architecture, four core use cases; feedback: strengthen the database and add university-level LMS features & Done\\
-4 & 10/11/2026 & Database ERD (14 tables), pilot course CO2003 (15 sessions, timetable, PIN attendance, statistics) on the BKeL-style portal & Done\\
+4 & 10/11/2026 & Database ERD (14 tables), pilot course CO2003 (10 sessions, timetable, PIN attendance, statistics) on the BKeL-style portal & Done\\
 5 & 22/11/2026 & System connected to the API, PIN attendance demonstration; feedback: course assistant (RAG) this semester, knowledge tracing in HK262, count every use case, dashboards & Done\\
 6 & 06/12/2026 & All basic functions by role, dashboards, design of the course assistant (report of at least 50 pages on 30/11) & Planned\\
 7 & 13/12/2026 & First version of the course assistant & Planned\\

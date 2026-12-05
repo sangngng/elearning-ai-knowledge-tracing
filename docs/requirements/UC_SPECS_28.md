@@ -373,7 +373,7 @@ Sơ đồ tổng quan theo vai trò: `docs/diagrams/uc/00_Overview_by_role.png`.
 | **Tác nhân (Actor)** | Lecturer |
 | **Trạng thái** | Implemented |
 | **Yêu cầu (FR)** | FR4, FR5 |
-| **Mô tả** | The lecturer creates the sessions of a class one by one (the API can also create all fifteen in one step), and edits or deletes a session. |
+| **Mô tả** | The lecturer creates the sessions of a class one by one (the API can also create all ten in one step), and edits or deletes a session. |
 | **Tiền điều kiện** | The lecturer teaches the class. |
 | **Hậu điều kiện** | The sessions appear in the course page and in the timetable. |
 
@@ -383,7 +383,7 @@ Sơ đồ tổng quan theo vai trò: `docs/diagrams/uc/00_Overview_by_role.png`.
 
 1. The lecturer opens the sessions tab and chooses Create.
 2. The lecturer enters number, title, date, start and end time and room.
-3. The system validates the number (1 to 15, unique in the class) and the time range and saves the session.
+3. The system validates the number (1 to 10, unique in the class) and the time range and saves the session.
 4. To edit or delete, the lecturer selects a session; the system saves the change.
 
 **Luồng thay thế và ngoại lệ (Alternative and exception flows)**
@@ -391,7 +391,7 @@ Sơ đồ tổng quan theo vai trò: `docs/diagrams/uc/00_Overview_by_role.png`.
 - A1. Invalid or conflicting data: nothing is saved and the error is shown.
 - A2. Delete of a session that has attendance: rejected.
 - A3. Session number already used, or end time before start time: rejected.
-- A4. Bulk creation of all fifteen sessions exists in the API only; the screen creates one session at a time.
+- A4. Bulk creation of all ten sessions exists in the API only; the screen creates one session at a time.
 
 ## UC17 — Manage session materials
 

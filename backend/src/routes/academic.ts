@@ -28,10 +28,13 @@ type SessionInput = {
   room?: string | null
 }
 
+// A class has at most 10 sessions: nine chapters plus a review session (matches schema.sql).
+const MAX_SESSIONS = 10
+
 function validSession(item: SessionInput) {
   return Boolean(item && typeof item === 'object')
     && Number.isInteger(item.sessionNumber)
-    && item.sessionNumber >= 1 && item.sessionNumber <= 15
+    && item.sessionNumber >= 1 && item.sessionNumber <= MAX_SESSIONS
     && typeof item.title === 'string' && item.title.trim().length > 0
     && /^\d{4}-\d{2}-\d{2}$/.test(item.sessionDate)
     && timePattern.test(item.startTime) && timePattern.test(item.endTime)
@@ -208,7 +211,7 @@ academicRouter.post('/api/classes/:classId/sessions', requireRoles('instructor',
     const classId = routeParam(req.params.classId)
     const item = req.body as SessionInput
     if (!uuidPattern.test(classId) || !validSession(item)) {
-      return res.status(400).json({ error: 'Provide classId and a valid session: sessionNumber 1–15, title, YYYY-MM-DD date, startTime, and endTime' })
+      return res.status(400).json({ error: 'Provide classId and a valid session: sessionNumber 1–10, title, YYYY-MM-DD date, startTime, and endTime' })
     }
     if (!(await canManageClass(classId, req.user!))) return res.status(404).json({ error: 'Class not found or not assigned to you' })
     const result = await pool.query(
@@ -221,17 +224,17 @@ academicRouter.post('/api/classes/:classId/sessions', requireRoles('instructor',
   } catch (error) { return next(error) }
 })
 
-// Creates exactly the 15 numbered sessions in one transaction.
+// Creates exactly the 10 numbered sessions in one transaction.
 academicRouter.post('/api/classes/:classId/sessions/bulk', requireRoles('instructor', 'admin'), async (req: AuthRequest, res, next) => {
   const client = await pool.connect()
   try {
     const classId = routeParam(req.params.classId)
     const sessions = req.body?.sessions as SessionInput[]
-    if (!uuidPattern.test(classId) || !Array.isArray(sessions) || sessions.length !== 15
+    if (!uuidPattern.test(classId) || !Array.isArray(sessions) || sessions.length !== MAX_SESSIONS
       || sessions.some((item) => !validSession(item))
-      || new Set(sessions.map((item) => item.sessionNumber)).size !== 15
-      || !Array.from({ length: 15 }, (_, index) => index + 1).every((num) => sessions.some((item) => item.sessionNumber === num))) {
-      return res.status(400).json({ error: 'sessions must contain each valid sessionNumber from 1 through 15 exactly once' })
+      || new Set(sessions.map((item) => item.sessionNumber)).size !== MAX_SESSIONS
+      || !Array.from({ length: MAX_SESSIONS }, (_, index) => index + 1).every((num) => sessions.some((item) => item.sessionNumber === num))) {
+      return res.status(400).json({ error: 'sessions must contain each valid sessionNumber from 1 through 10 exactly once' })
     }
     if (!(await canManageClass(classId, req.user!))) return res.status(404).json({ error: 'Class not found or not assigned to you' })
     await client.query('BEGIN')

@@ -3,7 +3,7 @@
   "questions": [
     {
       "question_code": "DSA-Q01",
-      "session_number": 1,
+      "session_number": 2,
       "skill_code": "DSA-ARRAY",
       "difficulty": "easy",
       "question": "After the code: int x = 10; int *p = &x; *p = 20; what is the value of x?",
@@ -138,7 +138,7 @@
     },
     {
       "question_code": "DSA-Q06",
-      "session_number": 3,
+      "session_number": 1,
       "skill_code": "DSA-COMPLEXITY",
       "difficulty": "easy",
       "question": "A piece of code has two nested for loops, each running from 1 to n, with a simple assignment as the body. What is its complexity?",
@@ -165,7 +165,7 @@
     },
     {
       "question_code": "DSA-Q07",
-      "session_number": 4,
+      "session_number": 2,
       "skill_code": "DSA-LINKEDLIST",
       "difficulty": "easy",
       "question": "What is the complexity of inserting a node at the head of a singly linked list (with a head pointer)?",
@@ -192,7 +192,7 @@
     },
     {
       "question_code": "DSA-Q08",
-      "session_number": 4,
+      "session_number": 2,
       "skill_code": "DSA-LINKEDLIST",
       "difficulty": "easy",
       "question": "What is the worst-case complexity of searching for a value in a singly linked list of n nodes?",
@@ -219,7 +219,7 @@
     },
     {
       "question_code": "DSA-Q09",
-      "session_number": 4,
+      "session_number": 2,
       "skill_code": "DSA-LINKEDLIST",
       "difficulty": "medium",
       "question": "To delete the node right after node p (where p->next is not NULL), the correct approach is?",
@@ -246,7 +246,7 @@
     },
     {
       "question_code": "DSA-Q10",
-      "session_number": 4,
+      "session_number": 2,
       "skill_code": "DSA-LINKEDLIST",
       "difficulty": "easy",
       "question": "Compared with arrays, the main drawback of linked lists is?",
@@ -273,7 +273,7 @@
     },
     {
       "question_code": "DSA-Q11",
-      "session_number": 5,
+      "session_number": 3,
       "skill_code": "DSA-LINKEDLIST",
       "difficulty": "medium",
       "question": "The advantage of a doubly linked list over a singly linked list is?",
@@ -300,7 +300,7 @@
     },
     {
       "question_code": "DSA-Q12",
-      "session_number": 5,
+      "session_number": 3,
       "skill_code": "DSA-LINKEDLIST",
       "difficulty": "easy",
       "question": "In a singly circular linked list, where does the next pointer of the last node point?",
@@ -327,7 +327,7 @@
     },
     {
       "question_code": "DSA-Q13",
-      "session_number": 6,
+      "session_number": 3,
       "skill_code": "DSA-STACK",
       "difficulty": "easy",
       "question": "Which principle does a stack follow?",
@@ -354,7 +354,7 @@
     },
     {
       "question_code": "DSA-Q14",
-      "session_number": 6,
+      "session_number": 3,
       "skill_code": "DSA-STACK",
       "difficulty": "medium",
       "question": "Which data structure is best suited to check whether a string of brackets ()[]{} is balanced?",
@@ -381,7 +381,7 @@
     },
     {
       "question_code": "DSA-Q15",
-      "session_number": 6,
+      "session_number": 3,
       "skill_code": "DSA-STACK",
       "difficulty": "medium",
       "question": "What is the value of the postfix expression 3 4 + 2 * ?",
@@ -408,7 +408,7 @@
     },
     {
       "question_code": "DSA-Q16",
-      "session_number": 6,
+      "session_number": 3,
       "skill_code": "DSA-STACK",
       "difficulty": "easy",
       "question": "Performing pop on an empty stack causes which situation?",
@@ -435,7 +435,7 @@
     },
     {
       "question_code": "DSA-Q17",
-      "session_number": 7,
+      "session_number": 3,
       "skill_code": "DSA-QUEUE",
       "difficulty": "easy",
       "question": "Which principle does a queue follow?",
@@ -462,7 +462,7 @@
     },
     {
       "question_code": "DSA-Q18",
-      "session_number": 7,
+      "session_number": 3,
       "skill_code": "DSA-QUEUE",
       "difficulty": "easy",
       "question": "Enqueue 1, 2, 3 into an empty queue, then dequeue once. Which element is at the front now?",
@@ -489,7 +489,7 @@
     },
     {
       "question_code": "DSA-Q19",
-      "session_number": 7,
+      "session_number": 3,
       "skill_code": "DSA-QUEUE",
       "difficulty": "medium",
       "question": "What is the main purpose of a circular queue implemented with an array?",
@@ -516,7 +516,7 @@
     },
     {
       "question_code": "DSA-Q20",
-      "session_number": 8,
+      "session_number": 1,
       "skill_code": "DSA-RECURSION",
       "difficulty": "medium",
       "question": "A recursive factorial function missing its base case (n = 0 or n = 1) will lead to?",
@@ -543,7 +543,7 @@
     },
     {
       "question_code": "DSA-Q21",
-      "session_number": 9,
+      "session_number": 4,
       "skill_code": "DSA-SORT",
       "difficulty": "medium",
       "question": "What is the worst-case complexity of Quick Sort?",
@@ -570,7 +570,7 @@
     },
     {
       "question_code": "DSA-Q22",
-      "session_number": 9,
+      "session_number": 4,
       "skill_code": "DSA-SORT",
       "difficulty": "medium",
       "question": "What is the time complexity of Merge Sort in all cases?",
@@ -597,7 +597,7 @@
     },
     {
       "question_code": "DSA-Q23",
-      "session_number": 10,
+      "session_number": 5,
       "skill_code": "DSA-TREE",
       "difficulty": "easy",
       "question": "In what order does a preorder traversal of a binary tree visit the nodes?",
@@ -624,7 +624,7 @@
     },
     {
       "question_code": "DSA-Q24",
-      "session_number": 10,
+      "session_number": 5,
       "skill_code": "DSA-TREE",
       "difficulty": "medium",
       "question": "With the root at level 0, what is the maximum number of nodes at level i of a binary tree?",
@@ -651,7 +651,7 @@
     },
     {
       "question_code": "DSA-Q25",
-      "session_number": 10,
+      "session_number": 5,
       "skill_code": "DSA-TREE",
       "difficulty": "easy",
       "question": "What sequence of keys does an inorder traversal of a binary search tree produce?",
@@ -678,7 +678,7 @@
     },
     {
       "question_code": "DSA-Q26",
-      "session_number": 11,
+      "session_number": 5,
       "skill_code": "DSA-TREE",
       "difficulty": "medium",
       "question": "Insert 50, 30, 70, 20, 40 in that order into an empty BST. What is the preorder traversal?",
@@ -705,7 +705,7 @@
     },
     {
       "question_code": "DSA-Q27",
-      "session_number": 11,
+      "session_number": 5,
       "skill_code": "DSA-TREE",
       "difficulty": "medium",
       "question": "If keys already sorted in ascending order are inserted into an empty BST, what is the search complexity afterwards?",
@@ -732,7 +732,7 @@
     },
     {
       "question_code": "DSA-Q28",
-      "session_number": 12,
+      "session_number": 6,
       "skill_code": "DSA-TREE",
       "difficulty": "easy",
       "question": "What is the balance condition of an AVL tree?",
@@ -759,7 +759,7 @@
     },
     {
       "question_code": "DSA-Q29",
-      "session_number": 12,
+      "session_number": 6,
       "skill_code": "DSA-TREE",
       "difficulty": "hard",
       "question": "Insert 10, 20, 30 in that order into an empty AVL tree. Which rotation is needed and what is the new root?",
@@ -786,7 +786,7 @@
     },
     {
       "question_code": "DSA-Q30",
-      "session_number": 12,
+      "session_number": 6,
       "skill_code": "DSA-TREE",
       "difficulty": "medium",
       "question": "What is the height of an AVL tree with n nodes?",
@@ -812,62 +812,8 @@
       "explanation": "An AVL tree is always nearly balanced, so its height is proportional to log n."
     },
     {
-      "question_code": "DSA-Q31",
-      "session_number": 13,
-      "skill_code": "DSA-HEAP",
-      "difficulty": "easy",
-      "question": "In a max-heap, what is the relationship between a parent node and its children?",
-      "options": [
-        {
-          "id": "A",
-          "text": "Nodes at the same level are equal"
-        },
-        {
-          "id": "B",
-          "text": "The parent is smaller than its children"
-        },
-        {
-          "id": "C",
-          "text": "The parent's value is greater than or equal to its children's values"
-        },
-        {
-          "id": "D",
-          "text": "The left child is always larger than the right"
-        }
-      ],
-      "correct_answer": "C",
-      "explanation": "As a result, the largest element is at the root."
-    },
-    {
-      "question_code": "DSA-Q32",
-      "session_number": 13,
-      "skill_code": "DSA-HEAP",
-      "difficulty": "medium",
-      "question": "A heap is stored in an array indexed from 0. At which position is the left child of the node with index i?",
-      "options": [
-        {
-          "id": "A",
-          "text": "2i + 2"
-        },
-        {
-          "id": "B",
-          "text": "2i + 1"
-        },
-        {
-          "id": "C",
-          "text": "i / 2"
-        },
-        {
-          "id": "D",
-          "text": "2i"
-        }
-      ],
-      "correct_answer": "B",
-      "explanation": "With zero-based indexing, the left child is at 2i + 1 and the right child at 2i + 2."
-    },
-    {
       "question_code": "DSA-Q33",
-      "session_number": 14,
+      "session_number": 9,
       "skill_code": "DSA-GRAPH",
       "difficulty": "easy",
       "question": "Which data structure does breadth-first search (BFS) use?",
@@ -894,7 +840,7 @@
     },
     {
       "question_code": "DSA-Q34",
-      "session_number": 14,
+      "session_number": 9,
       "skill_code": "DSA-GRAPH",
       "difficulty": "easy",
       "question": "Which structure or technique is commonly used for depth-first search (DFS)?",
@@ -921,7 +867,7 @@
     },
     {
       "question_code": "DSA-Q35",
-      "session_number": 14,
+      "session_number": 9,
       "skill_code": "DSA-GRAPH",
       "difficulty": "medium",
       "question": "How much memory does an adjacency matrix of a graph with n vertices take?",
@@ -948,7 +894,7 @@
     },
     {
       "question_code": "DSA-Q36",
-      "session_number": 14,
+      "session_number": 9,
       "skill_code": "DSA-GRAPH",
       "difficulty": "medium",
       "question": "A complete undirected graph (every pair of vertices is connected) has 5 vertices. How many edges does it have?",
@@ -975,7 +921,7 @@
     },
     {
       "question_code": "DSA-Q37",
-      "session_number": 14,
+      "session_number": 9,
       "skill_code": "DSA-GRAPH",
       "difficulty": "medium",
       "question": "When is an adjacency list usually better than an adjacency matrix?",
@@ -1002,7 +948,7 @@
     },
     {
       "question_code": "DSA-Q38",
-      "session_number": 15,
+      "session_number": 8,
       "skill_code": "DSA-HASH",
       "difficulty": "easy",
       "question": "What is a collision in a hash table?",
@@ -1029,7 +975,7 @@
     },
     {
       "question_code": "DSA-Q39",
-      "session_number": 15,
+      "session_number": 8,
       "skill_code": "DSA-HASH",
       "difficulty": "medium",
       "question": "How does collision handling by chaining work?",
@@ -1056,7 +1002,7 @@
     },
     {
       "question_code": "DSA-Q40",
-      "session_number": 15,
+      "session_number": 8,
       "skill_code": "DSA-HASH",
       "difficulty": "easy",
       "question": "With a good hash function and a reasonable load factor, what is the average search complexity in a hash table?",
@@ -1083,7 +1029,7 @@
     },
     {
       "question_code": "DSA-Q41",
-      "session_number": 3,
+      "session_number": 1,
       "skill_code": "DSA-COMPLEXITY",
       "difficulty": "medium",
       "question": "What is the complexity of the loop: for (int i = 1; i <= n; i *= 2) { sum++; }?",
@@ -1110,7 +1056,7 @@
     },
     {
       "question_code": "DSA-Q42",
-      "session_number": 3,
+      "session_number": 1,
       "skill_code": "DSA-COMPLEXITY",
       "difficulty": "medium",
       "question": "What is the complexity of: for (int i = 0; i < n; i++) for (int j = 0; j < i; j++) { count++; }?",
@@ -1137,7 +1083,7 @@
     },
     {
       "question_code": "DSA-Q43",
-      "session_number": 3,
+      "session_number": 1,
       "skill_code": "DSA-COMPLEXITY",
       "difficulty": "hard",
       "question": "What is the complexity of: for (int i = 1; i <= n; i++) for (int j = 1; j <= n; j += i) { count++; }?",
@@ -1164,7 +1110,7 @@
     },
     {
       "question_code": "DSA-Q44",
-      "session_number": 8,
+      "session_number": 1,
       "skill_code": "DSA-RECURSION",
       "difficulty": "easy",
       "question": "Which two parts must a correct recursive function have in order to terminate?",
@@ -1191,7 +1137,7 @@
     },
     {
       "question_code": "DSA-Q45",
-      "session_number": 8,
+      "session_number": 1,
       "skill_code": "DSA-RECURSION",
       "difficulty": "medium",
       "question": "Given int f(int n) { if (n <= 1) return 1; return f(n - 1) + f(n - 2); } what is f(5)?",
@@ -1218,7 +1164,7 @@
     },
     {
       "question_code": "DSA-Q46",
-      "session_number": 8,
+      "session_number": 1,
       "skill_code": "DSA-RECURSION",
       "difficulty": "hard",
       "question": "What is the time complexity (as an upper bound) of the naive recursive Fibonacci function fib(n) = fib(n - 1) + fib(n - 2)?",
@@ -1245,7 +1191,7 @@
     },
     {
       "question_code": "DSA-Q47",
-      "session_number": 9,
+      "session_number": 4,
       "skill_code": "DSA-SORT",
       "difficulty": "easy",
       "question": "Which sorting algorithm repeatedly selects the smallest remaining element and swaps it into the next position?",
@@ -1272,7 +1218,7 @@
     },
     {
       "question_code": "DSA-Q48",
-      "session_number": 9,
+      "session_number": 4,
       "skill_code": "DSA-SORT",
       "difficulty": "medium",
       "question": "Which of these algorithms needs O(n) auxiliary memory for its merge step when sorting an array?",
@@ -1298,62 +1244,8 @@
       "explanation": "Merging two sorted halves needs a temporary array of up to n elements; selection, insertion and (partition-based) quick sort work in place."
     },
     {
-      "question_code": "DSA-Q49",
-      "session_number": 13,
-      "skill_code": "DSA-HEAP",
-      "difficulty": "medium",
-      "question": "A max-heap stored in an array is [50, 30, 40, 10, 20]. What is the array after inserting 45 (sift-up)?",
-      "options": [
-        {
-          "id": "A",
-          "text": "[50, 30, 40, 10, 20, 45]"
-        },
-        {
-          "id": "B",
-          "text": "[50, 45, 40, 10, 20, 30]"
-        },
-        {
-          "id": "C",
-          "text": "[50, 30, 45, 10, 20, 40]"
-        },
-        {
-          "id": "D",
-          "text": "[45, 50, 40, 10, 20, 30]"
-        }
-      ],
-      "correct_answer": "C",
-      "explanation": "45 is placed at index 5; its parent is index 2 (value 40), so they swap. The new parent is the root 50, which is not smaller than 45, so sifting stops."
-    },
-    {
-      "question_code": "DSA-Q50",
-      "session_number": 13,
-      "skill_code": "DSA-HEAP",
-      "difficulty": "hard",
-      "question": "What is the time complexity of building a heap from n unsorted elements with the bottom-up heapify method?",
-      "options": [
-        {
-          "id": "A",
-          "text": "O(n)"
-        },
-        {
-          "id": "B",
-          "text": "O(n log n)"
-        },
-        {
-          "id": "C",
-          "text": "O(log n)"
-        },
-        {
-          "id": "D",
-          "text": "O(n²)"
-        }
-      ],
-      "correct_answer": "A",
-      "explanation": "Most nodes are near the leaves and sift down only a few levels; summing the work over all levels gives O(n), not O(n log n)."
-    },
-    {
       "question_code": "DSA-Q51",
-      "session_number": 7,
+      "session_number": 3,
       "skill_code": "DSA-QUEUE",
       "difficulty": "medium",
       "question": "A queue is implemented with a singly linked list. What is needed so that both enqueue and dequeue run in O(1)?",
@@ -1380,7 +1272,7 @@
     },
     {
       "question_code": "DSA-Q52",
-      "session_number": 15,
+      "session_number": 8,
       "skill_code": "DSA-HASH",
       "difficulty": "medium",
       "question": "A hash table has 7 slots, h(k) = k mod 7 and uses linear probing. After inserting 10, 17 and 24 in that order, in which slot is 24 stored?",

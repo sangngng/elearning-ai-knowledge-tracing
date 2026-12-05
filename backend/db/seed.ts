@@ -9,7 +9,7 @@ dotenv.config({ path: path.resolve(__dirname, '../.env') })
 type SessionData = {
   session_number: number
   title: string
-  skill_code: string
+  skill_code?: string
   objective: string
   week: number
   room: string
@@ -50,7 +50,6 @@ const skillNames: Record<string, string> = {
   'DSA-RECURSION': 'Recursion',
   'DSA-SORT': 'Sorting',
   'DSA-TREE': 'Trees',
-  'DSA-HEAP': 'Heaps',
   'DSA-GRAPH': 'Graphs',
   'DSA-HASH': 'Hash tables',
 }
@@ -79,13 +78,13 @@ async function seed() {
   const perSkill = new Map<string, number>()
   for (const item of questionsFile.questions) perSkill.set(item.skill_code, (perSkill.get(item.skill_code) ?? 0) + 1)
   const thinSkills = [...perSkill].filter(([, count]) => count < MIN_QUESTIONS_PER_SKILL).map(([code]) => code)
-  if (sessionsFile.sessions.length !== 15 || skillCodes.length !== 11 || thinSkills.length) {
-    throw new Error(`Expected 15 sessions, 11 skills and at least ${MIN_QUESTIONS_PER_SKILL} questions per skill; found ${sessionsFile.sessions.length} sessions, ${skillCodes.length} skills, thin skills: ${thinSkills.join(', ') || 'none'}`)
+  if (sessionsFile.sessions.length !== 10 || skillCodes.length !== 10 || thinSkills.length) {
+    throw new Error(`Expected 10 sessions, 10 skills and at least ${MIN_QUESTIONS_PER_SKILL} questions per skill; found ${sessionsFile.sessions.length} sessions, ${skillCodes.length} skills, thin skills: ${thinSkills.join(', ') || 'none'}`)
   }
   const sessionNumbers = new Set(sessionsFile.sessions.map((item) => item.session_number))
-  if (!Array.from({ length: 15 }, (_, index) => index + 1).every((number) => sessionNumbers.has(number))
+  if (!Array.from({ length: 10 }, (_, index) => index + 1).every((number) => sessionNumbers.has(number))
     || questionsFile.questions.some((item) => !sessionNumbers.has(item.session_number))) {
-    throw new Error('Session JSON must define each session from 1 to 15 and every question must reference one of them')
+    throw new Error('Session JSON must define each session from 1 to 10 and every question must reference one of them')
   }
   if (sessionsFile.course_code !== 'CO2003' || questionsFile.course_code !== 'CO2003') {
     throw new Error('Seed JSON files must both describe CO2003')
@@ -130,11 +129,11 @@ async function seed() {
     if (!courseResult.rowCount) {
       courseResult = await client.query(
         `INSERT INTO courses (instructor_id, title, description, is_published)
-         VALUES ($1, $2, '15-session demonstration course for HK261', true) RETURNING id`,
+         VALUES ($1, $2, '10-session demonstration course for HK261', true) RETURNING id`,
         [instructorId, courseTitle],
       )
     } else {
-      await client.query('UPDATE courses SET description = $2, is_published = true WHERE id = $1', [courseResult.rows[0].id, '15-session demonstration course for HK261'])
+      await client.query('UPDATE courses SET description = $2, is_published = true WHERE id = $1', [courseResult.rows[0].id, '10-session demonstration course for HK261'])
     }
     const courseId = courseResult.rows[0].id
     const classResult = await client.query(
@@ -168,7 +167,7 @@ async function seed() {
     const sessionIds = new Map<number, string>()
     for (const session of sessionsFile.sessions) {
       const sessionDate = new Date(firstDate)
-      sessionDate.setUTCDate(firstDate.getUTCDate() + (session.session_number - 1) * 7)
+      sessionDate.setUTCDate(firstDate.getUTCDate() + (session.week - 1) * 7)
       const result = await client.query(
         `INSERT INTO course_sessions (class_id, session_number, title, session_date, start_time, end_time, room)
          VALUES ($1, $2, $3, $4, $5, $6, $7)
@@ -180,6 +179,9 @@ async function seed() {
       )
       const sessionId = result.rows[0].id
       sessionIds.set(session.session_number, sessionId)
+      // Sessions without questions (multiway trees, review) get no quiz.
+      const quizQuestions = questionsFile.questions.filter((item) => item.session_number === session.session_number)
+      if (!quizQuestions.length) continue
       const quizTitle = `Quiz ${session.session_number}`
       let quizResult = await client.query('SELECT id FROM quizzes WHERE session_id = $1 AND title = $2 LIMIT 1', [sessionId, quizTitle])
       if (!quizResult.rowCount) {
@@ -191,7 +193,6 @@ async function seed() {
         await client.query('UPDATE quizzes SET is_published = true WHERE id = $1', [quizResult.rows[0].id])
       }
       const quizId = quizResult.rows[0].id
-      const quizQuestions = questionsFile.questions.filter((item) => item.session_number === session.session_number)
       for (const [index, question] of quizQuestions.entries()) {
         await client.query(
           `INSERT INTO questions (quiz_id, skill_id, prompt, options, correct_answer, position)

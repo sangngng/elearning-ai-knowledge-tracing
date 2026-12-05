@@ -55,7 +55,7 @@ Docker compose có các nhóm dịch vụ:
 
 ## 3. Tài khoản và dữ liệu mẫu
 
-Môn đang triển khai đầu tiên là CO2003 (Cấu trúc dữ liệu và Giải thuật). Cơ sở dữ liệu đã hỗ trợ nhiều môn và nhiều lớp; giao diện hiện mới hiển thị CO2003 và mỗi lớp đang giới hạn 15 buổi. Sau `load-demo-data.bat` có 1 giảng viên, 8 sinh viên, lớp CC01 của CO2003 với 15 buổi, 11 kỹ năng, 40 câu hỏi. Mật khẩu mọi tài khoản mẫu: `Demo@2026`.
+Môn đang triển khai đầu tiên là CO2003 (Cấu trúc dữ liệu và Giải thuật). Cơ sở dữ liệu đã hỗ trợ nhiều môn và nhiều lớp; giao diện hiện mới hiển thị CO2003 và mỗi lớp giới hạn 10 buổi (9 chương và một buổi ôn tập). Sau `load-demo-data.bat` có 1 giảng viên, 8 sinh viên, lớp CC01 của CO2003 với 10 buổi, 10 kỹ năng, 48 câu hỏi. Mật khẩu mọi tài khoản mẫu: `Demo@2026`.
 
 | Vai trò | Email |
 |---|---|

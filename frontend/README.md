@@ -1,6 +1,6 @@
 # Frontend - Cổng BKeL (Next.js 14)
 
-Giao diện LMS theo phong cách BKeL (Moodle 4.x). Mọi dữ liệu lấy từ backend qua REST API: đăng nhập, lớp của tôi, thời khóa biểu theo tiết, 15 buổi học và tài liệu, điểm danh bằng mã PIN, điểm danh thủ công, thống kê chuyên cần và quiz chấm trên máy chủ. Vai trò (giảng viên, sinh viên) lấy từ tài khoản, không chọn trên giao diện.
+Giao diện LMS theo phong cách BKeL (Moodle 4.x). Mọi dữ liệu lấy từ backend qua REST API: đăng nhập, lớp của tôi, thời khóa biểu theo tiết, 10 buổi học và tài liệu, điểm danh bằng mã PIN, điểm danh thủ công, thống kê chuyên cần và quiz chấm trên máy chủ. Vai trò (giảng viên, sinh viên) lấy từ tài khoản, không chọn trên giao diện.
 
 Chỉ bản đồ năng lực AI còn dùng dữ liệu minh họa (`app/data/skillMasterySample.js`) cho tới khi nối dịch vụ Knowledge Tracing.
 

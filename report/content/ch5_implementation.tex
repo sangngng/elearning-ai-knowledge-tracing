@@ -44,7 +44,7 @@ Registration hashes the password with bcrypt and inserts a student. Login verifi
 
 \subsubsection{Bulk Creation of Sessions}
 
-The endpoint \code{POST /api/classes/:classId/sessions/bulk} creates sessions 1--15 inside one database transaction. If one session is invalid (for example, its end time is before its start time) the whole request is rolled back, so a class never ends up with a partial timetable. This follows the business rule that a class has exactly fifteen sessions (R5 in Table~\ref{tab:br}).
+The endpoint \code{POST /api/classes/:classId/sessions/bulk} creates sessions 1--10 inside one database transaction. If one session is invalid (for example, its end time is before its start time) the whole request is rolled back, so a class never ends up with a partial timetable. This follows the business rule that a class has exactly ten sessions (R5 in Table~\ref{tab:br}).
 
 \subsubsection{PIN Attendance}
 
@@ -175,7 +175,7 @@ Table~\ref{tab:pages} lists the pages and tabs of the prototype.
 Page or tab & Content & Use case\\
 Login & E-mail and password checked by the API; the role comes from the account; demonstration accounts & UC1\\
 Home / dashboard / my courses & Classes of the user and the next sessions & UC1\\
-Course: Sessions & The 15 sessions with date, time, periods, room and materials & UC1, UC5\\
+Course: Sessions & The 10 sessions with date, time, periods, room and materials & UC1, UC5\\
 Course: Attendance & Lecturer: open (1 to 15 minutes) and close the PIN, class list refreshed every 3 seconds, manual status. Student: PIN entry with two attempts and own history & UC6\\
 Course: Timetable & Weekly grid of HCMUT periods 1--12 with the sessions of all the user's classes & UC5\\
 Course: Participants & Enrolled students with their attendance rate (lecturer only) & UC7\\
@@ -199,7 +199,7 @@ Figures~\ref{fig:login}--\ref{fig:stats} show the main screens. The interface la
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.82\linewidth]{images/c_sessions.png}
-\caption{Course page of the lecturer: the fifteen sessions of CO2003 with date, periods and room}
+\caption{Course page of the lecturer: the ten sessions of CO2003 with date, periods and room}
 \label{fig:sessions}
 \end{figure}
 
@@ -235,37 +235,32 @@ Two endpoints were added for the interface: the class list of one session with e
 
 To test the design with realistic content, the team prepared the dataset of a pilot course. The course is \emph{Data Structures and Algorithms} (CO2003, 4 credits), class CC01 of semester HK261. The dataset is stored as Markdown and JSON in the repository and can be loaded into the tables \code{course_sessions}, \code{skills}, \code{quizzes} and \code{questions}.
 
-\subsubsection{Fifteen-Session Outline}
+\subsubsection{Ten-Session Outline}
 
 Table~\ref{tab:sessions} shows the outline. Each session has a title, one main skill, and a learning objective. The date of each session is computed from the start date of the semester when the data are loaded.
 
 \begin{table}[H]
 \centering
-\caption{Fifteen-session outline of CO2003}
+\caption{Ten-session outline of CO2003 (one chapter of the lecture slides per session, then a review)}
 \label{tab:sessions}
 \begin{tblr}{colspec={Q[c,0.9cm]Q[l,4.2cm]Q[l,3.3cm]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
 No. & Title & Skill & Objective\\
-1 & Course introduction and C++ review & \code{DSA-ARRAY} & Course goals; basic C++ and pointers\\
-2 & Arrays, pointers, dynamic allocation & \code{DSA-ARRAY} & Allocate and free dynamic memory\\
-3 & Algorithm complexity analysis & \code{DSA-COMPLEXITY} & Compute Big-O of simple code\\
-4 & Singly linked lists & \code{DSA-LINKEDLIST} & Insert, delete, search\\
-5 & Doubly and circular linked lists & \code{DSA-LINKEDLIST} & Distinguish and implement variants\\
-6 & Stack & \code{DSA-STACK} & LIFO; balanced parentheses; postfix\\
-7 & Queue & \code{DSA-QUEUE} & FIFO; circular queue\\
-8 & Recursion & \code{DSA-RECURSION} & Base case and recursive step; cost\\
-9 & Sorting & \code{DSA-SORT} & Selection, insertion, merge, quick\\
-10 & Trees and binary trees & \code{DSA-TREE} & Terminology; traversals\\
-11 & Binary search trees & \code{DSA-TREE} & Insert, delete, search; degenerate case\\
-12 & AVL trees & \code{DSA-TREE} & Balance condition; rotations\\
-13 & Heaps and priority queues & \code{DSA-HEAP} & Array heap; heap sort\\
-14 & Graphs & \code{DSA-GRAPH} & Representations; BFS and DFS\\
-15 & Hash tables and review & \code{DSA-HASH} & Hash functions; collisions; course review\\
+1 & Basic concepts, recursion and complexity & \code{DSA-COMPLEXITY} & Recursion; Big-O of simple code\\
+2 & Lists (1): array list, singly linked list & \code{DSA-LINKEDLIST} & Insert, delete, search\\
+3 & Lists (2): doubly and circular lists, stack, queue & \code{DSA-STACK} & Variants; LIFO and FIFO; applications\\
+4 & Sorting & \code{DSA-SORT} & Selection, insertion, merge, quick\\
+5 & Trees, binary trees and BST & \code{DSA-TREE} & Terminology; traversals; insert, delete, search\\
+6 & AVL and splay trees & \code{DSA-TREE} & Balance condition; rotations\\
+7 & Multiway trees and B-trees & \code{DSA-TREE} & Multiway search; B-tree\\
+8 & Searching and hash tables & \code{DSA-HASH} & Hash functions; collisions\\
+9 & Graphs & \code{DSA-GRAPH} & Representations; BFS and DFS\\
+10 & Review & -- & Revision of chapters 1 to 9\\
 \end{tblr}
 \end{table}
 
 \subsubsection{Skills and Question Bank}
 
-The bank has 40 multiple-choice questions with four options, one correct option, a difficulty level (easy, medium, hard), a session number and a one-sentence explanation. Each question is labeled with exactly one of eleven skills. The correct answers are shuffled over the four positions to avoid a bias toward one letter. Table~\ref{tab:skills} shows the distribution.
+The bank has 48 multiple-choice questions with four options, one correct option, a difficulty level (easy, medium, hard), a session number and a one-sentence explanation. Each question is labeled with exactly one of ten skills. The correct answers are shuffled over the four positions to avoid a bias toward one letter. Table~\ref{tab:skills} shows the distribution.
 
 \begin{table}[H]
 \centering
@@ -274,17 +269,16 @@ The bank has 40 multiple-choice questions with four options, one correct option,
 \begin{tblr}{colspec={Q[l,4cm]X[l]Q[r,2.2cm]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt}
 Skill code & Content & Questions\\
 \code{DSA-ARRAY} & Arrays and pointers & 5\\
-\code{DSA-COMPLEXITY} & Algorithm complexity & 1\\
+\code{DSA-COMPLEXITY} & Algorithm complexity & 4\\
 \code{DSA-LINKEDLIST} & Linked lists & 6\\
 \code{DSA-STACK} & Stack & 4\\
-\code{DSA-QUEUE} & Queue & 3\\
-\code{DSA-RECURSION} & Recursion & 1\\
-\code{DSA-SORT} & Sorting & 2\\
+\code{DSA-QUEUE} & Queue & 4\\
+\code{DSA-RECURSION} & Recursion & 4\\
+\code{DSA-SORT} & Sorting & 4\\
 \code{DSA-TREE} & Binary trees, BST, AVL & 8\\
-\code{DSA-HEAP} & Heap & 2\\
 \code{DSA-GRAPH} & Graphs & 5\\
-\code{DSA-HASH} & Hash tables & 3\\
-\textbf{Total} & & \textbf{40}\\
+\code{DSA-HASH} & Hash tables & 4\\
+\textbf{Total} & & \textbf{48}\\
 \end{tblr}
 \end{table}
 

@@ -102,7 +102,7 @@ FOR EACH ROW EXECUTE FUNCTION enforce_course_class_capacity();
 CREATE TABLE IF NOT EXISTS course_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   class_id UUID NOT NULL REFERENCES course_classes(id) ON DELETE CASCADE,
-  session_number SMALLINT NOT NULL CHECK (session_number BETWEEN 1 AND 15),
+  session_number SMALLINT NOT NULL CHECK (session_number BETWEEN 1 AND 10),
   title VARCHAR(200) NOT NULL,
   session_date DATE NOT NULL,
   start_time TIME NOT NULL,

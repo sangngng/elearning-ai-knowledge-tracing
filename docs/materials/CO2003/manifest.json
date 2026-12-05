@@ -3,33 +3,76 @@
   "course_name": "Data Structures and Algorithms",
   "source": "Lecture slides of the CO2003 course (MEng. Tran Ngoc Bao Duy and the Department of Computer Science, Faculty of Computer Science and Engineering, HCMUT), downloaded from the university LMS. The files are stored in materials/CO2003/.",
   "files": {
-    "CH01": { "file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf", "title": "Chapter 1 - Basic Concepts, Recursion and Complexity of Algorithms" },
-    "CH02": { "file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf", "title": "Chapter 2 - Lists (Part 1): Array List and Singly Linked List" },
-    "CH03": { "file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf", "title": "Chapter 3 - Lists (Part 2): Doubly and Circular Linked Lists, Stack and Queue" },
-    "CH04": { "file": "CO2003_Ch04_Sorting.pdf", "title": "Chapter 4 - Sorting" },
-    "CH05": { "file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf", "title": "Chapter 5 - Tree Concepts, Binary Trees and Binary Search Trees" },
-    "CH06": { "file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf", "title": "Chapter 6 - Advanced BST: AVL Tree and Splay Tree" },
-    "CH07": { "file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf", "title": "Chapter 7 - Multiway Trees and B-Trees (further reading)" },
-    "CH08": { "file": "CO2003_Ch08_Searching_Hash-Table.pdf", "title": "Chapter 8 - Searching and Hash Tables" },
-    "CH09": { "file": "CO2003_Ch09_Graph.pdf", "title": "Chapter 9 - Graphs" },
-    "A1": { "file": "CO2003_Assignment1_Symbol-Table-by-List_Spec.pdf", "title": "Assignment 1 - Simulate a Symbol Table by List (specification)" },
-    "N13": { "file": "CO2003_S13_Heaps-and-Priority-Queues.pdf", "title": "Session 13 note - Heaps and Priority Queues", "in_repo": "docs/materials/CO2003/notes/pdf/CO2003_S13_Heaps-and-Priority-Queues.pdf" }
+    "CH01": {
+      "file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "title": "Chapter 1 - Basic Concepts, Recursion and Complexity of Algorithms"
+    },
+    "CH02": {
+      "file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "title": "Chapter 2 - Lists (Part 1): Array List and Singly Linked List"
+    },
+    "CH03": {
+      "file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "title": "Chapter 3 - Lists (Part 2): Doubly and Circular Linked Lists, Stack and Queue"
+    },
+    "CH04": {
+      "file": "CO2003_Ch04_Sorting.pdf",
+      "title": "Chapter 4 - Sorting"
+    },
+    "CH05": {
+      "file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "title": "Chapter 5 - Tree Concepts, Binary Trees and Binary Search Trees"
+    },
+    "CH06": {
+      "file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
+      "title": "Chapter 6 - Advanced BST: AVL Tree and Splay Tree"
+    },
+    "CH07": {
+      "file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf",
+      "title": "Chapter 7 - Multiway Trees and B-Trees (further reading)"
+    },
+    "CH08": {
+      "file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "title": "Chapter 8 - Searching and Hash Tables"
+    },
+    "CH09": {
+      "file": "CO2003_Ch09_Graph.pdf",
+      "title": "Chapter 9 - Graphs"
+    },
+    "A1": {
+      "file": "CO2003_Assignment1_Symbol-Table-by-List_Spec.pdf",
+      "title": "Assignment 1 - Simulate a Symbol Table by List (specification)"
+    }
   },
   "sessions": {
-    "1": ["CH01"],
-    "2": ["CH02"],
-    "3": ["CH01"],
-    "4": ["CH02"],
-    "5": ["CH03", "A1"],
-    "6": ["CH03"],
-    "7": ["CH03"],
-    "8": ["CH01"],
-    "9": ["CH04"],
-    "10": ["CH05"],
-    "11": ["CH05"],
-    "12": ["CH06", "CH07"],
-    "13": ["N13"],
-    "14": ["CH09"],
-    "15": ["CH08"]
+    "1": [
+      "CH01"
+    ],
+    "2": [
+      "CH02",
+      "A1"
+    ],
+    "3": [
+      "CH03"
+    ],
+    "4": [
+      "CH04"
+    ],
+    "5": [
+      "CH05"
+    ],
+    "6": [
+      "CH06"
+    ],
+    "7": [
+      "CH07"
+    ],
+    "8": [
+      "CH08"
+    ],
+    "9": [
+      "CH09"
+    ],
+    "10": []
   }
 }

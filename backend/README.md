@@ -33,8 +33,8 @@ src/
 - `GET /api/schedule?semesterId=<uuid>` — current user's enrolled/taught class sessions, ordered by date and time, with `my_attendance` and the HCMUT periods `period_start`/`period_end` (period n runs from 06:00 + (n − 1) h for 50 minutes; `null` when the times do not match the periods).
 - `GET /api/classes/:classId/sessions` — the class's numbered sessions and materials; PIN is visible only to its instructor/admin while active.
 - `POST /api/classes/:classId/enrollments/import` — instructor of the class (or admin) imports the class list from the university registration system, body `{ "emails": ["b.nguyen@hcmut.edu.vn", ...] }` (1–500). All or nothing; returns `added`, `alreadyEnrolled`, `notFound`. The database capacity trigger rejects an import that would exceed `max_capacity` (409), also under concurrent imports. Students cannot enroll themselves.
-- `POST /api/classes/:classId/sessions` — instructor creates one session (`sessionNumber` 1–15).
-- `POST /api/classes/:classId/sessions/bulk` — instructor creates exactly sessions 1 through 15 transactionally.
+- `POST /api/classes/:classId/sessions` — instructor creates one session (`sessionNumber` 1–10).
+- `POST /api/classes/:classId/sessions/bulk` — instructor creates exactly sessions 1 through 10 transactionally.
 - `PUT /api/sessions/:sessionId`, `DELETE /api/sessions/:sessionId` — assigned instructor edits or deletes a session; deletion returns 409 if attendance exists.
 - `POST /api/sessions/:sessionId/materials` — multipart field `file` (PDF/PPTX, max 25 MB) and optional `title`; only the assigned instructor/admin may upload. Files are stored in private storage, not served as static files.
 - `GET /api/sessions/:sessionId/materials`, `GET /api/materials/:materialId/download` — enrolled students and class instructor may list/download materials.
@@ -68,6 +68,6 @@ Uploaded teaching files persist in the `backend_materials` Docker volume. In a n
 
 ## Official CO2003 seed
 
-Run `npm run seed` from this directory after applying `db/schema.sql`. The seed reads `docs/data/dsa_co2003_sessions_en.json` and `docs/data/dsa_co2003_questions_en.json`, uses PostgreSQL-generated UUIDs, and is safe to rerun. It creates the sample instructor, eight students, CO2003/CC01, 15 sessions, 11 skills, and 40 questions. Sample password for all seeded accounts: `Demo@2026`.
+Run `npm run seed` from this directory after applying `db/schema.sql`. The seed reads `docs/data/dsa_co2003_sessions_en.json` and `docs/data/dsa_co2003_questions_en.json`, uses PostgreSQL-generated UUIDs, and is safe to rerun. It creates the sample instructor, eight students, CO2003/CC01, 10 sessions, 10 skills, and 48 questions. Sample password for all seeded accounts: `Demo@2026`.
 
 The integration tests use a dedicated database URL. Set `TEST_DATABASE_URL` to an empty local test database before running `npm test`; the suite applies the schema and cleans up its fixture rows. For PowerShell, set `$env:TEST_DATABASE_URL = 'postgresql://postgres:postgres@localhost:55432/elearning_test'` first. Do not point it at a database containing user data.

@@ -1,5 +1,5 @@
 @echo off
-rem Loads throwaway demo data for CO2003 (1 instructor, 8 students, 15 sessions, 40 questions) into an EMPTY database.
+rem Loads throwaway demo data for CO2003 (1 instructor, 8 students, 10 sessions, 48 questions) into an EMPTY database.
 rem Login password of every demo account: Demo@2026  (instructor: a.nguyen@hcmut.edu.vn, student: b.nguyen@hcmut.edu.vn)
 rem Not the official seed (task S1-3). Run reset-db.bat first if the data was already loaded.
 cd /d "%~dp0.."

@@ -1,6 +1,6 @@
 # CO2003 lecture materials
 
-The materials of the pilot course are the lecture slides of CO2003 Data Structures and Algorithms (MEng. Tran Ngoc Bao Duy and the Department of Computer Science, Faculty of Computer Science and Engineering, HCMUT), taken from the university LMS. They are in English. Session 13 (heaps) has no chapter in the slides, so the team wrote a short note for it.
+The materials of the pilot course are the lecture slides of CO2003 Data Structures and Algorithms (MEng. Tran Ngoc Bao Duy and the Department of Computer Science, Faculty of Computer Science and Engineering, HCMUT), taken from the university LMS. They are in English.  The course has ten sessions: one chapter per session for the nine chapters, and a final review session.
 
 The slides are stored in `materials/CO2003/` at the root of the repository. They remain the work of their authors and are included only for this course project.
 
@@ -18,27 +18,23 @@ The slides are stored in `materials/CO2003/` at the root of the repository. They
 | CH08 | `CO2003_Ch08_Searching_Hash-Table.pdf` | Sequential, binary, jump and interpolation search; hash tables |
 | CH09 | `CO2003_Ch09_Graph.pdf` | Graph representation, BFS, DFS, topological sort |
 | A1 | `CO2003_Assignment1_Symbol-Table-by-List_Spec.pdf` | Assignment 1 specification |
-| N13 | `notes/pdf/CO2003_S13_Heaps-and-Priority-Queues.pdf` | Team note for session 13 (in the repository) |
 
 ## Sessions
 
 | Session | Title | Materials |
 |---|---|---|
-| 1 | Course Introduction & C++ Review | CH01 |
-| 2 | Arrays & Pointers, Dynamic Allocation | CH02 |
-| 3 | Algorithm Complexity Analysis | CH01 |
-| 4 | Singly Linked Lists | CH02 |
-| 5 | Doubly & Circular Linked Lists | CH03, A1 |
-| 6 | Stack | CH03 |
-| 7 | Queue | CH03 |
-| 8 | Recursion | CH01 |
-| 9 | Sorting | CH04 |
-| 10 | Trees & Binary Trees | CH05 |
-| 11 | Binary Search Trees (BST) | CH05 |
-| 12 | AVL Trees | CH06, CH07 (further reading) |
-| 13 | Heaps & Priority Queues | N13 |
-| 14 | Graphs | CH09 |
-| 15 | Hash Tables & Review | CH08 |
+| 1 | Basic Concepts, Recursion and Algorithm Complexity | CH01 |
+| 2 | Lists (Part 1): Array List and Singly Linked List | CH02, A1 |
+| 3 | Lists (Part 2): Doubly and Circular Linked Lists, Stack and Queue | CH03 |
+| 4 | Sorting | CH04 |
+| 5 | Tree Concepts, Binary Trees and Binary Search Trees | CH05 |
+| 6 | Advanced BST: AVL Tree and Splay Tree | CH06 |
+| 7 | Multiway Trees and B-Trees | CH07 |
+| 8 | Searching and Hash Tables | CH08 |
+| 9 | Graphs | CH09 |
+| 10 | Review | none (revision of CH01 to CH09) |
+
+The team note on heaps and priority queues (`notes/`) is kept in the repository but is not loaded, because heaps are not a chapter of the slides.
 
 The mapping is in `manifest.json`.
 

@@ -13,7 +13,7 @@
       "type": "in_scope",
       "question": "What are the two main components of a recursive algorithm?",
       "reference_answer": "The base case (stopping case) and the general case (recursive case).",
-      "session": 8,
+      "session": 1,
       "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
       "source_page": 17
     },
@@ -22,7 +22,7 @@
       "type": "in_scope",
       "question": "What is the difference between direct and indirect recursion?",
       "reference_answer": "Direct recursion: A calls A. Indirect recursion: A calls B, which calls A again.",
-      "session": 8,
+      "session": 1,
       "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
       "source_page": 16
     },
@@ -31,7 +31,7 @@
       "type": "in_scope",
       "question": "What are the rules for designing a recursive algorithm?",
       "reference_answer": "Determine the base case, then the general case, then combine the base case and the general case into an algorithm; every recursive call must solve part of the problem or reduce its size.",
-      "session": 8,
+      "session": 1,
       "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
       "source_page": 25
     },
@@ -40,7 +40,7 @@
       "type": "in_scope",
       "question": "What does it mean that f(n) is O(g(n))?",
       "reference_answer": "There are positive constants c and n0 such that f(n) <= c*g(n) for all n >= n0; f is bounded above by a constant multiple of g.",
-      "session": 3,
+      "session": 1,
       "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
       "source_page": 89
     },
@@ -49,7 +49,7 @@
       "type": "in_scope",
       "question": "What information does Big-O notation lose?",
       "reference_answer": "Important information about constant multiples; Big-O is only asymptotic.",
-      "session": 3,
+      "session": 1,
       "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
       "source_page": 95
     },
@@ -85,7 +85,7 @@
       "type": "in_scope",
       "question": "In a contiguous list with n elements, which operations take time proportional to n?",
       "reference_answer": "Insert and Remove, because they require physical shifting; Clear, Empty, Full, Size, Replace and Retrieve take constant time.",
-      "session": 4,
+      "session": 2,
       "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
       "source_page": 23
     },
@@ -94,7 +94,7 @@
       "type": "in_scope",
       "question": "When is linked storage better than contiguous storage for a list?",
       "reference_answer": "When the entries are large, the size of the list is not known in advance, and flexibility is needed in inserting, deleting and rearranging entries.",
-      "session": 4,
+      "session": 2,
       "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
       "source_page": 72
     },
@@ -103,7 +103,7 @@
       "type": "in_scope",
       "question": "What fields does a node of a doubly linked list have?",
       "reference_answer": "Data, a next pointer and a prev pointer, which allow going forward and backward; the list keeps head, tail and count.",
-      "session": 5,
+      "session": 3,
       "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
       "source_page": 4
     },
@@ -112,7 +112,7 @@
       "type": "in_scope",
       "question": "How is a stack defined?",
       "reference_answer": "A finite ordered sequence in which all insertions and deletions are restricted to one end, called the top; it is a Last In - First Out (LIFO) structure.",
-      "session": 6,
+      "session": 3,
       "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
       "source_page": 32
     },
@@ -121,7 +121,7 @@
       "type": "in_scope",
       "question": "What are some applications of stacks?",
       "reference_answer": "Reversing data (reverse a list, decimal to binary), parsing (brackets), postponement (infix to postfix, evaluating postfix) and backtracking (goal seeking, knight's tour, maze, eight queens).",
-      "session": 6,
+      "session": 3,
       "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
       "source_page": 48
     },
@@ -130,7 +130,7 @@
       "type": "in_scope",
       "question": "How is a queue defined?",
       "reference_answer": "A finite sequence in which data are inserted at one end called the rear and deleted from the other end called the front; it is a First In - First Out (FIFO) structure.",
-      "session": 7,
+      "session": 3,
       "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
       "source_page": 50
     },
@@ -139,7 +139,7 @@
       "type": "in_scope",
       "question": "What are some applications of queues?",
       "reference_answer": "Polynomial arithmetic, categorizing data, evaluating a prefix expression, radix sort and queue simulation.",
-      "session": 7,
+      "session": 3,
       "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
       "source_page": 62
     },
@@ -148,7 +148,7 @@
       "type": "in_scope",
       "question": "What is sort stability?",
       "reference_answer": "Data with equal keys keep their relative input order in the output.",
-      "session": 9,
+      "session": 4,
       "source_file": "CO2003_Ch04_Sorting.pdf",
       "source_page": 5
     },
@@ -157,7 +157,7 @@
       "type": "in_scope",
       "question": "How is the efficiency of a sort measured?",
       "reference_answer": "By the number of comparisons plus the number of moves.",
-      "session": 9,
+      "session": 4,
       "source_file": "CO2003_Ch04_Sorting.pdf",
       "source_page": 6
     },
@@ -166,7 +166,7 @@
       "type": "in_scope",
       "question": "Who created Shell sort and what is it also called?",
       "reference_answer": "Donald L. Shell (1959); it is also called diminishing-increment sort.",
-      "session": 9,
+      "session": 4,
       "source_file": "CO2003_Ch04_Sorting.pdf",
       "source_page": 28
     },
@@ -175,7 +175,7 @@
       "type": "in_scope",
       "question": "How should the increments of Shell sort be chosen?",
       "reference_answer": "Increments should not be multiples of each other, and the final increment must be 1.",
-      "session": 9,
+      "session": 4,
       "source_file": "CO2003_Ch04_Sorting.pdf",
       "source_page": 36
     },
@@ -184,7 +184,7 @@
       "type": "in_scope",
       "question": "What is the efficiency of straight insertion sort and of Shell sort?",
       "reference_answer": "Straight insertion sort is O(n^2); Shell sort is about O(n^1.25) from empirical study.",
-      "session": 9,
+      "session": 4,
       "source_file": "CO2003_Ch04_Sorting.pdf",
       "source_page": 40
     },
@@ -193,7 +193,7 @@
       "type": "in_scope",
       "question": "What is a leaf in a tree?",
       "reference_answer": "Any node with an outdegree of zero.",
-      "session": 10,
+      "session": 5,
       "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
       "source_page": 7
     },
@@ -202,7 +202,7 @@
       "type": "in_scope",
       "question": "How is the height of a tree defined in the lecture?",
       "reference_answer": "The level of the leaf in the longest path from the root, plus 1.",
-      "session": 10,
+      "session": 5,
       "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
       "source_page": 8
     },
@@ -211,7 +211,7 @@
       "type": "in_scope",
       "question": "What are the minimum and maximum heights of a binary tree with N nodes?",
       "reference_answer": "Minimum height floor(log2 N) + 1, maximum height N.",
-      "session": 10,
+      "session": 5,
       "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
       "source_page": 15
     },
@@ -220,7 +220,7 @@
       "type": "in_scope",
       "question": "What properties define a binary search tree?",
       "reference_answer": "All items in the left subtree are less than the root, all items in the right subtree are greater than or equal to the root, and each subtree is itself a BST.",
-      "session": 11,
+      "session": 5,
       "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
       "source_page": 38
     },
@@ -229,7 +229,7 @@
       "type": "in_scope",
       "question": "How is a node with two subtrees deleted from a BST?",
       "reference_answer": "It is replaced by its predecessor or its successor.",
-      "session": 11,
+      "session": 5,
       "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
       "source_page": 56
     },
@@ -238,7 +238,7 @@
       "type": "in_scope",
       "question": "What is an AVL tree and who discovered it?",
       "reference_answer": "A BST in which the heights of the left and right subtrees of the root differ by at most 1 and both subtrees are AVL trees; discovered by Adel'son-Vel'skii and Landis in 1962.",
-      "session": 12,
+      "session": 6,
       "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
       "source_page": 8
     },
@@ -247,7 +247,7 @@
       "type": "in_scope",
       "question": "How is the left of left case rebalanced in an AVL tree?",
       "reference_answer": "By rotating the out-of-balance node to the right.",
-      "session": 12,
+      "session": 6,
       "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
       "source_page": 22
     },
@@ -256,7 +256,7 @@
       "type": "in_scope",
       "question": "How is the right of left case rebalanced in an AVL tree?",
       "reference_answer": "In two steps: rotate the left subtree to the left, then rotate the root to the right.",
-      "session": 12,
+      "session": 6,
       "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
       "source_page": 26
     },
@@ -265,7 +265,7 @@
       "type": "in_scope",
       "question": "What is the idea behind splay trees?",
       "reference_answer": "When some items are queried more often than others, it is better to put frequently queried items near the root.",
-      "session": 12,
+      "session": 6,
       "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
       "source_page": 69
     },
@@ -274,7 +274,7 @@
       "type": "in_scope",
       "question": "What properties does a B-tree of order m have?",
       "reference_answer": "The root is a leaf or has 2 to m subtrees; internal nodes have between ceil(m/2) and m subtrees; other nodes have between ceil(m/2) - 1 and m - 1 entries; all leaves are at the same level.",
-      "session": 12,
+      "session": 7,
       "source_file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf",
       "source_page": 16
     },
@@ -283,7 +283,7 @@
       "type": "in_scope",
       "question": "What happens when inserting into a full leaf of a B-tree?",
       "reference_answer": "The leaf is split into two and the middle key is promoted to the parent, possibly up to the root, which can make the tree one level higher.",
-      "session": 12,
+      "session": 7,
       "source_file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf",
       "source_page": 19
     },
@@ -292,7 +292,7 @@
       "type": "in_scope",
       "question": "When is interpolation search better than binary search?",
       "reference_answer": "When the values in the sorted array are uniformly distributed; it computes the probe position from the value being searched.",
-      "session": 15,
+      "session": 8,
       "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
       "source_page": 13
     },
@@ -301,7 +301,7 @@
       "type": "in_scope",
       "question": "What is a collision in a hash table?",
       "reference_answer": "Two keys hash to the same slot.",
-      "session": 15,
+      "session": 8,
       "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
       "source_page": 38
     },
@@ -310,7 +310,7 @@
       "type": "in_scope",
       "question": "What is collision resolution by chaining and what is its worst case?",
       "reference_answer": "All elements that hash to the same slot go into the same linked list; in the worst case all n keys hash to one slot and form a list of length n.",
-      "session": 15,
+      "session": 8,
       "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
       "source_page": 41
     },
@@ -319,7 +319,7 @@
       "type": "in_scope",
       "question": "In the division method, what is h(100) for a table of size 12, and how should m be chosen?",
       "reference_answer": "h(k) = k mod m, so h(100) = 4; m should not be a power of 2 and should be a prime not too close to a power of 2.",
-      "session": 15,
+      "session": 8,
       "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
       "source_page": 50
     },
@@ -328,7 +328,7 @@
       "type": "in_scope",
       "question": "What problem does linear probing suffer from?",
       "reference_answer": "Primary clustering.",
-      "session": 15,
+      "session": 8,
       "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
       "source_page": 83
     },
@@ -337,7 +337,7 @@
       "type": "in_scope",
       "question": "When is an adjacency matrix preferred over adjacency lists?",
       "reference_answer": "When the graph is dense or when we need to tell quickly whether an edge connects two given vertices; adjacency lists are compact for sparse graphs.",
-      "session": 14,
+      "session": 9,
       "source_file": "CO2003_Ch09_Graph.pdf",
       "source_page": 5
     },
@@ -346,7 +346,7 @@
       "type": "in_scope",
       "question": "How much memory does the adjacency-list representation need?",
       "reference_answer": "Theta(V + E); the lengths of all lists sum to |E| for a directed graph and 2|E| for an undirected graph.",
-      "session": 14,
+      "session": 9,
       "source_file": "CO2003_Ch09_Graph.pdf",
       "source_page": 11
     },
@@ -355,7 +355,7 @@
       "type": "in_scope",
       "question": "What does breadth-first search compute from a source vertex?",
       "reference_answer": "The distance (smallest number of edges) from the source to every reachable vertex, and a breadth-first tree whose paths are shortest paths.",
-      "session": 14,
+      "session": 9,
       "source_file": "CO2003_Ch09_Graph.pdf",
       "source_page": 25
     },
@@ -364,7 +364,7 @@
       "type": "in_scope",
       "question": "What strategy does depth-first search follow?",
       "reference_answer": "It searches deeper whenever possible, exploring edges out of the most recently discovered vertex that still has unexplored edges.",
-      "session": 14,
+      "session": 9,
       "source_file": "CO2003_Ch09_Graph.pdf",
       "source_page": 29
     },

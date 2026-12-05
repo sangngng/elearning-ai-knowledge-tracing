@@ -56,7 +56,7 @@ Maps a student to a class. `status` is `enrolled` or `dropped`; `UNIQUE (class_i
 
 ### `course_sessions`
 
-Schedule rows numbered 1–15 per class (`UNIQUE (class_id, session_number)`). Each session has a date, start/end time, room, and temporary attendance state. End time must be later than start time. `class_id` cascades to sessions. The bulk API creates all 15 numbered sessions in one transaction.
+Schedule rows numbered 1–10 per class (`UNIQUE (class_id, session_number)`). Each session has a date, start/end time, room, and temporary attendance state. End time must be later than start time. `class_id` cascades to sessions. The bulk API creates all 15 numbered sessions in one transaction.
 
 Attendance fields:
 

@@ -72,7 +72,7 @@ Table enrollments {
 Table course_sessions {
   id uuid [pk]
   class_id uuid [not null]
-  session_number smallint [not null, note: '1 through 15']
+  session_number smallint [not null, note: '1 through 10']
   title varchar(200) [not null]
   session_date date [not null]
   start_time time [not null]
