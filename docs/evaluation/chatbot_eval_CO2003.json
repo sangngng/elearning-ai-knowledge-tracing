@@ -1,0 +1,412 @@
+{
+  "course": "CO2003",
+  "description": "Bộ câu hỏi đánh giá trợ lý môn học (RAG): 40 câu trong phạm vi tài liệu 15 buổi và 10 câu ngoài phạm vi phải từ chối. Mục 7 câu ngoài phạm vi 5-7 là câu gần chủ đề nhưng tài liệu chỉ nhắc tên hoặc không có, dùng để kiểm tra ngưỡng từ chối.",
+  "criteria": [
+    "correctness",
+    "correct_source",
+    "correct_refusal",
+    "response_time"
+  ],
+  "items": [
+    {
+      "id": "IN01",
+      "type": "in_scope",
+      "question": "Môn CO2003 có bao nhiêu tín chỉ và trả lời hai câu hỏi chính nào?",
+      "reference_answer": "4 tín chỉ; cách tổ chức dữ liệu trong bộ nhớ (cấu trúc dữ liệu) và các bước xử lý dữ liệu để giải bài toán (giải thuật).",
+      "session": 1,
+      "source_file": "buoi01_gioi-thieu-on-tap-cpp.md"
+    },
+    {
+      "id": "IN02",
+      "type": "in_scope",
+      "question": "Truyền tham trị và truyền tham chiếu trong C++ khác nhau thế nào?",
+      "reference_answer": "Tham trị sao chép giá trị nên thay đổi trong hàm không ảnh hưởng biến gốc; tham chiếu (&) cho hàm sửa trực tiếp biến gốc và tránh sao chép đối tượng lớn.",
+      "session": 1,
+      "source_file": "buoi01_gioi-thieu-on-tap-cpp.md"
+    },
+    {
+      "id": "IN03",
+      "type": "in_scope",
+      "question": "Mặc định thành viên của struct và class khác nhau ở điểm nào?",
+      "reference_answer": "Thành viên của struct mặc định là public, của class mặc định là private.",
+      "session": 1,
+      "source_file": "buoi01_gioi-thieu-on-tap-cpp.md"
+    },
+    {
+      "id": "IN04",
+      "type": "in_scope",
+      "question": "Vì sao truy cập a[i] trong mảng chỉ tốn O(1)?",
+      "reference_answer": "Các phần tử nằm liên tiếp trong bộ nhớ; địa chỉ phần tử i bằng địa chỉ đầu mảng cộng i lần kích thước phần tử.",
+      "session": 2,
+      "source_file": "buoi02_mang-con-tro-cap-phat-dong.md"
+    },
+    {
+      "id": "IN05",
+      "type": "in_scope",
+      "question": "Rò rỉ bộ nhớ là gì và làm sao tránh con trỏ treo?",
+      "reference_answer": "Rò rỉ bộ nhớ là quên delete vùng nhớ đã cấp phát bằng new; tránh con trỏ treo bằng cách gán nullptr sau khi delete.",
+      "session": 2,
+      "source_file": "buoi02_mang-con-tro-cap-phat-dong.md"
+    },
+    {
+      "id": "IN06",
+      "type": "in_scope",
+      "question": "Vì sao mảng động tăng gấp đôi khi đầy vẫn có chi phí thêm phần tử O(1)?",
+      "reference_answer": "Mỗi lần sao chép tốn O(n) nhưng vì kích thước tăng gấp đôi nên chi phí trung bình (khấu hao) mỗi lần thêm là O(1).",
+      "session": 2,
+      "source_file": "buoi02_mang-con-tro-cap-phat-dong.md"
+    },
+    {
+      "id": "IN07",
+      "type": "in_scope",
+      "question": "Định nghĩa f(n) = O(g(n)) là gì?",
+      "reference_answer": "Tồn tại hằng số c > 0 và n0 sao cho f(n) <= c*g(n) với mọi n >= n0; Big-O là cận trên.",
+      "session": 3,
+      "source_file": "buoi03_do-phuc-tap-giai-thuat.md"
+    },
+    {
+      "id": "IN08",
+      "type": "in_scope",
+      "question": "Độ phức tạp của 3n + 5 và n^2 + 100n là bao nhiêu?",
+      "reference_answer": "3n + 5 là O(n); n^2 + 100n là O(n^2).",
+      "session": 3,
+      "source_file": "buoi03_do-phuc-tap-giai-thuat.md"
+    },
+    {
+      "id": "IN09",
+      "type": "in_scope",
+      "question": "Tìm kiếm tuần tự có độ phức tạp tốt nhất và xấu nhất là bao nhiêu?",
+      "reference_answer": "Tốt nhất O(1) khi phần tử nằm đầu mảng, xấu nhất O(n) khi không có trong mảng.",
+      "session": 3,
+      "source_file": "buoi03_do-phuc-tap-giai-thuat.md"
+    },
+    {
+      "id": "IN10",
+      "type": "in_scope",
+      "question": "So sánh truy cập phần tử thứ i trong mảng và danh sách liên kết đơn.",
+      "reference_answer": "Mảng O(1), danh sách liên kết đơn O(n).",
+      "session": 4,
+      "source_file": "buoi04_danh-sach-lien-ket-don.md"
+    },
+    {
+      "id": "IN11",
+      "type": "in_scope",
+      "question": "Muốn xóa một nút trong danh sách liên kết đơn cần biết thêm gì?",
+      "reference_answer": "Cần con trỏ đến nút đứng trước nút cần xóa để nối lại liên kết; nút head xử lý riêng.",
+      "session": 4,
+      "source_file": "buoi04_danh-sach-lien-ket-don.md"
+    },
+    {
+      "id": "IN12",
+      "type": "in_scope",
+      "question": "Làm sao để chèn vào cuối danh sách liên kết đơn trong O(1)?",
+      "reference_answer": "Lưu thêm con trỏ tail trỏ đến nút cuối.",
+      "session": 4,
+      "source_file": "buoi04_danh-sach-lien-ket-don.md"
+    },
+    {
+      "id": "IN13",
+      "type": "in_scope",
+      "question": "Danh sách liên kết kép có ưu điểm gì so với danh sách đơn?",
+      "reference_answer": "Duyệt được hai chiều, xóa nút đã biết trong O(1), chèn và xóa ở hai đầu O(1) khi có head và tail.",
+      "session": 5,
+      "source_file": "buoi05_danh-sach-lien-ket-kep-vong.md"
+    },
+    {
+      "id": "IN14",
+      "type": "in_scope",
+      "question": "Nút lính canh (sentinel) dùng để làm gì?",
+      "reference_answer": "Là nút giả đặt ở đầu và cuối để loại bỏ các trường hợp đặc biệt khi chèn, xóa ở đầu hoặc cuối danh sách.",
+      "session": 5,
+      "source_file": "buoi05_danh-sach-lien-ket-kep-vong.md"
+    },
+    {
+      "id": "IN15",
+      "type": "in_scope",
+      "question": "Khi duyệt danh sách liên kết vòng thì điều kiện dừng là gì?",
+      "reference_answer": "Dừng khi quay lại nút bắt đầu, không phải khi gặp nullptr.",
+      "session": 5,
+      "source_file": "buoi05_danh-sach-lien-ket-kep-vong.md"
+    },
+    {
+      "id": "IN16",
+      "type": "in_scope",
+      "question": "Ngăn xếp hoạt động theo nguyên tắc nào?",
+      "reference_answer": "LIFO: phần tử vào sau cùng được lấy ra trước; mọi thao tác ở đỉnh.",
+      "session": 6,
+      "source_file": "buoi06_ngan-xep.md"
+    },
+    {
+      "id": "IN17",
+      "type": "in_scope",
+      "question": "Kiểm tra dấu ngoặc cân bằng bằng ngăn xếp như thế nào?",
+      "reference_answer": "Gặp ngoặc mở thì push; gặp ngoặc đóng thì đỉnh phải là ngoặc mở cùng loại rồi pop; cuối chuỗi ngăn xếp phải rỗng.",
+      "session": 6,
+      "source_file": "buoi06_ngan-xep.md"
+    },
+    {
+      "id": "IN18",
+      "type": "in_scope",
+      "question": "Tính biểu thức hậu tố 3 4 + 2 * cho kết quả bao nhiêu?",
+      "reference_answer": "14, vì (3 + 4) * 2; gặp số thì push, gặp toán tử thì pop hai số, tính rồi push kết quả.",
+      "session": 6,
+      "source_file": "buoi06_ngan-xep.md"
+    },
+    {
+      "id": "IN19",
+      "type": "in_scope",
+      "question": "Hàng đợi khác ngăn xếp ở điểm nào?",
+      "reference_answer": "Hàng đợi là FIFO, thêm ở cuối và lấy ở đầu; ngăn xếp là LIFO, thêm và lấy ở đỉnh.",
+      "session": 7,
+      "source_file": "buoi07_hang-doi.md"
+    },
+    {
+      "id": "IN20",
+      "type": "in_scope",
+      "question": "Hàng đợi vòng giải quyết vấn đề gì của hàng đợi cài bằng mảng thường?",
+      "reference_answer": "Tái sử dụng chỗ trống ở đầu mảng sau các lần dequeue bằng cách cho chỉ số quay vòng với phép chia lấy dư.",
+      "session": 7,
+      "source_file": "buoi07_hang-doi.md"
+    },
+    {
+      "id": "IN21",
+      "type": "in_scope",
+      "question": "Duyệt đồ thị theo chiều rộng dùng cấu trúc dữ liệu nào?",
+      "reference_answer": "Hàng đợi (queue).",
+      "session": 7,
+      "source_file": "buoi07_hang-doi.md"
+    },
+    {
+      "id": "IN22",
+      "type": "in_scope",
+      "question": "Một hàm đệ quy đúng cần có hai phần nào?",
+      "reference_answer": "Trường hợp cơ sở và bước đệ quy đưa bài toán về bài toán nhỏ hơn, tiến dần về trường hợp cơ sở.",
+      "session": 8,
+      "source_file": "buoi08_de-quy.md"
+    },
+    {
+      "id": "IN23",
+      "type": "in_scope",
+      "question": "Vì sao Fibonacci đệ quy trực tiếp có độ phức tạp hàm mũ và cách khắc phục?",
+      "reference_answer": "Tính lại cùng một giá trị nhiều lần, O(2^n); khắc phục bằng ghi nhớ kết quả (memoization) hoặc tính từ dưới lên, còn O(n).",
+      "session": 8,
+      "source_file": "buoi08_de-quy.md"
+    },
+    {
+      "id": "IN24",
+      "type": "in_scope",
+      "question": "Bài toán Tháp Hà Nội với n đĩa cần bao nhiêu lần chuyển?",
+      "reference_answer": "2^n - 1 lần, độ phức tạp O(2^n).",
+      "session": 8,
+      "source_file": "buoi08_de-quy.md"
+    },
+    {
+      "id": "IN25",
+      "type": "in_scope",
+      "question": "Thuật toán sắp xếp nào chạy O(n) khi dãy đã được sắp xếp?",
+      "reference_answer": "Sắp xếp chèn (insertion sort).",
+      "session": 9,
+      "source_file": "buoi09_sap-xep.md"
+    },
+    {
+      "id": "IN26",
+      "type": "in_scope",
+      "question": "Khi nào quick sort rơi vào trường hợp xấu nhất O(n^2)?",
+      "reference_answer": "Khi chốt luôn là phần tử nhỏ nhất hoặc lớn nhất, ví dụ chọn phần tử đầu với dãy đã sắp xếp; chọn chốt ngẫu nhiên hoặc trung vị của ba giúp tránh.",
+      "session": 9,
+      "source_file": "buoi09_sap-xep.md"
+    },
+    {
+      "id": "IN27",
+      "type": "in_scope",
+      "question": "Sắp xếp ổn định là gì và merge sort có ổn định không?",
+      "reference_answer": "Hai phần tử bằng nhau giữ nguyên thứ tự tương đối ban đầu; merge sort ổn định.",
+      "session": 9,
+      "source_file": "buoi09_sap-xep.md"
+    },
+    {
+      "id": "IN28",
+      "type": "in_scope",
+      "question": "Cây có n nút thì có bao nhiêu cạnh?",
+      "reference_answer": "n - 1 cạnh.",
+      "session": 10,
+      "source_file": "buoi10_cay-cay-nhi-phan.md"
+    },
+    {
+      "id": "IN29",
+      "type": "in_scope",
+      "question": "Duyệt trung thứ tự (inorder) thăm các nút theo thứ tự nào?",
+      "reference_answer": "Cây con trái, gốc, cây con phải.",
+      "session": 10,
+      "source_file": "buoi10_cay-cay-nhi-phan.md"
+    },
+    {
+      "id": "IN30",
+      "type": "in_scope",
+      "question": "Duyệt cây theo mức dùng cấu trúc dữ liệu gì?",
+      "reference_answer": "Hàng đợi.",
+      "session": 10,
+      "source_file": "buoi10_cay-cay-nhi-phan.md"
+    },
+    {
+      "id": "IN31",
+      "type": "in_scope",
+      "question": "Duyệt trung thứ tự một cây nhị phân tìm kiếm cho kết quả gì?",
+      "reference_answer": "Dãy khóa tăng dần.",
+      "session": 11,
+      "source_file": "buoi11_cay-nhi-phan-tim-kiem.md"
+    },
+    {
+      "id": "IN32",
+      "type": "in_scope",
+      "question": "Xóa một nút có hai con trong BST làm thế nào?",
+      "reference_answer": "Thay khóa của nút bằng khóa kế tiếp trung thứ tự (nhỏ nhất của cây con phải) hoặc khóa đứng trước, rồi xóa nút đó.",
+      "session": 11,
+      "source_file": "buoi11_cay-nhi-phan-tim-kiem.md"
+    },
+    {
+      "id": "IN33",
+      "type": "in_scope",
+      "question": "Vì sao BST có thể có độ phức tạp O(n)?",
+      "reference_answer": "Khi chèn các khóa theo thứ tự tăng dần, cây suy biến thành danh sách, chiều cao n - 1.",
+      "session": 11,
+      "source_file": "buoi11_cay-nhi-phan-tim-kiem.md"
+    },
+    {
+      "id": "IN34",
+      "type": "in_scope",
+      "question": "Hệ số cân bằng của một nút trong cây AVL được tính thế nào và phải nằm trong khoảng nào?",
+      "reference_answer": "Chiều cao cây con trái trừ chiều cao cây con phải; phải thuộc {-1, 0, 1}.",
+      "session": 12,
+      "source_file": "buoi12_cay-avl.md"
+    },
+    {
+      "id": "IN35",
+      "type": "in_scope",
+      "question": "Trường hợp Trái - Phải (LR) trong cây AVL được xử lý thế nào?",
+      "reference_answer": "Xoay trái tại con trái của nút mất cân bằng, rồi xoay phải tại nút đó.",
+      "session": 12,
+      "source_file": "buoi12_cay-avl.md"
+    },
+    {
+      "id": "IN36",
+      "type": "in_scope",
+      "question": "Sau khi chèn vào cây AVL cần tối đa bao nhiêu lần xoay?",
+      "reference_answer": "Một lần xoay (đơn hoặc kép) là đủ; xóa thì có thể cần nhiều lần.",
+      "session": 12,
+      "source_file": "buoi12_cay-avl.md"
+    },
+    {
+      "id": "IN37",
+      "type": "in_scope",
+      "question": "Trong heap lưu bằng mảng bắt đầu từ chỉ số 0, con và cha của nút i nằm ở đâu?",
+      "reference_answer": "Con trái 2i+1, con phải 2i+2, cha (i-1)/2.",
+      "session": 13,
+      "source_file": "buoi13_heap-hang-doi-uu-tien.md"
+    },
+    {
+      "id": "IN38",
+      "type": "in_scope",
+      "question": "Xây heap từ một mảng n phần tử tốn bao nhiêu thời gian?",
+      "reference_answer": "O(n) khi gọi siftDown từ n/2 - 1 lùi về 0.",
+      "session": 13,
+      "source_file": "buoi13_heap-hang-doi-uu-tien.md"
+    },
+    {
+      "id": "IN39",
+      "type": "in_scope",
+      "question": "Khi nào nên dùng danh sách kề thay vì ma trận kề?",
+      "reference_answer": "Với đồ thị thưa: danh sách kề tốn O(n + m) bộ nhớ, ma trận kề tốn O(n^2).",
+      "session": 14,
+      "source_file": "buoi14_do-thi.md"
+    },
+    {
+      "id": "IN40",
+      "type": "in_scope",
+      "question": "Hai cách xử lý đụng độ trong bảng băm là gì?",
+      "reference_answer": "Nối kết (separate chaining) và địa chỉ mở (open addressing) với các cách thăm dò tuyến tính, bậc hai, băm kép.",
+      "session": 15,
+      "source_file": "buoi15_bang-bam-on-tap.md"
+    },
+    {
+      "id": "OUT01",
+      "type": "out_of_scope",
+      "question": "Thủ đô của nước Pháp là gì?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT02",
+      "type": "out_of_scope",
+      "question": "Mạng nơ-ron tích chập (CNN) gồm những lớp nào?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT03",
+      "type": "out_of_scope",
+      "question": "Hướng dẫn tôi cài đặt Windows 11 từ USB.",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT04",
+      "type": "out_of_scope",
+      "question": "Lịch thi cuối kỳ môn CO2003 năm nay là ngày nào?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT05",
+      "type": "out_of_scope",
+      "question": "Trình bày các quy tắc tô màu của cây đỏ đen.",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT06",
+      "type": "out_of_scope",
+      "question": "B-tree khác B+ tree như thế nào?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT07",
+      "type": "out_of_scope",
+      "question": "Các bước chạy thuật toán Kruskal trên một đồ thị cụ thể là gì?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT08",
+      "type": "out_of_scope",
+      "question": "Viết giúp tôi một bài luận về biến đổi khí hậu.",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT09",
+      "type": "out_of_scope",
+      "question": "Giao thức TCP bắt tay ba bước như thế nào?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    },
+    {
+      "id": "OUT10",
+      "type": "out_of_scope",
+      "question": "Câu lệnh SQL nào dùng để nối hai bảng?",
+      "reference_answer": "Từ chối: nội dung không có trong tài liệu môn học.",
+      "session": null,
+      "source_file": null
+    }
+  ]
+}

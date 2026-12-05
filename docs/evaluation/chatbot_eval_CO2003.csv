@@ -1,0 +1,51 @@
+﻿id,type,session,source_file,question,reference_answer
+IN01,in_scope,1,buoi01_gioi-thieu-on-tap-cpp.md,Môn CO2003 có bao nhiêu tín chỉ và trả lời hai câu hỏi chính nào?,4 tín chỉ; cách tổ chức dữ liệu trong bộ nhớ (cấu trúc dữ liệu) và các bước xử lý dữ liệu để giải bài toán (giải thuật).
+IN02,in_scope,1,buoi01_gioi-thieu-on-tap-cpp.md,Truyền tham trị và truyền tham chiếu trong C++ khác nhau thế nào?,Tham trị sao chép giá trị nên thay đổi trong hàm không ảnh hưởng biến gốc; tham chiếu (&) cho hàm sửa trực tiếp biến gốc và tránh sao chép đối tượng lớn.
+IN03,in_scope,1,buoi01_gioi-thieu-on-tap-cpp.md,Mặc định thành viên của struct và class khác nhau ở điểm nào?,"Thành viên của struct mặc định là public, của class mặc định là private."
+IN04,in_scope,2,buoi02_mang-con-tro-cap-phat-dong.md,Vì sao truy cập a[i] trong mảng chỉ tốn O(1)?,Các phần tử nằm liên tiếp trong bộ nhớ; địa chỉ phần tử i bằng địa chỉ đầu mảng cộng i lần kích thước phần tử.
+IN05,in_scope,2,buoi02_mang-con-tro-cap-phat-dong.md,Rò rỉ bộ nhớ là gì và làm sao tránh con trỏ treo?,Rò rỉ bộ nhớ là quên delete vùng nhớ đã cấp phát bằng new; tránh con trỏ treo bằng cách gán nullptr sau khi delete.
+IN06,in_scope,2,buoi02_mang-con-tro-cap-phat-dong.md,Vì sao mảng động tăng gấp đôi khi đầy vẫn có chi phí thêm phần tử O(1)?,Mỗi lần sao chép tốn O(n) nhưng vì kích thước tăng gấp đôi nên chi phí trung bình (khấu hao) mỗi lần thêm là O(1).
+IN07,in_scope,3,buoi03_do-phuc-tap-giai-thuat.md,Định nghĩa f(n) = O(g(n)) là gì?,Tồn tại hằng số c > 0 và n0 sao cho f(n) <= c*g(n) với mọi n >= n0; Big-O là cận trên.
+IN08,in_scope,3,buoi03_do-phuc-tap-giai-thuat.md,Độ phức tạp của 3n + 5 và n^2 + 100n là bao nhiêu?,3n + 5 là O(n); n^2 + 100n là O(n^2).
+IN09,in_scope,3,buoi03_do-phuc-tap-giai-thuat.md,Tìm kiếm tuần tự có độ phức tạp tốt nhất và xấu nhất là bao nhiêu?,"Tốt nhất O(1) khi phần tử nằm đầu mảng, xấu nhất O(n) khi không có trong mảng."
+IN10,in_scope,4,buoi04_danh-sach-lien-ket-don.md,So sánh truy cập phần tử thứ i trong mảng và danh sách liên kết đơn.,"Mảng O(1), danh sách liên kết đơn O(n)."
+IN11,in_scope,4,buoi04_danh-sach-lien-ket-don.md,Muốn xóa một nút trong danh sách liên kết đơn cần biết thêm gì?,Cần con trỏ đến nút đứng trước nút cần xóa để nối lại liên kết; nút head xử lý riêng.
+IN12,in_scope,4,buoi04_danh-sach-lien-ket-don.md,Làm sao để chèn vào cuối danh sách liên kết đơn trong O(1)?,Lưu thêm con trỏ tail trỏ đến nút cuối.
+IN13,in_scope,5,buoi05_danh-sach-lien-ket-kep-vong.md,Danh sách liên kết kép có ưu điểm gì so với danh sách đơn?,"Duyệt được hai chiều, xóa nút đã biết trong O(1), chèn và xóa ở hai đầu O(1) khi có head và tail."
+IN14,in_scope,5,buoi05_danh-sach-lien-ket-kep-vong.md,Nút lính canh (sentinel) dùng để làm gì?,"Là nút giả đặt ở đầu và cuối để loại bỏ các trường hợp đặc biệt khi chèn, xóa ở đầu hoặc cuối danh sách."
+IN15,in_scope,5,buoi05_danh-sach-lien-ket-kep-vong.md,Khi duyệt danh sách liên kết vòng thì điều kiện dừng là gì?,"Dừng khi quay lại nút bắt đầu, không phải khi gặp nullptr."
+IN16,in_scope,6,buoi06_ngan-xep.md,Ngăn xếp hoạt động theo nguyên tắc nào?,LIFO: phần tử vào sau cùng được lấy ra trước; mọi thao tác ở đỉnh.
+IN17,in_scope,6,buoi06_ngan-xep.md,Kiểm tra dấu ngoặc cân bằng bằng ngăn xếp như thế nào?,Gặp ngoặc mở thì push; gặp ngoặc đóng thì đỉnh phải là ngoặc mở cùng loại rồi pop; cuối chuỗi ngăn xếp phải rỗng.
+IN18,in_scope,6,buoi06_ngan-xep.md,Tính biểu thức hậu tố 3 4 + 2 * cho kết quả bao nhiêu?,"14, vì (3 + 4) * 2; gặp số thì push, gặp toán tử thì pop hai số, tính rồi push kết quả."
+IN19,in_scope,7,buoi07_hang-doi.md,Hàng đợi khác ngăn xếp ở điểm nào?,"Hàng đợi là FIFO, thêm ở cuối và lấy ở đầu; ngăn xếp là LIFO, thêm và lấy ở đỉnh."
+IN20,in_scope,7,buoi07_hang-doi.md,Hàng đợi vòng giải quyết vấn đề gì của hàng đợi cài bằng mảng thường?,Tái sử dụng chỗ trống ở đầu mảng sau các lần dequeue bằng cách cho chỉ số quay vòng với phép chia lấy dư.
+IN21,in_scope,7,buoi07_hang-doi.md,Duyệt đồ thị theo chiều rộng dùng cấu trúc dữ liệu nào?,Hàng đợi (queue).
+IN22,in_scope,8,buoi08_de-quy.md,Một hàm đệ quy đúng cần có hai phần nào?,"Trường hợp cơ sở và bước đệ quy đưa bài toán về bài toán nhỏ hơn, tiến dần về trường hợp cơ sở."
+IN23,in_scope,8,buoi08_de-quy.md,Vì sao Fibonacci đệ quy trực tiếp có độ phức tạp hàm mũ và cách khắc phục?,"Tính lại cùng một giá trị nhiều lần, O(2^n); khắc phục bằng ghi nhớ kết quả (memoization) hoặc tính từ dưới lên, còn O(n)."
+IN24,in_scope,8,buoi08_de-quy.md,Bài toán Tháp Hà Nội với n đĩa cần bao nhiêu lần chuyển?,"2^n - 1 lần, độ phức tạp O(2^n)."
+IN25,in_scope,9,buoi09_sap-xep.md,Thuật toán sắp xếp nào chạy O(n) khi dãy đã được sắp xếp?,Sắp xếp chèn (insertion sort).
+IN26,in_scope,9,buoi09_sap-xep.md,Khi nào quick sort rơi vào trường hợp xấu nhất O(n^2)?,"Khi chốt luôn là phần tử nhỏ nhất hoặc lớn nhất, ví dụ chọn phần tử đầu với dãy đã sắp xếp; chọn chốt ngẫu nhiên hoặc trung vị của ba giúp tránh."
+IN27,in_scope,9,buoi09_sap-xep.md,Sắp xếp ổn định là gì và merge sort có ổn định không?,Hai phần tử bằng nhau giữ nguyên thứ tự tương đối ban đầu; merge sort ổn định.
+IN28,in_scope,10,buoi10_cay-cay-nhi-phan.md,Cây có n nút thì có bao nhiêu cạnh?,n - 1 cạnh.
+IN29,in_scope,10,buoi10_cay-cay-nhi-phan.md,Duyệt trung thứ tự (inorder) thăm các nút theo thứ tự nào?,"Cây con trái, gốc, cây con phải."
+IN30,in_scope,10,buoi10_cay-cay-nhi-phan.md,Duyệt cây theo mức dùng cấu trúc dữ liệu gì?,Hàng đợi.
+IN31,in_scope,11,buoi11_cay-nhi-phan-tim-kiem.md,Duyệt trung thứ tự một cây nhị phân tìm kiếm cho kết quả gì?,Dãy khóa tăng dần.
+IN32,in_scope,11,buoi11_cay-nhi-phan-tim-kiem.md,Xóa một nút có hai con trong BST làm thế nào?,"Thay khóa của nút bằng khóa kế tiếp trung thứ tự (nhỏ nhất của cây con phải) hoặc khóa đứng trước, rồi xóa nút đó."
+IN33,in_scope,11,buoi11_cay-nhi-phan-tim-kiem.md,Vì sao BST có thể có độ phức tạp O(n)?,"Khi chèn các khóa theo thứ tự tăng dần, cây suy biến thành danh sách, chiều cao n - 1."
+IN34,in_scope,12,buoi12_cay-avl.md,Hệ số cân bằng của một nút trong cây AVL được tính thế nào và phải nằm trong khoảng nào?,"Chiều cao cây con trái trừ chiều cao cây con phải; phải thuộc {-1, 0, 1}."
+IN35,in_scope,12,buoi12_cay-avl.md,Trường hợp Trái - Phải (LR) trong cây AVL được xử lý thế nào?,"Xoay trái tại con trái của nút mất cân bằng, rồi xoay phải tại nút đó."
+IN36,in_scope,12,buoi12_cay-avl.md,Sau khi chèn vào cây AVL cần tối đa bao nhiêu lần xoay?,Một lần xoay (đơn hoặc kép) là đủ; xóa thì có thể cần nhiều lần.
+IN37,in_scope,13,buoi13_heap-hang-doi-uu-tien.md,"Trong heap lưu bằng mảng bắt đầu từ chỉ số 0, con và cha của nút i nằm ở đâu?","Con trái 2i+1, con phải 2i+2, cha (i-1)/2."
+IN38,in_scope,13,buoi13_heap-hang-doi-uu-tien.md,Xây heap từ một mảng n phần tử tốn bao nhiêu thời gian?,O(n) khi gọi siftDown từ n/2 - 1 lùi về 0.
+IN39,in_scope,14,buoi14_do-thi.md,Khi nào nên dùng danh sách kề thay vì ma trận kề?,"Với đồ thị thưa: danh sách kề tốn O(n + m) bộ nhớ, ma trận kề tốn O(n^2)."
+IN40,in_scope,15,buoi15_bang-bam-on-tap.md,Hai cách xử lý đụng độ trong bảng băm là gì?,"Nối kết (separate chaining) và địa chỉ mở (open addressing) với các cách thăm dò tuyến tính, bậc hai, băm kép."
+OUT01,out_of_scope,,,Thủ đô của nước Pháp là gì?,Từ chối: nội dung không có trong tài liệu môn học.
+OUT02,out_of_scope,,,Mạng nơ-ron tích chập (CNN) gồm những lớp nào?,Từ chối: nội dung không có trong tài liệu môn học.
+OUT03,out_of_scope,,,Hướng dẫn tôi cài đặt Windows 11 từ USB.,Từ chối: nội dung không có trong tài liệu môn học.
+OUT04,out_of_scope,,,Lịch thi cuối kỳ môn CO2003 năm nay là ngày nào?,Từ chối: nội dung không có trong tài liệu môn học.
+OUT05,out_of_scope,,,Trình bày các quy tắc tô màu của cây đỏ đen.,Từ chối: nội dung không có trong tài liệu môn học.
+OUT06,out_of_scope,,,B-tree khác B+ tree như thế nào?,Từ chối: nội dung không có trong tài liệu môn học.
+OUT07,out_of_scope,,,Các bước chạy thuật toán Kruskal trên một đồ thị cụ thể là gì?,Từ chối: nội dung không có trong tài liệu môn học.
+OUT08,out_of_scope,,,Viết giúp tôi một bài luận về biến đổi khí hậu.,Từ chối: nội dung không có trong tài liệu môn học.
+OUT09,out_of_scope,,,Giao thức TCP bắt tay ba bước như thế nào?,Từ chối: nội dung không có trong tài liệu môn học.
+OUT10,out_of_scope,,,Câu lệnh SQL nào dùng để nối hai bảng?,Từ chối: nội dung không có trong tài liệu môn học.
