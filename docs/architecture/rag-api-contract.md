@@ -116,3 +116,39 @@ Xem `ai_service/.env.example`. Các ngưỡng không viết cứng trong mã:
 - `RAG_TOP_K` (5), `RAG_CHUNK_MAX_CHARS` (1200), `RAG_CHUNK_OVERLAP_CHARS` (150).
 
 Ngưỡng được chọn bằng `ai_service/eval/calibrate_threshold.py` trên các câu hỏi **không** thuộc bộ kiểm tra nhanh, rồi mới chạy bộ kiểm tra nhanh, để tránh chỉnh theo câu hỏi demo.
+
+## 4. API backend cho giao diện (đề xuất cho W2-H1, W2-H2)
+
+Giao diện (tab "Trợ lý môn học", `frontend/app/components/Assistant.jsx`) đã gọi theo hai đường dẫn dưới đây. Nếu Hào đặt tên khác, chỉ cần sửa `assistantAsk` và `assistantHistory` trong `frontend/app/lib/api.ts`.
+
+### POST /api/classes/:classId/assistant/ask
+
+- Cần đăng nhập. Sinh viên phải đang học lớp (`enrollments.status = 'enrolled'`), giảng viên phải dạy lớp, admin được phép; ngược lại trả 403 hoặc 404 như các API lớp khác.
+- Body: `{ "question": "..." }` (1–1000 ký tự).
+- Backend gọi `POST /v1/ask` với `class_id = classId`, lưu một dòng `chat_history`, rồi trả:
+
+```json
+{
+  "id": "uuid của chat_history",
+  "question": "...",
+  "answer": "...",
+  "refused": false,
+  "refusal_reason": null,
+  "citations": [ ...nguyên mảng citations của ai_service... ],
+  "latency_ms": 9490,
+  "created_at": "2026-12-12T08:00:00Z"
+}
+```
+
+- ai_service trả 503 hoặc không kết nối được: trả 503 `{ "error": "..." }`, không lưu lịch sử.
+
+### GET /api/classes/:classId/assistant/history
+
+- Cùng điều kiện quyền. Trả lịch sử **của chính người gọi** trong lớp, mới nhất trước, tối đa 50: `{ "items": [ ...cùng dạng trên... ] }`.
+- Chưa có endpoint này thì giao diện vẫn chạy (bắt đầu với lịch sử trống khi nhận 404).
+
+### Kiểm thử quyền (W2-H1)
+
+1. Sinh viên trong lớp hỏi được (200).
+2. Sinh viên không thuộc lớp hỏi bị từ chối (403/404) và **không** có lời gọi nào tới ai_service.
+3. Sinh viên A không đọc được lịch sử của sinh viên B.

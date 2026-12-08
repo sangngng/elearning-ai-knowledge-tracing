@@ -6,6 +6,7 @@ import { Avatar, CountUp, Donut, Progress, RadarChart, Ring } from './ui';
 import { SKILL_MASTERY_SAMPLE } from '../data/skillMasterySample';
 import { api, dayName, dayOf, fmtDate, hm, sessionPhase, sessionWindow, splitCourseTitle } from '../lib/api';
 import { classProgress } from './views';
+import { AssistantTab } from './Assistant';
 import { GradesTab, ImportClassListModal, SessionAdminActions, SessionFormModal, SessionMaterials, StudentAttendanceModal } from './Manage';
 
 const STATUS = {
@@ -18,10 +19,11 @@ const NONE = { label: 'Chưa điểm danh', tone: '', color: 'var(--border)' };
 const PIN_MAX_ATTEMPTS = 2;
 const PIN_DURATIONS = [1, 2, 3, 5, 10, 15];
 
-const STUDENT_TABS = ['sessions', 'attendance', 'timetable', 'grades', 'quiz', 'radar'];
-const LECTURER_TABS = ['sessions', 'attendance', 'timetable', 'participants', 'grades', 'analytics', 'quiz', 'radar'];
+const STUDENT_TABS = ['sessions', 'assistant', 'attendance', 'timetable', 'grades', 'quiz', 'radar'];
+const LECTURER_TABS = ['sessions', 'assistant', 'attendance', 'timetable', 'participants', 'grades', 'analytics', 'quiz', 'radar'];
 const TAB_INFO = {
   sessions: { label: 'Buổi học', icon: 'book' },
+  assistant: { label: 'Trợ lý môn học', icon: 'chat' },
   attendance: { label: 'Điểm danh', icon: 'check-circle' },
   timetable: { label: 'Thời khóa biểu', icon: 'calendar' },
   participants: { label: 'Thành viên', icon: 'users' },
@@ -184,6 +186,7 @@ export default function Course({ app, cls }) {
         {sessions && (
           <>
             {tab === 'sessions' && <SessionsTab ctx={ctx} />}
+            {tab === 'assistant' && <AssistantTab app={app} cls={cls} />}
             {tab === 'attendance' && (isLecturer ? <LecturerAttendance ctx={ctx} setFocusId={setFocusId} /> : <StudentAttendance ctx={ctx} />)}
             {tab === 'timetable' && <TimetableTab schedule={schedule} classId={cls.class_id} />}
             {tab === 'participants' && <ParticipantsTab app={app} cls={cls} />}
