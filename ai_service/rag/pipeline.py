@@ -97,6 +97,10 @@ class MaterialFileMissing(FileNotFoundError):
     pass
 
 
+class NoTextExtracted(ValueError):
+    """The file has no text layer (for example scanned pages); nothing was indexed."""
+
+
 def _embedding_text(material: MaterialRecord, content: str) -> str:
     # The title gives short slides ("Definition ...") the topic they belong to.
     return f"{material.title}\n{content}"
@@ -130,6 +134,10 @@ class RagPipeline:
             self.settings.chunk_overlap_chars,
             self.settings.chunk_min_chars,
         )
+        if not chunks:
+            raise NoTextExtracted(
+                f"No text could be extracted from '{material.title}' (scanned or image-only file?)"
+            )
         vectors = self.embedder.embed_documents([_embedding_text(material, c.content) for c in chunks])
         self.store.replace_chunks(material.material_id, chunks, vectors)
         return IngestResult(

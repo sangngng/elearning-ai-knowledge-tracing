@@ -23,7 +23,7 @@ from rag.config import get_settings
 from rag.embedding import SentenceTransformerEmbedder
 from rag.extract import UnsupportedMaterialError
 from rag.llm import LLMError, create_llm
-from rag.pipeline import MaterialFileMissing, RagPipeline
+from rag.pipeline import MaterialFileMissing, NoTextExtracted, RagPipeline
 from rag.store import VectorStore
 
 
@@ -91,6 +91,8 @@ def ingest_material(material_id: UUID, pipeline: RagPipeline = Depends(get_pipel
         raise HTTPException(status_code=409, detail=str(error)) from error
     except UnsupportedMaterialError as error:
         raise HTTPException(status_code=415, detail=str(error)) from error
+    except NoTextExtracted as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
     return result.__dict__
 
 
@@ -119,7 +121,7 @@ def ingest_class(class_id: UUID, pipeline: RagPipeline = Depends(get_pipeline)) 
     for material in pipeline.store.list_class_materials(class_id):
         try:
             results.append(pipeline.ingest(material).__dict__)
-        except (MaterialFileMissing, UnsupportedMaterialError) as error:
+        except (MaterialFileMissing, UnsupportedMaterialError, NoTextExtracted) as error:
             errors.append({"material_id": material.material_id, "title": material.title, "error": str(error)})
     return {"class_id": str(class_id), "ingested": results, "errors": errors}
 

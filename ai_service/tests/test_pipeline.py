@@ -88,3 +88,22 @@ def test_stream_hides_marker(settings):
     pipeline, _ = make(settings, reply=NOT_FOUND_MARKER)
     events = list(pipeline.stream_answer("class", "stack queue list"))
     assert [kind for kind, _ in events] == ["done"] and events[0][1].refused
+
+
+def test_file_without_text_is_reported_not_indexed(settings, tmp_path):
+    import pytest
+    from pypdf import PdfWriter
+
+    from rag.pipeline import NoTextExtracted
+    from rag.store import MaterialRecord
+
+    writer = PdfWriter()
+    for _ in range(3):
+        writer.add_blank_page(width=200, height=200)
+    with open(tmp_path / "scan.pdf", "wb") as handle:
+        writer.write(handle)
+    material = MaterialRecord("m", "Scanned notes", "scan.pdf", "scan.pdf", "application/pdf",
+                              "s", 1, "Session 1", "c", "CC01", "Course")
+    pipeline, _ = make(settings)
+    with pytest.raises(NoTextExtracted):
+        pipeline.ingest(material)

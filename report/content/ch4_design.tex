@@ -411,7 +411,7 @@ The course assistant answers questions of students about a course using only the
 
 \subsubsection{Indexing}
 
-When a lecturer uploads a material to a session (UC17), the back end stores the file and asks the AI service to index it. The service extracts the text page by page, splits it into passages of a few hundred words with a small overlap so that a definition is not cut in half, and computes one vector per passage with BGE-M3. Each passage is stored with its text, its vector, the session, the material and the page number, so that an answer can cite ``Session 7, slides, page 12''. Deleting a material deletes its passages. Material files that contain only images (scanned pages) produce no text and are reported to the lecturer instead of being indexed silently.
+When a lecturer uploads a material to a session (UC17), the back end stores the file and asks the AI service to index it. The service extracts the text page by page (one page of a PDF or one slide of a PPTX file, including the speaker notes), removes the lines that repeat on most pages of the file (navigation bars, headers and footers of the slide template), and splits each page into passages of at most 1200 characters with an overlap of 150 characters so that a definition is not cut in half. A passage never crosses a page boundary. One vector per passage is computed with BGE-M3. Each passage is stored with its text, its vector, its material and its page number; the session, class and course are joined from the material when the passage is cited, so that an answer can cite ``Session 7, slides, page 12'' and a renamed session needs no re-indexing. Deleting a material deletes its passages. Material files that contain only images (scanned pages) produce no text and are reported to the lecturer instead of being indexed silently.
 
 \subsubsection{Answering}
 
@@ -419,7 +419,7 @@ When a lecturer uploads a material to a session (UC17), the back end stores the 
     \item The back end checks the token of the student and the class of the question, so that the assistant only searches the materials of classes in which the student is enrolled. This reuses the authorization of the rest of the API.
     \item The AI service embeds the question and retrieves the passages whose vectors are closest to it.
     \item If even the closest passage is below a similarity threshold, the service replies that the course materials do not cover the question and does not call the language model. This gives a fast and predictable answer for questions outside the course and is the main protection against answers from general knowledge (FR21). The threshold is tuned on the evaluation set of Section~\ref{sec:rag-eval}.
-    \item Otherwise the passages are given to the language model with instructions to answer only from them, to answer in the language of the question, to say so when the passages are not sufficient, and to cite the passages used.
+    \item Otherwise the passages (at most five, and only those whose similarity is close to the best one) are given to the language model with instructions to answer only from them, to answer in the language of the question, to cite the passages used by number, and to reply with a fixed marker when the passages do not contain the answer. A reply that is the marker is turned into the same refusal as in the previous step, so the refusal has two gates: one before and one after the model.
     \item The answer is streamed to the browser as it is generated, and the question, the answer, the cited passages and the response time are stored for evaluation and for statistics.
 \end{enumerate}
 
@@ -443,4 +443,4 @@ The main cost of this choice is speed: on a laptop without a dedicated GPU, a mo
 
 \subsubsection{Data Added to the Schema}
 
-Two tables are added: \code{document_chunks} (material, session, page, passage text, vector of 1024 dimensions) and \code{chat_history} (student, class, question, answer, cited passages, response time, time of the question). The PostgreSQL image of the project is replaced by an image that contains the pgvector extension; the rest of the schema is unchanged.
+Two tables are added: \code{document_chunks} (material, page, passage text, vector of 1024 dimensions; the session and class are reached through the material) and \code{chat_history} (student, class, question, answer, cited passages, response time, time of the question). The PostgreSQL image of the project is replaced by an image that contains the pgvector extension; the rest of the schema is unchanged.

@@ -87,7 +87,7 @@ Có thể có `event: error` với `{"detail": "..."}`. Câu bị từ chối ch
 
 Gọi sau khi giảng viên tải tài liệu lên thành công (có thể gọi không chờ, lỗi không làm hỏng việc tải lên). Chạy lại an toàn: các đoạn cũ của tài liệu bị thay thế.
 
-Trả về 200: `{"material_id", "title", "pages", "chunks", "duration_ms"}`. 404 tài liệu không tồn tại; 409 không tìm thấy file trong thư mục lưu trữ; 415 không phải PDF/PPTX.
+Trả về 200: `{"material_id", "title", "pages", "chunks", "duration_ms"}`. 404 tài liệu không tồn tại; 409 không tìm thấy file trong thư mục lưu trữ; 415 không phải PDF/PPTX; 422 file không có lớp chữ (PDF quét), cần báo lại cho giảng viên.
 
 Khi xóa tài liệu, `document_chunks` tự xóa theo (ON DELETE CASCADE), không cần gọi ai_service.
 

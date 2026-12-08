@@ -116,3 +116,50 @@ The vectors must be stored and searched efficiently. Instead of adding a separat
 \subsubsection{Running the Language Model Locally}
 
 The language model can be called through the API of a provider or run on the machine that hosts the system. Open-weight models such as the Qwen2.5 family are released in several sizes, from below one billion to tens of billions of parameters, and support many languages including Vietnamese~\cite{qwen2025}. Tools such as Ollama download such models in compressed (quantized) form and serve them through a local HTTP interface~\cite{ollama}. Running locally keeps course materials and student questions inside the system and removes the dependency on network access and usage quotas, at the cost of slower answers on hardware without a dedicated GPU. Section~\ref{sec:rag-design} explains how this trade-off was decided for the project.
+
+\subsubsection{A RAG Assistant Compared with a Conventional Chatbot}
+
+Table~\ref{tab:rag-vs-chatbot} puts the two approaches side by side from the point of view of a course. The difference that matters most for us is not fluency but accountability: with RAG every answer can be traced back to a page that the lecturer published, and a question that the materials do not cover can be recognized as such instead of being answered from general knowledge.
+
+\begin{table}[H]
+\centering
+\caption{A conventional chatbot and a RAG course assistant}
+\label{tab:rag-vs-chatbot}
+\begin{tblr}{colspec={Q[l,2.6cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Aspect & Conventional chatbot & RAG course assistant\\
+Source of knowledge & Parameters learned during training, from data unknown to the course & Passages of the materials uploaded to the class, retrieved for each question\\
+Updating the content & Retraining or fine-tuning the model & Uploading, replacing or deleting a file; the index is rebuilt for that file only\\
+Traceability & No reliable way to tell where a statement comes from & Each answer lists the material, session and page of the passages it used\\
+Question outside the course & Usually answered anyway, possibly wrongly & Refused when no passage is similar enough, or when the model finds no answer in the passages\\
+Agreement with the lecturer & Definitions and notation may differ from the lecture & Uses the wording of the lecture slides\\
+Data leaving the system & Depends on the provider when a hosted model is used & None when both models run locally\\
+\end{tblr}
+\end{table}
+
+\subsubsection{Reducing Wrong Answers}
+
+Retrieval does not remove hallucination by itself, but it reduces it. In knowledge-grounded dialogue, adding a retrieval step was shown to lower the rate of unsupported statements markedly compared with the same models answering from their parameters alone~\cite{shuster2021retrieval}. The remaining errors come from two places: the retriever returns the wrong passages, or the model writes something the passages do not say. The literature suggests several measures against each, and the design of Section~\ref{sec:rag-design} uses the ones that fit a small local deployment.
+
+\textbf{Abstaining when the evidence is weak.} A question answering system that may refuse can trade coverage for accuracy: it answers only when it is confident and abstains otherwise. This ``selective'' setting was studied for reading comprehension models under domain shift, where a calibrated confidence score made it possible to keep a high accuracy on the questions that were answered~\cite{kamath2020selective}. In our assistant the confidence signal is the cosine similarity of the best passage. Below a threshold the assistant refuses without calling the language model, so a question about another subject cannot be answered from general knowledge at all. The threshold is a configuration value, chosen on one part of the evaluation questions and checked on another, never on the questions used in the demonstration.
+
+\textbf{Asking the model to cite and to admit missing information.} The model receives numbered passages and is told to cite them and to reply with a fixed marker when they do not contain the answer; the marker is turned into the same refusal as above. Citations do not guarantee correctness: a benchmark of citation quality found that even the strongest models available in 2023 often produced statements that were not fully supported by the passages they cited~\cite{gao2023alce}. Citations are still valuable because they let the student and the lecturer check the answer against the slide, and they give the evaluation a concrete criterion (``is the cited page the page that contains the answer?'').
+
+\textbf{Giving the model few, relevant passages.} Language models use information at the beginning and at the end of a long input better than information in the middle~\cite{liu2024lost}. Adding more passages therefore does not necessarily help and may hide the relevant one. The assistant passes at most five passages and drops those whose similarity is far below the best one.
+
+\textbf{Clean, page-sized passages.} Lecture slides repeat the same navigation bar, header and footer on every page. Left in the text, this boilerplate makes all passages look alike to the encoder. The indexing step removes lines that recur on most pages of a file and never lets a passage cross a page boundary, so that each passage carries one topic and one exact page number for the citation.
+
+\textbf{Measuring what matters.} The evaluation of a RAG system has to look at the retrieval and at the generation separately. Reference-free metrics such as faithfulness (are the statements of the answer supported by the retrieved passages?), answer relevance and context relevance were proposed for this purpose~\cite{es2024ragas}. For this semester we use simpler criteria that can be checked by hand on a small set: correct answer, correct source page, correct refusal and response time (Section~\ref{sec:rag-eval}).
+
+\subsubsection{Limitations}
+
+An analysis of three RAG systems built for research, education and biomedicine identified seven recurring failure points, from content that is missing in the knowledge base, through relevant passages ranked too low or not given to the model, to answers that are extracted wrongly, in the wrong format, too general or incomplete~\cite{barnett2024seven}. The same authors observe that such a system can only be validated while it is in operation. Several of these failure points apply directly to our assistant:
+
+\begin{itemize}
+    \item \emph{Missing content.} The assistant knows only what was uploaded. Content that the lecturer explains orally, or that appears only in a figure, cannot be retrieved. Scanned files without a text layer are reported and not indexed.
+    \item \emph{Retrieval errors.} A short question may be closer to a summary slide than to the slide with the answer, and a question in Vietnamese about English slides depends on the cross-lingual ability of the encoder.
+    \item \emph{The threshold is a trade-off.} A high threshold refuses some answerable questions; a low one lets questions that are close to the course but not covered by it, such as an algorithm that the slides do not present, reach the model. The second gate (the model's own refusal) catches part of these cases, but a small model does not follow instructions perfectly.
+    \item \emph{Small local models.} Models of a few billion parameters are more likely than large hosted models to paraphrase incorrectly or to add details. Answers are therefore presented together with their sources, and the student is reminded to check the slide.
+    \item \emph{Speed.} On a computer without a dedicated GPU an answer may take tens of seconds. Response times are reported as measured on the demonstration machine, with its configuration, and not estimated.
+\end{itemize}
+
+These limitations define the evaluation plan: the full evaluation set measures retrieval and refusal separately, and its results, not expectations, will be reported in Chapter~\ref{ch:eval}.
