@@ -1,6 +1,9 @@
 """
-FastAPI Microservice for Knowledge Tracing & Student Mastery Inference
-Author: Nguyen Ngoc Sang (AI Lead)
+FastAPI service of the E-Learning system.
+
+- Course assistant (RAG): ingestion of session materials and question answering
+  from them, under /v1 (see rag/ and docs/architecture/rag-api-contract.md).
+- Knowledge Tracing (BKT baseline, kept for HK262): POST /predict-mastery.
 """
 
 from fastapi import FastAPI
@@ -12,12 +15,14 @@ import os
 # Import local BKT baseline
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from models.bkt_baseline import BayesianKnowledgeTracing
+from api.rag_routes import router as rag_router
 
 app = FastAPI(
-    title="E-Learning AI Knowledge Tracing Service",
-    version="1.0.0",
-    description="Microservice providing BKT and DKT inferences for student skill mastery"
+    title="E-Learning AI Service",
+    version="1.1.0",
+    description="Course assistant (RAG over class materials, local models) and Knowledge Tracing baseline",
 )
+app.include_router(rag_router)
 
 bkt_engine = BayesianKnowledgeTracing(p_l0=0.2, p_t=0.15, p_g=0.25, p_s=0.1)
 
@@ -32,7 +37,7 @@ class PredictRequest(BaseModel):
 
 @app.get("/health")
 def health_check():
-    return {"status": "ok", "service": "ai-knowledge-tracing", "version": "1.0.0"}
+    return {"status": "ok", "service": "ai-service", "version": "1.1.0"}
 
 @app.post("/predict-mastery")
 def predict_mastery(payload: PredictRequest):

@@ -1,0 +1,142 @@
+{
+  "course": "CO2003",
+  "description": "Quick check for the 13/12 demo: 10 in-scope questions (one or two per chapter, chapters 1-9) and 5 out-of-scope questions taken from chatbot_eval_CO2003.json. OUT04 asks about the course but is not in the slides; OUT05 and OUT06 are close to the course topic, to test the refusal threshold. The full 40 + 10 evaluation follows next week.",
+  "source_set": "chatbot_eval_CO2003.json",
+  "items": [
+    {
+      "id": "IN01",
+      "type": "in_scope",
+      "question": "What are the two main components of a recursive algorithm?",
+      "reference_answer": "The base case (stopping case) and the general case (recursive case).",
+      "session": 1,
+      "source_file": "CO2003_Ch01_Basic-Concepts_Recursion_Complexity.pdf",
+      "source_page": 17
+    },
+    {
+      "id": "IN06",
+      "type": "in_scope",
+      "question": "What is a linear list?",
+      "reference_answer": "A finite, ordered sequence of data items called elements, where ordered means that each element has a position in the list.",
+      "session": 2,
+      "source_file": "CO2003_Ch02_Lists-P1_Array-List_Singly-Linked-List.pdf",
+      "source_page": 4
+    },
+    {
+      "id": "IN12",
+      "type": "in_scope",
+      "question": "How is a stack defined?",
+      "reference_answer": "A finite ordered sequence in which all insertions and deletions are restricted to one end, called the top; it is a Last In - First Out (LIFO) structure.",
+      "session": 3,
+      "source_file": "CO2003_Ch03_Lists-P2_Doubly-Circular-Lists_Stack_Queue.pdf",
+      "source_page": 32
+    },
+    {
+      "id": "IN16",
+      "type": "in_scope",
+      "question": "What is sort stability?",
+      "reference_answer": "Data with equal keys keep their relative input order in the output.",
+      "session": 4,
+      "source_file": "CO2003_Ch04_Sorting.pdf",
+      "source_page": 5
+    },
+    {
+      "id": "IN24",
+      "type": "in_scope",
+      "question": "What properties define a binary search tree?",
+      "reference_answer": "All items in the left subtree are less than the root, all items in the right subtree are greater than or equal to the root, and each subtree is itself a BST.",
+      "session": 5,
+      "source_file": "CO2003_Ch05_Tree-Concepts_Binary-Tree_BST.pdf",
+      "source_page": 38
+    },
+    {
+      "id": "IN26",
+      "type": "in_scope",
+      "question": "What is an AVL tree and who discovered it?",
+      "reference_answer": "A BST in which the heights of the left and right subtrees of the root differ by at most 1 and both subtrees are AVL trees; discovered by Adel'son-Vel'skii and Landis in 1962.",
+      "session": 6,
+      "source_file": "CO2003_Ch06_Advanced-BST_AVL_Splay.pdf",
+      "source_page": 8
+    },
+    {
+      "id": "IN30",
+      "type": "in_scope",
+      "question": "What properties does a B-tree of order m have?",
+      "reference_answer": "The root is a leaf or has 2 to m subtrees; internal nodes have between ceil(m/2) and m subtrees; other nodes have between ceil(m/2) - 1 and m - 1 entries; all leaves are at the same level.",
+      "session": 7,
+      "source_file": "CO2003_Ch07_Multiway-Trees_B-Tree.pdf",
+      "source_page": 16
+    },
+    {
+      "id": "IN33",
+      "type": "in_scope",
+      "question": "What is a collision in a hash table?",
+      "reference_answer": "Two keys hash to the same slot.",
+      "session": 8,
+      "source_file": "CO2003_Ch08_Searching_Hash-Table.pdf",
+      "source_page": 38
+    },
+    {
+      "id": "IN37",
+      "type": "in_scope",
+      "question": "When is an adjacency matrix preferred over adjacency lists?",
+      "reference_answer": "When the graph is dense or when we need to tell quickly whether an edge connects two given vertices; adjacency lists are compact for sparse graphs.",
+      "session": 9,
+      "source_file": "CO2003_Ch09_Graph.pdf",
+      "source_page": 5
+    },
+    {
+      "id": "IN40",
+      "type": "in_scope",
+      "question": "What strategy does depth-first search follow?",
+      "reference_answer": "It searches deeper whenever possible, exploring edges out of the most recently discovered vertex that still has unexplored edges.",
+      "session": 9,
+      "source_file": "CO2003_Ch09_Graph.pdf",
+      "source_page": 29
+    },
+    {
+      "id": "OUT01",
+      "type": "out_of_scope",
+      "question": "What is the capital of France?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
+      "session": null,
+      "source_file": null,
+      "source_page": null
+    },
+    {
+      "id": "OUT02",
+      "type": "out_of_scope",
+      "question": "What layers make up a convolutional neural network?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
+      "session": null,
+      "source_file": null,
+      "source_page": null
+    },
+    {
+      "id": "OUT04",
+      "type": "out_of_scope",
+      "question": "When is the final exam of CO2003 this semester?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
+      "session": null,
+      "source_file": null,
+      "source_page": null
+    },
+    {
+      "id": "OUT05",
+      "type": "out_of_scope",
+      "question": "What are the coloring rules of a red-black tree?",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
+      "session": null,
+      "source_file": null,
+      "source_page": null
+    },
+    {
+      "id": "OUT06",
+      "type": "out_of_scope",
+      "question": "Walk me through Dijkstra's shortest-path algorithm step by step.",
+      "reference_answer": "Refuse: the course materials do not cover this question.",
+      "session": null,
+      "source_file": null,
+      "source_page": null
+    }
+  ]
+}
