@@ -94,6 +94,16 @@ export interface QuizQuestion { id: string; skillId: string; skillCode: string; 
 export interface Quiz { quizId: string; quizTitle: string; questions: QuizQuestion[] }
 export interface QuizResult { quizId: string; score: number; total: number; answered?: number; results: Array<{ questionId: string; skillId: string; isCorrect: boolean; attempt_count: number; created_at: string }> }
 
+/** Course assistant (RAG). Contract: docs/architecture/rag-api-contract.md, section 4. */
+export interface AssistantCitation {
+  ref: number; material_id: string; material_title: string; original_filename: string | null;
+  session_number: number; session_title: string; page_number: number | null; similarity: number; excerpt: string;
+}
+export interface AssistantTurn {
+  id?: string; question: string; answer: string; refused: boolean; refusal_reason?: string | null;
+  citations: AssistantCitation[]; latency_ms?: number | null; created_at?: string;
+}
+
 /* ------------------------------------------------------------------- errors */
 export class ApiError extends Error {
   status: number;
@@ -209,6 +219,10 @@ export const api = {
   deleteMaterial: (materialId: string) => request<{ deleted: true }>(`/api/materials/${materialId}`, { method: 'DELETE' }),
 
   // Grades
+  assistantAsk: (classId: string, question: string) =>
+    request<AssistantTurn>(`/api/classes/${classId}/assistant/ask`, { method: 'POST', body: { question } }),
+  assistantHistory: (classId: string) =>
+    request<{ items: AssistantTurn[] }>(`/api/classes/${classId}/assistant/history`),
   myGrades: () => request<{ grades: MyGradeRow[] }>('/api/me/grades'),
   classGrades: (classId: string) => request<ClassGrades>(`/api/classes/${classId}/grades`),
   createGradeComponent: (classId: string, c: { name: string; category: GradeComponent['category']; weightPercent: number; maxScore: number }) =>
@@ -237,13 +251,13 @@ export async function fetchFile(path: string): Promise<Blob> {
 }
 
 /** Opens a session material in a new tab (PDF) or saves it (other types). */
-export async function openMaterial(fileUrl: string, filename: string): Promise<void> {
+export async function openMaterial(fileUrl: string, filename: string, page?: number | null): Promise<void> {
   const tab = window.open('', '_blank'); // opened before the await so pop-up blockers allow it
   try {
     const blob = await fetchFile(fileUrl);
     const url = URL.createObjectURL(blob);
     if (blob.type === 'application/pdf' && tab) {
-      tab.location.href = url;
+      tab.location.href = page ? `${url}#page=${page}` : url;
     } else {
       tab?.close();
       const a = document.createElement('a');

@@ -56,3 +56,4 @@ report/*.pdf
 *.fdb_latexmk
 *.fls
 
+.pytest_cache/
