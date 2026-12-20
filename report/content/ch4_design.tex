@@ -59,7 +59,7 @@ The ``pipeline'' of the system is the path that data follow from the moment a le
 \end{figure}
 
 \begin{enumerate}
-    \item \textbf{Set up.} An administrator creates the semester (e.g.\ HK261), the course catalog entry (CO2003) and the class (CC01) with a capacity; the class list is imported from the university registration system.
+    \item \textbf{Set up.} An administrator creates the semester (e.g.\ Semester 261, code HK261), the course catalog entry (CO2003) and the class (CC01) with a capacity; the class list is imported from the university registration system.
     \item \textbf{Schedule.} The lecturer creates the sessions (ten in the pilot class) in one transactional call and attaches materials to each session.
     \item \textbf{Teach.} During a session, the lecturer opens attendance; students check in with the PIN; students may take the quiz of the session.
     \item \textbf{Aggregate.} Every check-in becomes a row in \code{attendance_records}; every answer becomes a row in \code{quiz_interactions}. Rows are append-only in normal use.
@@ -193,7 +193,7 @@ Tables~\ref{tab:dict1} and~\ref{tab:dict2} summarize the tables. Primary keys ar
 \begin{tblr}{colspec={Q[l,3.3cm]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=2pt, rows={font=\small}}
 Table & Main columns, constraints and meaning\\
 \code{users} & \code{name}, \code{email} (unique), \code{password_hash}, \code{role} $\in$ \{student, instructor, admin\}. Self-registration creates students only.\\
-\code{semesters} & \code{code} (unique, e.g.\ HK261), \code{name}, \code{start_date}, \code{end_date} with \code{CHECK (start_date <= end_date)}, \code{is_active}; a partial unique index allows at most one active semester.\\
+\code{semesters} & \code{code} (unique, e.g.\ HK261 for Semester 261), \code{name}, \code{start_date}, \code{end_date} with \code{CHECK (start_date <= end_date)}, \code{is_active}; a partial unique index allows at most one active semester.\\
 \code{courses} & Catalog entry: \code{instructor_id} (owner), \code{title}, \code{description}, \code{is_published}.\\
 \code{course_classes} & An offering: \code{course_id} (cascade), \code{semester_id} (restrict), \code{class_code}, \code{instructor_id} (restrict), \code{max_capacity > 0}, \code{default_room}. \code{UNIQUE (semester_id, class_code)}.\\
 \code{enrollments} & \code{class_id}, \code{user_id}, \code{status} $\in$ \{enrolled, dropped\}, \code{enrolled_at}, \code{final_grade} in $[0,100]$. \code{UNIQUE (class_id, user_id)}. Capacity trigger.\\

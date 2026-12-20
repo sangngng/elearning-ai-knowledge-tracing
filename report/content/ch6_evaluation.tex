@@ -96,4 +96,26 @@ The course assistant will be evaluated with a set of 50 questions prepared from 
     \item \textbf{Response time:} time to the first words and to the full answer on the demonstration machine, for each model size that is tested.
 \end{itemize}
 
-The same set is used to choose the similarity threshold and the model size, and to compare the multilingual BGE-M3 encoder with a variant fine-tuned for Vietnamese. The results will be reported in the next version of this report.
+The same set is used to choose the similarity threshold and the model size, and to compare the multilingual BGE-M3 encoder with a variant fine-tuned for Vietnamese. The full set has not been run yet; its results will be reported in the next version of this report.
+
+\subsubsection{First Quick Check}
+
+Before the full evaluation, a quick check of 15 questions (10 inside the course, one from each chapter of CO2003 or close to it, and 5 outside it) was run on 9 December 2026 against the indexed CO2003 slides. The machine was a desktop computer with an Intel Core i7-13700F processor and an NVIDIA RTX 4060 Ti graphics card running Windows. The configuration was: BGE-M3 for the embeddings, Qwen2.5 3B served by Ollama, at most five passages, a similarity threshold of 0.521, passages of at most 1200 characters with an overlap of 150. The questions, answers and timings are stored in the repository (\code{docs/evaluation/results/}). Table~\ref{tab:quick-check} gives the results.
+
+\begin{table}[H]
+\centering
+\caption{Quick check of the course assistant (9 December 2026)}
+\label{tab:quick-check}
+\begin{tblr}{colspec={X[l]Q[c,2.8cm]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Criterion & Result\\
+Questions inside the course that were answered & 10 of 10\\
+\ldots{} whose first cited page is the page of the reference answer & 8 of 10\\
+Questions outside the course that were refused & 5 of 5\\
+\ldots{} refused before the language model (similarity below threshold) & 4 of 5\\
+\ldots{} refused by the language model (refusal marker) & 1 of 5\\
+Median time of an answered question & 0.75~s\\
+Longest time (first question, models loading) & 9.7~s\\
+\end{tblr}
+\end{table}
+
+The two source errors are both in the chapter on graphs: the assistant cited another page of the same file (page 18 instead of 5, and page 32 instead of 29), where the same topic is also discussed; the answers themselves were on topic. The refusals show the two gates working together. Questions far from the course, such as the capital of France or the layers of a convolutional network, had a best similarity between 0.33 and 0.48 and were refused without calling the model. A question about the coloring rules of red-black trees, a topic near the course but not covered by the slides, was also below the threshold (0.48). A request to walk through Dijkstra's algorithm step by step passed the threshold (0.59), because the graph chapter mentions shortest paths, and was refused by the model itself because the slides do not contain the steps. The correctness of the answers was not graded in this check, and 15 questions are too few for any conclusion about rates; the check only shows that the pipeline works end to end on real slides and that its response time on this machine is acceptable for a demonstration.

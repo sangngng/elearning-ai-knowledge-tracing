@@ -14,7 +14,7 @@ At the same time, in-class attendance is easy to abuse. A plain ``tick'' button 
 The project aims at an e-learning platform that behaves like a real university LMS rather than a collection of quiz pages. Concretely, the problems addressed in this report are:
 
 \begin{enumerate}
-    \item \textbf{Academic structure.} The system must represent semesters, courses, course classes (an offering of a course in one semester, e.g.\ CO2003--CC01 in HK261), enrollments with a maximum capacity, and the numbered sessions of each class (ten in the pilot course; a lecturer can add more) with date, time and room.
+    \item \textbf{Academic structure.} The system must represent semesters, courses, course classes (an offering of a course in one semester, e.g.\ CO2003--CC01 in Semester 261), enrollments with a maximum capacity, and the numbered sessions of each class (ten in the pilot course; a lecturer can add more) with date, time and room.
     \item \textbf{Trustworthy attendance.} The system must let the lecturer open an attendance window in class and generate a random PIN that is valid for a short time. Students check in with the PIN. The system must prevent duplicate check-ins, guessing of the PIN and check-in after the window is closed.
     \item \textbf{Course content per session.} Every session must have its own materials (slides, code, videos) so that students can find what belongs to ``Week 7'' without searching.
     \item \textbf{Reports for the lecturer.} The lecturer must see enrollment against capacity, the participation rate of every session and the attendance rate of every student.
@@ -24,7 +24,7 @@ The project aims at an e-learning platform that behaves like a real university L
 
 \subsection{Objectives and Scope}
 
-The general objective of the project is to build an adaptive e-learning system for university teaching. Following the feedback of the supervisor after the third meeting (25 October 2026), the work is organized in two phases. This report covers \textbf{Phase~1}: a complete, well-engineered e-learning system. Phase~2, planned for the second semester (HK262), extends the system with intelligent learning support and evaluates it with real users; it is only outlined in Section~\ref{ch:plan}.
+The general objective of the project is to build an adaptive e-learning system for university teaching. Following the feedback of the supervisor after the third meeting (25 October 2026), the work is organized in two phases. This report covers \textbf{Phase~1}: a complete, well-engineered e-learning system. Phase~2, planned for the second semester (Semester 262), extends the system with intelligent learning support and evaluates it with real users; it is only outlined in Section~\ref{ch:plan}.
 
 The specific objectives of Phase~1 are to:
 
@@ -39,7 +39,7 @@ The specific objectives of Phase~1 are to:
     \item document the design, the known limitations and a plan for the next semester.
 \end{itemize}
 
-\paragraph{Scope.} The pilot course is CO2003 (4 credits), class CC01, in the active semester HK261. The report covers: authentication and roles, schedule and timetable, session materials, PIN-based attendance, enrollment and attendance statistics, and the question bank. It also covers grades per course, the dashboards and the course assistant, which are in progress. It does \emph{not} cover payment, a forum, or integration with the real HCMUT CAS server; login uses the system's own accounts with the HCMUT e-mail.
+\paragraph{Scope.} The pilot course is CO2003 (4 credits), class CC01, in the active Semester 261. The report covers: authentication and roles, schedule and timetable, session materials, PIN-based attendance, enrollment and attendance statistics, and the question bank. It also covers grades per course, the dashboards and the course assistant, which are in progress. It does \emph{not} cover payment, a forum, or integration with the real HCMUT CAS server; login uses the system's own accounts with the HCMUT e-mail.
 
 \subsection{Contributions}
 
@@ -72,7 +72,7 @@ Pham Quang Tuan & 2353275 & Requirements analysis and use cases, CO2003 dataset,
 
 \subsection{Report Organization}
 
-The remainder of this report is organized as follows. Section~\ref{ch:background} reviews the background: LMS platforms, the BKeL portal and the technologies used. Section~\ref{ch:req} presents the requirements and use cases. Section~\ref{ch:design} describes the methodology, the overall pipeline, the architecture and the database design. Section~\ref{ch:impl} describes the implementation, the prototype and the dataset. Section~\ref{ch:eval} reports the testing performed so far and discusses limitations. Section~\ref{ch:plan} concludes and gives the plan for weeks 1--15 of the graduation project in HK262.
+The remainder of this report is organized as follows. Section~\ref{ch:background} reviews the background: LMS platforms, the BKeL portal and the technologies used. Section~\ref{ch:rag} reviews the literature on retrieval-augmented generation, the technique used by the course assistant, from its origins in open-domain question answering to its use in education. Section~\ref{ch:req} presents the requirements and use cases. Section~\ref{ch:design} describes the methodology, the overall pipeline, the architecture and the database design. Section~\ref{ch:impl} describes the implementation, the prototype and the dataset. Section~\ref{ch:eval} reports the testing performed so far and discusses limitations. Section~\ref{ch:plan} concludes and gives the plan for weeks 1--15 of the graduation project in Semester 262.
 
 \subsection{Milestones of the Specialized Project}
 
@@ -88,7 +88,7 @@ No. & Date & Content & Status\\
 2 & 11/10/2026 & Survey of background material and the plan of the system & Done\\
 3 & 25/10/2026 & Initial architecture, four core use cases; feedback: strengthen the database and add university-level LMS features & Done\\
 4 & 10/11/2026 & Database ERD (14 tables), pilot course CO2003 (10 sessions, timetable, PIN attendance, statistics) on the BKeL-style portal & Done\\
-5 & 22/11/2026 & System connected to the API, PIN attendance demonstration; feedback: course assistant (RAG) this semester, knowledge tracing in HK262, count every use case, dashboards & Done\\
+5 & 22/11/2026 & System connected to the API, PIN attendance demonstration; feedback: course assistant (RAG) this semester, knowledge tracing in Semester 262, count every use case, dashboards & Done\\
 6 & 06/12/2026 & All basic functions by role, dashboards, design of the course assistant (report of at least 50 pages on 30/11) & Planned\\
 7 & 13/12/2026 & First version of the course assistant & Planned\\
 8--9 & 20/12 and 27/12/2026 & Presentations (report of at least 70 pages on 15/12) & Planned\\

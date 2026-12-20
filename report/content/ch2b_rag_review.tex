@@ -1,0 +1,154 @@
+\section{Retrieval-Augmented Generation: Literature Review}
+\label{ch:rag}
+\label{sec:rag-bg}
+
+The intelligent feature of this semester is a course assistant that answers the questions of students only from the materials of their course (Section~\ref{ch:intro}). The technique behind it, retrieval-augmented generation (RAG), is young and changes quickly, so this section reviews the literature on it before the requirements and the design are presented. The review follows the RAG pipeline from left to right. It starts with the problem that RAG solves and with the line of work from open-domain question answering that led to it, continues with the retrieval component, the extensions known as advanced RAG, the generator and the ways of reducing wrong answers, and then covers how RAG systems are evaluated and how RAG and related assistants have been used in education. It ends with a summary that places the design of this project in the literature and with the known limitations of the approach.
+
+The works were selected in three groups: the foundational papers that defined the architecture (2017--2022), the survey of Gao et al.~\cite{gao2023rag} and the papers it identifies as the main directions of advanced RAG, and reports of course assistants deployed at universities. Preference was given to peer-reviewed papers; preprints are cited only where no reviewed version exists and are marked as such in the references.
+
+\subsection{Why a Plain Chatbot Is Not Enough}
+
+Large language models answer questions fluently, but they answer from what they learned during training, not from the material of a particular course. Two problems follow for a course assistant. First, the model may produce statements that sound plausible but are not supported by any source, a phenomenon known as hallucination~\cite{ji2023hallucination}. Second, even a correct answer may not match what the lecturer taught: a different definition, a different notation or a topic outside the syllabus. A student cannot tell the difference, and the lecturer cannot check where the answer came from.
+
+\subsection{From Open-Domain Question Answering to RAG}
+
+\paragraph{Retrieve, then read.} The idea of answering a question by first finding relevant text and then reading it is older than large language models. DrQA answered open-domain questions over the whole of Wikipedia with two components: a retriever based on TF--IDF over hashed bigrams that selects a few articles, and a neural reader that extracts the answer span from them~\cite{chen2017drqa}. This decomposition, a cheap retriever that narrows the search and an expensive model that reads only what was retrieved, is still the structure of every RAG system.
+
+\paragraph{Learned retrieval.} REALM replaced the fixed retriever with a learned one and trained it together with a masked language model, so that the retriever learns to fetch documents that help the model fill in missing words; the retrieval over millions of documents is part of pre-training~\cite{guu2020realm}. Dense passage retrieval (DPR) showed that a simple dual encoder trained on question--passage pairs outperforms the classic BM25 ranking for open-domain question answering~\cite{karpukhin2020dense}.
+
+\paragraph{Retrieval-augmented generation.} Retrieval-Augmented Generation (RAG) addresses both problems by separating \emph{finding} the knowledge from \emph{writing} the answer~\cite{lewis2020rag}. The documents of the knowledge base are split into short passages and stored with a vector representation. When a question arrives, the system retrieves the passages most similar to the question and gives them to the language model, which is instructed to answer from these passages only. The answer can then cite its sources, and the knowledge base can be updated by adding documents, without retraining any model. A recent survey describes this ``retrieve, then read'' pipeline as the basic form of RAG and reviews the improvements built on it, such as better chunking, re-ranking of retrieved passages and evaluation of faithfulness~\cite{gao2023rag}.
+
+For a course assistant, RAG matches the requirement of the supervisor directly: the only knowledge the assistant may use is the content of the course stored in the system. When no passage is relevant, the correct behavior is to say that the materials do not cover the question.
+
+Lewis et al.\ combined a pre-trained sequence-to-sequence generator (the \emph{parametric} memory) with a dense index of Wikipedia searched by DPR (the \emph{non-parametric} memory) and trained both end to end; they also showed that the knowledge of the system can be changed by replacing the index, without retraining~\cite{lewis2020rag}. Fusion-in-Decoder encodes each retrieved passage separately together with the question and lets the decoder attend to all of them, which allows the reader to use many passages at once; its accuracy kept improving as the number of passages grew~\cite{izacard2021fid}. RETRO applied retrieval to language modeling at scale, retrieving from a database of about two trillion tokens, and reported performance comparable to much larger models without retrieval~\cite{borgeaud2022retro}.
+
+\paragraph{RAG with an unchanged language model.} The approaches above train the generator to use retrieved text. In-Context RALM showed that simply placing the retrieved documents in the input of an existing language model, without any further training, already improves its output considerably~\cite{ram2023incontext}. This is the form used by most practical systems today, and by this project: the language model is used as released, and all knowledge of the course enters through its input.
+
+\paragraph{Three paradigms.} The survey of Gao et al.\ organizes the field into three paradigms~\cite{gao2023rag}. \emph{Naive RAG} indexes documents as chunks, retrieves the top-$k$ chunks for the question and passes them to the model. \emph{Advanced RAG} adds steps before retrieval (query rewriting, better chunking and indexing) and after it (re-ranking, compression of the context). \emph{Modular RAG} turns the pipeline into interchangeable modules, for example routing, iterative retrieval or self-assessment. The design of this project is a naive RAG pipeline with two advanced elements: cleaning of the passages before indexing and a relevance filter after retrieval (Section~\ref{sec:rag-position}).
+
+\subsection{Retrieval}
+
+\subsubsection{Sparse and Dense Retrieval}
+
+Sparse retrieval represents text by the words it contains. BM25, derived from the probabilistic relevance framework, ranks documents by the frequency of the query terms in the document, weighted by how rare the terms are in the collection and normalized by the length of the document~\cite{robertson2009bm25}. It needs no training and matches rare terms exactly, which is useful for names and codes, but it cannot match a question to a passage that uses different words for the same idea.
+
+The retrieval step compares meaning rather than exact words. A neural encoder maps each passage and each question to a vector, and passages whose vectors are close to the question vector are returned. Dense passage retrieval showed that such learned vectors outperform keyword matching for open-domain question answering~\cite{karpukhin2020dense}, and sentence encoders made the approach practical for any text~\cite{reimers2019sbert}. Course material at HCMUT mixes Vietnamese explanations with English technical terms (stack, heap, AVL tree), so the encoder must handle more than one language. BGE-M3 is a multilingual embedding model trained for retrieval in more than one hundred languages, including cross-lingual retrieval, and accepts inputs of up to 8192 tokens~\cite{chen2024bgem3}; it produces vectors of 1024 dimensions.
+
+Dense retrieval is not uniformly better. The BEIR benchmark evaluated retrieval models on 18 datasets from different domains without training on them (zero-shot) and found that BM25 remains a strong baseline: several dense models trained on one dataset fell below it on other domains, while re-ranking and late-interaction models generalized best at a higher computational cost~\cite{thakur2021beir}. ColBERT is an example of late interaction: it keeps one vector per token and scores a passage by matching every token of the question with its most similar token in the passage, which is more precise than one vector per passage but needs much more storage~\cite{khattab2020colbert}.
+
+\subsubsection{Hybrid Search and Re-Ranking}
+
+Because sparse and dense retrieval fail on different questions, many systems combine them. Reciprocal rank fusion merges several ranked lists by summing $1/(k+r)$ over the rank $r$ of a document in each list, a rule that needs no training and was shown to outperform more complex fusion methods~\cite{cormack2009rrf}. A second common step is re-ranking: the first stage retrieves a few dozen candidates cheaply, and a cross-encoder, which reads the question and the passage together, re-orders them. Fine-tuning BERT as such a re-ranker gave large improvements on the MS~MARCO passage ranking task~\cite{nogueira2019passage}. BGE-M3 is relevant here as well, because the same model produces a dense vector, sparse lexical weights and multi-vector representations, so that hybrid retrieval is possible with one model~\cite{chen2024bgem3}. The first version of our assistant uses only the dense vector; hybrid search and re-ranking are candidates for improvement if the evaluation shows retrieval errors (Section~\ref{sec:rag-eval}).
+
+\subsubsection{Vector Search Inside the Database}
+
+The vectors must be stored and searched efficiently. Instead of adding a separate vector database, the extension \code{pgvector} adds a vector column type and similarity operators to PostgreSQL~\cite{pgvector}. Passages, their vectors and their links to sessions and materials then live in the same database as the rest of the system, inside the same transactions and access rules. For larger collections, pgvector supports approximate nearest-neighbor indexes based on hierarchical navigable small-world graphs~\cite{malkov2020hnsw}; for the materials of a few courses an exact search is fast enough.
+
+\subsubsection{Chunking}
+
+Before indexing, documents are split into chunks. The size of a chunk is a trade-off: a small chunk gives a precise vector but may lose the context needed to understand it; a large chunk keeps the context but its vector mixes several topics~\cite{gao2023rag}. Common strategies split by a fixed number of tokens with an overlap, by sentences or paragraphs, or by the structure of the document. Lecture slides have a natural structure: one slide usually presents one idea. For this reason our pipeline splits by page first and only then by length (at most 1200 characters with an overlap of 150), never across a page boundary, which also gives every passage one page number for its citation (Section~\ref{sec:rag-design}).
+
+\subsection{Beyond Retrieve-then-Read: Advanced RAG}
+
+Several lines of work address the cases in which the basic pipeline fails.
+
+\begin{itemize}
+    \item \textbf{Transforming the query.} A short question and a long passage may be far apart in the vector space even when the passage answers the question. HyDE asks a language model to write a hypothetical answer first and retrieves the real passages closest to that text~\cite{gao2023hyde}.
+    \item \textbf{Deciding when to retrieve.} FLARE retrieves during generation: when the model is about to produce a sentence with low-confidence words, that tentative sentence is used as a new query~\cite{jiang2023flare}. This helps long answers whose later parts need different information than the question suggests.
+    \item \textbf{Self-assessment.} Self-RAG trains the model to emit special reflection tokens that decide whether retrieval is needed and judge whether each passage is relevant and whether the answer is supported by it~\cite{asai2024selfrag}.
+    \item \textbf{Correcting poor retrieval.} Corrective RAG adds a lightweight evaluator that grades the retrieved documents; depending on the grade, the documents are refined, discarded in favor of another source, or both are combined~\cite{yan2024crag}.
+\end{itemize}
+
+These methods improve answers but each adds model calls, training or external sources. On the hardware of this project, where one answer from the local model already takes about a second (Section~\ref{sec:rag-eval}), every extra call is visible to the student, and the requirement that only course materials are used rules out falling back to web search. The design therefore takes the simplest idea they share, a check of the relevance of the retrieved passages before answering, and implements it as a similarity threshold plus an instruction to the model to refuse (Section~\ref{sec:rag-reduce}).
+
+\subsection{The Generator}
+
+The language model can be called through the API of a provider or run on the machine that hosts the system. Open-weight models such as the Qwen2.5 family are released in several sizes, from below one billion to tens of billions of parameters, and support many languages including Vietnamese~\cite{qwen2025}. Tools such as Ollama download such models in compressed (quantized) form and serve them through a local HTTP interface~\cite{ollama}. Running locally keeps course materials and student questions inside the system and removes the dependency on network access and usage quotas, at the cost of slower answers on hardware without a dedicated GPU. Section~\ref{sec:rag-design} explains how this trade-off was decided for the project.
+
+\subsection{Reducing Wrong Answers}
+\label{sec:rag-reduce}
+
+Retrieval does not remove hallucination by itself, but it reduces it. In knowledge-grounded dialogue, adding a retrieval step was shown to lower the rate of unsupported statements markedly compared with the same models answering from their parameters alone~\cite{shuster2021retrieval}. The remaining errors come from two places: the retriever returns the wrong passages, or the model writes something the passages do not say. The literature suggests several measures against each, and the design of Section~\ref{sec:rag-design} uses the ones that fit a small local deployment.
+
+\textbf{Abstaining when the evidence is weak.} A question answering system that may refuse can trade coverage for accuracy: it answers only when it is confident and abstains otherwise. This ``selective'' setting was studied for reading comprehension models under domain shift, where a calibrated confidence score made it possible to keep a high accuracy on the questions that were answered~\cite{kamath2020selective}. In our assistant the confidence signal is the cosine similarity of the best passage. Below a threshold the assistant refuses without calling the language model, so a question about another subject cannot be answered from general knowledge at all. The threshold is a configuration value, chosen on one part of the evaluation questions and checked on another, never on the questions used in the demonstration.
+
+\textbf{Asking the model to cite and to admit missing information.} The model receives numbered passages and is told to cite them and to reply with a fixed marker when they do not contain the answer; the marker is turned into the same refusal as above. Citations do not guarantee correctness: a benchmark of citation quality found that even the strongest models available in 2023 often produced statements that were not fully supported by the passages they cited~\cite{gao2023alce}. Citations are still valuable because they let the student and the lecturer check the answer against the slide, and they give the evaluation a concrete criterion (``is the cited page the page that contains the answer?'').
+
+\textbf{Giving the model few, relevant passages.} Language models use information at the beginning and at the end of a long input better than information in the middle~\cite{liu2024lost}. Adding more passages therefore does not necessarily help and may hide the relevant one. The assistant passes at most five passages and drops those whose similarity is far below the best one.
+
+\textbf{Clean, page-sized passages.} Lecture slides repeat the same navigation bar, header and footer on every page. Left in the text, this boilerplate makes all passages look alike to the encoder. The indexing step removes lines that recur on most pages of a file and never lets a passage cross a page boundary, so that each passage carries one topic and one exact page number for the citation.
+
+\subsection{Evaluating RAG Systems}
+
+The evaluation of a RAG system has to look at the retrieval and at the generation separately. Reference-free metrics such as faithfulness (are the statements of the answer supported by the retrieved passages?), answer relevance and context relevance were proposed for this purpose~\cite{es2024ragas}.
+
+
+Three groups of measures are used in the literature. \emph{Retrieval} is measured with ranking metrics such as recall at $k$ (is a relevant passage among the first $k$?) and mean reciprocal rank, which require a reference passage for each question~\cite{thakur2021beir}. \emph{Generation} is measured by the agreement of the answer with a reference answer and, without a reference, by faithfulness to the retrieved passages; RAGAs computes such reference-free scores with a language model as judge~\cite{es2024ragas}. ARES trains small judge models on synthetic data and corrects their bias with a small set of human-labeled examples~\cite{saadfalcon2024ares}. \emph{Attribution} asks whether the cited passages support the statements they are attached to; the ALCE benchmark measures citation recall and precision in this sense~\cite{gao2023alce}.
+
+Judges based on language models are attractive for large evaluation sets but bring their own errors, and for a course of a few hundred slides a set of questions written and checked by hand is feasible. Our evaluation therefore uses criteria that a person can check: whether the answer agrees with the reference, whether the cited page is the page that contains the answer (a simple form of recall at $k$ and of attribution), whether questions outside the course are refused, and the response time.
+
+\subsection{RAG and AI Assistants in Education}
+
+Virtual teaching assistants existed before large language models. Jill Watson, introduced in 2016 in an online course of the Georgia Institute of Technology, answered routine questions of students on the class forum, such as questions about deadlines and the syllabus~\cite{goel2016jill}. A version rebuilt on ChatGPT in 2024 answers from the documents of the course, such as the syllabus and the textbook, and is organized as a set of skills, which removes the need to train the assistant for each course~\cite{taneja2024jill}.
+
+The CS50 course of Harvard University deployed an assistant for all of its students in 2023~\cite{liu2024cs50}. It is a clear example of RAG in a course: the lecture captions are split into segments of 30 seconds, embedded and stored in a vector database, and the retrieved segments are given to the model with each question. The system prompt instructs the assistant to guide students rather than to give complete solutions, personal information is removed before a question is sent to the provider, and answers on the course forum can be endorsed, changed or deleted by the teaching staff. The authors report more than 50\,000 users and 1.8 million questions by December 2023, and that 88\% of the answers to curricular questions on the forum were correct in an assessment over the summer of 2023.
+
+In a study of RAG assistants for computer science courses, faculty saw potential in them as teaching aids but named barriers to deployment, among them the reliability of the answers and ethical safeguards~\cite{dakshit2024faculty}. More generally, large language models in education bring opportunities, such as personalized explanations, together with risks, such as over-reliance by students, bias and the difficulty of checking the correctness of generated content~\cite{kasneci2023chatgpt}.
+
+Two observations from these works shaped the design of this project. First, the successful deployments limit the assistant to the course: CS50 retrieves only its own lectures and Jill Watson its own course documents. Second, they keep the teaching staff in control, by reviewing answers or by making the sources visible. Our assistant shares both properties but differs in two respects: it runs entirely on the machine of the system instead of calling a hosted model, and it refuses a question when the course materials do not cover it, instead of answering from general knowledge.
+
+\subsection{Summary and Position of This Project}
+\label{sec:rag-position}
+
+Table~\ref{tab:rag-lit} summarizes the works reviewed and what this project takes from each.
+
+\begin{table}[H]
+\centering
+\caption{Main works on RAG reviewed and their use in this project}
+\label{tab:rag-lit}
+\begin{tblr}{colspec={Q[l,3.0cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Work & Contribution & Use in this project\\
+DrQA~\cite{chen2017drqa} & Retriever + reader for open-domain QA & Two-stage structure of the pipeline\\
+DPR~\cite{karpukhin2020dense}, SBERT~\cite{reimers2019sbert} & Dense vectors outperform keyword matching & Dense retrieval of passages\\
+RAG~\cite{lewis2020rag}, In-Context RALM~\cite{ram2023incontext} & Generation conditioned on retrieved passages; works with an unchanged model & Passages placed in the input of an unmodified local model\\
+BEIR~\cite{thakur2021beir}, RRF~\cite{cormack2009rrf}, re-ranking~\cite{nogueira2019passage} & Dense retrieval can fail out of domain; hybrid search and re-ranking help & Not used yet; candidates if the evaluation shows retrieval errors\\
+BGE-M3~\cite{chen2024bgem3} & Multilingual dense, sparse and multi-vector embeddings & Encoder for Vietnamese questions and English slides\\
+pgvector~\cite{pgvector}, HNSW~\cite{malkov2020hnsw} & Vector search inside PostgreSQL & Passages stored in the existing database\\
+Self-RAG~\cite{asai2024selfrag}, CRAG~\cite{yan2024crag} & Judge the relevance of retrieved passages before answering & Simplified as a similarity threshold and a refusal marker\\
+Selective QA~\cite{kamath2020selective} & Abstaining when confidence is low & Refusal below the threshold\\
+Lost in the Middle~\cite{liu2024lost} & Long inputs hide relevant passages & At most five passages\\
+ALCE~\cite{gao2023alce}, RAGAs~\cite{es2024ragas} & Measuring citations and faithfulness & Criteria ``correct source'' and ``correct answer''\\
+Jill Watson~\cite{taneja2024jill}, CS50~\cite{liu2024cs50} & Course assistants restricted to course content & Assistant restricted to the materials of the student's classes\\
+\end{tblr}
+\end{table}
+
+Table~\ref{tab:rag-vs-chatbot} puts the two approaches side by side from the point of view of a course. The difference that matters most for us is not fluency but accountability: with RAG every answer can be traced back to a page that the lecturer published, and a question that the materials do not cover can be recognized as such instead of being answered from general knowledge.
+
+\begin{table}[H]
+\centering
+\caption{A conventional chatbot and a RAG course assistant}
+\label{tab:rag-vs-chatbot}
+\begin{tblr}{colspec={Q[l,2.6cm]X[l]X[l]}, row{1}={font=\bfseries}, hline{1,Z}={0.8pt}, hline{2}={0.4pt}, rowsep=1.5pt, rows={font=\small}}
+Aspect & Conventional chatbot & RAG course assistant\\
+Source of knowledge & Parameters learned during training, from data unknown to the course & Passages of the materials uploaded to the class, retrieved for each question\\
+Updating the content & Retraining or fine-tuning the model & Uploading, replacing or deleting a file; the index is rebuilt for that file only\\
+Traceability & No reliable way to tell where a statement comes from & Each answer lists the material, session and page of the passages it used\\
+Question outside the course & Usually answered anyway, possibly wrongly & Refused when no passage is similar enough, or when the model finds no answer in the passages\\
+Agreement with the lecturer & Definitions and notation may differ from the lecture & Uses the wording of the lecture slides\\
+Data leaving the system & Depends on the provider when a hosted model is used & None when both models run locally\\
+\end{tblr}
+\end{table}
+
+\subsection{Limitations}
+
+An analysis of three RAG systems built for research, education and biomedicine identified seven recurring failure points, from content that is missing in the knowledge base, through relevant passages ranked too low or not given to the model, to answers that are extracted wrongly, in the wrong format, too general or incomplete~\cite{barnett2024seven}. The same authors observe that such a system can only be validated while it is in operation. Several of these failure points apply directly to our assistant:
+
+\begin{itemize}
+    \item \emph{Missing content.} The assistant knows only what was uploaded. Content that the lecturer explains orally, or that appears only in a figure, cannot be retrieved. Scanned files without a text layer are reported and not indexed.
+    \item \emph{Retrieval errors.} A short question may be closer to a summary slide than to the slide with the answer, and a question in Vietnamese about English slides depends on the cross-lingual ability of the encoder.
+    \item \emph{The threshold is a trade-off.} A high threshold refuses some answerable questions; a low one lets questions that are close to the course but not covered by it, such as an algorithm that the slides do not present, reach the model. The second gate (the model's own refusal) catches part of these cases, but a small model does not follow instructions perfectly.
+    \item \emph{Small local models.} Models of a few billion parameters are more likely than large hosted models to paraphrase incorrectly or to add details. Answers are therefore presented together with their sources, and the student is reminded to check the slide.
+    \item \emph{Speed.} On a computer without a dedicated GPU an answer may take tens of seconds. With a consumer GPU the first quick check measured a median of under one second per answered question, but the first question after start-up waits for the models to load (Section~\ref{sec:rag-eval}). Response times are therefore always reported with the machine and the configuration on which they were measured.
+\end{itemize}
+
+These limitations define the evaluation plan: the full evaluation set measures retrieval and refusal separately, and its results, not expectations, are reported in Section~\ref{sec:rag-eval}.
