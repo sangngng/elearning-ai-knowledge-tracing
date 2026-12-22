@@ -1,124 +1,206 @@
-# Hệ thống E-Learning tích hợp AI (Knowledge Tracing)
+# Hệ thống E-Learning tích hợp AI
 
-Nền tảng quản lý học tập (LMS) theo phong cách BKeL của ĐH Bách Khoa - ĐHQG-HCM, dùng chung cho nhiều môn học: học kỳ, lớp môn học, thời khóa biểu, buổi học, điểm danh bằng mã PIN, ngân hàng câu hỏi gắn nhãn kỹ năng. Thuật toán Knowledge Tracing (BKT, DKT) là phần mở rộng nhỏ, làm sau khi hệ thống ổn định.
+Nền tảng quản lý học tập (LMS) theo phong cách BKeL của Trường ĐH Bách khoa - ĐHQG-HCM, dùng chung cho nhiều môn học: lớp môn học, thời khóa biểu, buổi học và tài liệu, điểm danh bằng mã PIN, quiz gắn nhãn kỹ năng, bảng điểm và trang thống kê cho sinh viên, giảng viên.
+
+Phần AI của đồ án này là **trợ lý môn học (RAG)**: trả lời câu hỏi chỉ dựa trên tài liệu của lớp, kèm nguồn và số trang, chạy hoàn toàn trên máy của hệ thống. Knowledge Tracing (BKT, DKT) để dành cho đồ án tốt nghiệp.
 
 | | |
 |---|---|
-| Học phần | Specialized Project (CO4029), HK261 (2026-2027) |
+| Học phần | Specialized Project (CO4029), học kỳ 262 (2026-2027) |
 | Mã đề tài | HK261-DAGD1-480 |
 | GVHD | TS. Nguyễn Quốc Minh, Khoa KH&KT Máy tính |
-| Nhóm | Nguyễn Ngọc Sáng (2353046), Nguyễn Hữu Hào (2352296), Phạm Quang Tuấn (2353275) |
+| Nhóm | Nguyễn Ngọc Sáng (2353046), Nguyễn Hữu Hào (2352296) |
 
-## 1. Chạy nhanh (Windows)
+**Mục lục:** [Tình trạng](#1-tình-trạng) · [Chạy nhanh trên Windows](#2-chạy-nhanh-windows) · [Chạy bằng lệnh](#3-chạy-bằng-lệnh-mọi-hệ-điều-hành) · [Tài khoản và dữ liệu mẫu](#4-tài-khoản-và-dữ-liệu-mẫu) · [Trợ lý môn học](#5-trợ-lý-môn-học-rag) · [Cấu trúc](#6-kiến-trúc-và-cấu-trúc-thư-mục) · [Kiểm thử](#7-kiểm-thử) · [Quy tắc kỹ thuật](#8-quy-tắc-kỹ-thuật) · [Quy trình](#9-quy-trình-làm-việc) · [Sự cố](#10-xử-lý-sự-cố)
 
-Yêu cầu: **Docker Desktop** (chờ dòng "Engine running") và **Node.js LTS**.
+## 1. Tình trạng
 
-1. Nhấp đúp `scripts\start-dev.bat`. File này bật PostgreSQL và Adminer, tạo `.env`, cài thư viện, mở backend và frontend, rồi mở trình duyệt.
-2. Nhấp đúp `scripts\refresh-demo.bat` để nạp nhanh dữ liệu minh họa và slide bài giảng (cần Docker chạy; lệnh này xóa sạch và tạo lại database), hoặc dùng seed chính thức: `cd backend && npm ci && npm run seed`.
-3. Xem database: `http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning`, mật khẩu `postgres`.
+Trong 28 use case có 20 đã làm, 1 làm một phần, 7 chưa làm (đối chiếu với mã nguồn trong [`UC_INVENTORY_VERIFICATION.md`](docs/requirements/UC_INVENTORY_VERIFICATION.md)).
+
+| Phần | Tình trạng |
+|---|---|
+| Lớp, thời khóa biểu, buổi học, tài liệu, điểm danh, làm quiz, điểm, thống kê | Dùng được trên web |
+| Trợ lý môn học | `ai_service` chạy được qua dòng lệnh và API riêng; giao diện đã có tab. **Backend chưa có API nối hai phần, nên hỏi trên web sẽ báo lỗi** |
+| Hồ sơ cá nhân, soạn ngân hàng câu hỏi, tạo quiz, màn hình quản trị | Chưa làm; câu hỏi, quiz, học kỳ và lớp nạp bằng script |
+| Bản đồ năng lực AI | Giao diện dùng số liệu minh họa, chưa nối mô hình |
+
+## 2. Chạy nhanh (Windows)
+
+Yêu cầu: **Docker Desktop** (chờ dòng "Engine running") và **Node.js 20 trở lên**.
+
+1. Nhấp đúp `scripts\start-dev.bat`. File này bật PostgreSQL và Adminer, tạo file `.env`, cài thư viện, mở backend và frontend trong hai cửa sổ, rồi mở trình duyệt.
+2. Nhấp đúp `scripts\refresh-demo.bat` để nạp dữ liệu mẫu và slide bài giảng. **Lệnh này xóa sạch database trên máy và không hỏi xác nhận.**
+3. Mở http://localhost:3000 và đăng nhập bằng [tài khoản mẫu](#4-tài-khoản-và-dữ-liệu-mẫu).
+
+Để tắt: đóng cửa sổ backend và frontend, rồi chạy `scripts\stop-dev.bat` (dữ liệu được giữ lại).
 
 | Cổng | Dịch vụ | Địa chỉ |
 |---|---|---|
 | 3000 | Frontend (Next.js) | http://localhost:3000 |
 | 8080 | Backend API | http://localhost:8080/health |
-| 8081 | Adminer (xem database) | đường dẫn ở bước 3 |
-| 5432 | PostgreSQL 15 | `postgres` / `postgres` / `elearning` |
-| 8000 | AI service BKT (tùy chọn) | chạy riêng bằng FastAPI; xem `ai_service/README.md` |
-| 11434 | Ollama (tùy chọn) | bật bằng `docker compose --profile ollama up -d ollama` |
+| 8081 | Adminer (xem database) | [Mở Adminer](http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning), mật khẩu `postgres` |
+| 5432 | PostgreSQL 15 + pgvector | user `postgres`, mật khẩu `postgres`, database `elearning` |
+| 8000 | AI service (tùy chọn) | http://localhost:8000/health |
+| 11434 | Ollama (tùy chọn) | http://localhost:11434 |
 
-Các file khác trong `scripts\`: `stop-dev.bat` (tắt, giữ dữ liệu), `refresh-demo.bat` (xóa sạch database rồi nạp lại dữ liệu demo và slide, không hỏi xác nhận).
+## 3. Chạy bằng lệnh (mọi hệ điều hành)
 
-## 2. Chạy bằng lệnh (mọi hệ điều hành)
+Chạy từ thư mục gốc của kho mã:
 
 ```bash
-# Cơ sở dữ liệu + Adminer (tự áp dụng backend/db/schema.sql)
+# 1. Database và Adminer (tự áp dụng backend/db/schema.sql khi tạo database lần đầu)
 docker compose up -d
 
-# Backend
+# 2. Backend
 cd backend
-cp .env.example .env        # đặt JWT_SECRET là một chuỗi dài, ngẫu nhiên
-npm ci
-npm run dev                 # kiểm tra: npm run typecheck
-
-# Frontend (cửa sổ khác)
-cd frontend
-cp .env.example .env.local  # NEXT_PUBLIC_API_URL=http://localhost:8080
+cp .env.example .env        # đổi JWT_SECRET thành một chuỗi dài, ngẫu nhiên
 npm ci
 npm run dev
 ```
 
-Docker compose có các nhóm dịch vụ:
-- Mặc định: `postgres`, `adminer`.
-- `--profile app`: backend và frontend dạng container. Chạy `docker compose --profile app up -d --build`.
-- `--profile ollama`: máy chủ mô hình ngôn ngữ Ollama. Sau đó kéo model bằng `docker compose exec ollama ollama pull qwen2.5:3b`.
-- PostgreSQL dùng image pgvector cho các vector embedding 1024 chiều.
+```bash
+# 3. Frontend (cửa sổ thứ hai, từ thư mục gốc)
+cd frontend
+cp .env.example .env.local
+npm ci
+npm run dev
+```
 
-## 3. Tài khoản và dữ liệu mẫu
+```bash
+# 4. Dữ liệu mẫu và slide (cửa sổ thứ ba, từ thư mục gốc; database còn trống, backend đang chạy)
+docker exec -i elearning_postgres psql -U postgres -d elearning -v ON_ERROR_STOP=1 < scripts/demo_seed_CO2003.sql
+node scripts/load_materials.mjs
+```
 
-Môn đang triển khai đầu tiên là CO2003 (Cấu trúc dữ liệu và Giải thuật). Cơ sở dữ liệu đã hỗ trợ nhiều môn và nhiều lớp; giao diện hiện mới hiển thị CO2003 và mỗi lớp mẫu có 10 buổi (9 chương và một buổi ôn tập), giảng viên thêm buổi tùy ý. Sau `refresh-demo.bat` có 1 giảng viên, 8 sinh viên, lớp CC01 của CO2003 với 10 buổi, 10 kỹ năng, 48 câu hỏi. Mật khẩu mọi tài khoản mẫu: `Demo@2026`.
+Trong PowerShell không dùng được dấu `<`; hãy chạy `scripts\refresh-demo.bat` thay cho bước 4.
+
+Các nhóm dịch vụ trong `docker-compose.yml`:
+
+| Lệnh | Dịch vụ |
+|---|---|
+| `docker compose up -d` | PostgreSQL, Adminer |
+| `docker compose --profile app up -d --build` | Thêm backend và frontend dạng container (tắt bản `npm run dev` trước vì trùng cổng) |
+| `docker compose --profile ai --profile ollama up -d --build` | Thêm AI service và Ollama; xem [mục 5](#5-trợ-lý-môn-học-rag) |
+
+## 4. Tài khoản và dữ liệu mẫu
+
+Mật khẩu của mọi tài khoản mẫu: `Demo@2026`. Chưa có tài khoản quản trị mẫu.
 
 | Vai trò | Email |
 |---|---|
-| Giảng viên | a.nguyen@hcmut.edu.vn |
-| Sinh viên | b.nguyen@hcmut.edu.vn (và c.tran, d.le, e.pham, f.hoang, g.vu, h.do, k.ngo cùng đuôi @hcmut.edu.vn) |
+| Giảng viên | `a.nguyen@hcmut.edu.vn` |
+| Sinh viên | `b.nguyen`, `c.tran`, `d.le`, `e.pham`, `f.hoang`, `g.vu`, `h.do`, `k.ngo` (cùng đuôi `@hcmut.edu.vn`) |
 
-Lệnh seed chính thức là `cd backend && npm run seed`; xem `backend/README.md`. Giao diện web lấy toàn bộ dữ liệu từ API (xem `frontend/README.md`); `scripts\refresh-demo.bat` nạp thêm lịch sử điểm danh 7 buổi đã học, kết quả quiz buổi 1-6 và bảng điểm (chuyên cần, quiz, bài tập lớn, giữa kỳ; cuối kỳ chưa có điểm) để các trang thống kê và điểm có số liệu.
+Hệ thống hỗ trợ nhiều môn và nhiều lớp, số buổi của mỗi lớp không cố định. Dữ liệu mẫu hiện có một lớp của môn đầu tiên, CO2003 (Cấu trúc dữ liệu và Giải thuật): lớp CC01, 10 buổi (9 chương và một buổi ôn tập), 10 kỹ năng, 48 câu hỏi. Có hai cách nạp, chọn một:
 
-## 4. Kiến trúc và cấu trúc thư mục
+| Cách nạp | Có gì | Dữ liệu đang có |
+|---|---|---|
+| `scripts\refresh-demo.bat` | Dữ liệu trên, cộng điểm danh buổi 1-7, kết quả quiz buổi 1-6, bảng điểm (cuối kỳ chưa có điểm) và 10 file tài liệu | Bị xóa hết |
+| `cd backend && npm run seed` | Chỉ có tài khoản, lớp, buổi học, kỹ năng, câu hỏi | Được giữ; chạy lại nhiều lần được |
 
-Ba tầng: Frontend (Next.js 14) gọi Backend (Express, TypeScript) qua REST, Backend đọc ghi PostgreSQL. AI service (FastAPI) nối vào Backend ở giai đoạn sau.
+Nên dùng cách đầu khi demo, vì các trang thống kê và điểm cần có số liệu.
+
+Slide trong `materials/CO2003/` thuộc về các tác giả của môn học và chỉ dùng cho đồ án này; nguồn ghi ở [`docs/materials/CO2003/README.md`](docs/materials/CO2003/README.md).
+
+## 5. Trợ lý môn học (RAG)
+
+Luồng xử lý: trích chữ từ PDF/PPTX theo từng trang, tạo embedding bằng BGE-M3 (1024 chiều), tìm bằng pgvector trong tài liệu của đúng lớp đó, rồi trả lời bằng Qwen2.5 3B trên Ollama. Câu hỏi nằm ngoài tài liệu sẽ bị từ chối.
+
+Yêu cầu: Python 3.10 trở lên, [Ollama](https://ollama.com/download), và dữ liệu mẫu đã nạp kèm slide. Lần đầu tải khoảng 1,9 GB (Qwen2.5) và 2,3 GB (BGE-M3). Ví dụ trên Windows:
+
+```bat
+ollama pull qwen2.5:3b
+cd ai_service
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+copy .env.example .env
+python -m rag.cli ingest --class-code CC01
+python -m rag.cli ask --class-code CC01 "What are the two main components of a recursive algorithm?"
+```
+
+Kiểm tra nhanh ngày 09/12/2026 với 15 câu (Core i7-13700F, RTX 4060 Ti, ngưỡng tương đồng 0,521):
+
+| Tiêu chí | Kết quả |
+|---|---|
+| Câu trong môn học được trả lời | 10/10 |
+| Trích đúng trang của đáp án mẫu | 8/10 |
+| Câu ngoài môn học bị từ chối | 5/5 |
+| Thời gian trả lời trung vị | 0,75 giây |
+
+Độ đúng của nội dung trả lời chưa được chấm, và bộ đánh giá đầy đủ 50 câu chưa chạy. Số liệu gốc ở [`docs/evaluation/results/`](docs/evaluation/results/).
+
+Hướng dẫn đầy đủ (GPU, chọn ngưỡng, Docker): [`ai_service/README.md`](ai_service/README.md). API giữa backend và AI service: [`rag-api-contract.md`](docs/architecture/rag-api-contract.md).
+
+## 6. Kiến trúc và cấu trúc thư mục
+
+Frontend (Next.js 14, React) gọi backend (Express, TypeScript) qua REST; backend đọc ghi PostgreSQL. AI service (Python, FastAPI) dùng chung database và thư mục tài liệu với backend.
 
 ```text
 .
 ├── backend/          REST API
-│   ├── src/          server.ts, app.ts, config/, middleware/, routes/ (auth, academic, quizzes)
-│   └── db/           schema.sql (19 bảng, nguồn duy nhất), schema.dbml
-├── frontend/         Cổng BKeL (Next.js 14, React)
-├── ai_service/       Dịch vụ AI: baseline BKT, dữ liệu ASSISTments mẫu
-├── docs/             requirements/, architecture/, database/, diagrams/, data/ (dữ liệu môn học)
+│   ├── src/          server.ts, app.ts, config/, middleware/, services/, routes/
+│   ├── db/           schema.sql (19 bảng, nguồn duy nhất), schema.dbml, seed.ts
+│   └── tests/        Test tích hợp với PostgreSQL
+├── frontend/         Giao diện web (app/) và test giao diện (tests/)
+├── ai_service/       Trợ lý môn học (rag/, api/, eval/, tests/) và baseline BKT (models/)
+├── materials/        Slide môn học để nạp vào lớp mẫu
+├── docs/             Yêu cầu, kiến trúc, database, sơ đồ, dữ liệu môn học, đánh giá, kiểm thử
 ├── report/           Mã nguồn LaTeX của báo cáo
-├── management/       ROADMAP.md, TASKS.md, MEETINGS.md
-├── scripts/          Các file .bat chạy nhanh trên Windows và dữ liệu mẫu
+├── management/       Lộ trình, bảng công việc, nhật ký họp
+├── scripts/          File .bat cho Windows và script nạp dữ liệu mẫu
 ├── docker-compose.yml
 └── CONTRIBUTING.md
 ```
 
-Mỗi loại tài liệu chỉ có một bản: CSDL ở `backend/db/`, sơ đồ ở `docs/diagrams/`.
+| Cần tìm | Xem ở |
+|---|---|
+| Danh sách API | [`backend/README.md`](backend/README.md) |
+| Màn hình và API tương ứng | [`frontend/README.md`](frontend/README.md) |
+| Từ điển dữ liệu | [`DATABASE_DICTIONARY.md`](docs/database/DATABASE_DICTIONARY.md) |
+| Đặc tả 28 use case | [`UC_SPECS_28.md`](docs/requirements/UC_SPECS_28.md) |
+| Sơ đồ | [`docs/diagrams/`](docs/diagrams/) |
 
-## 5. Tham khảo kỹ thuật
+Biên dịch báo cáo (cần TeX Live hoặc MiKTeX): `cd report`, rồi chạy `pdflatex main.tex` hai lần.
 
-- Xác thực: JWT (hạn một ngày), gửi qua header `Authorization: Bearer <token>`. Đăng ký tạo tài khoản sinh viên.
-- Điểm danh PIN: bốn chữ số ngẫu nhiên, hiệu lực 1 phút (giảng viên có thể chọn 1-15 phút qua `durationMinutes`); mỗi sinh viên chỉ được nhập 2 lần mỗi buổi, sai cả 2 lần thì bị khóa (HTTP 429) và phải báo giảng viên điểm danh tay; mỗi sinh viên chỉ có một bản ghi điểm danh mỗi buổi.
-- Sĩ số lớp: trigger PostgreSQL với khóa `FOR UPDATE`; vượt sĩ số trả lỗi `Class capacity has been reached`.
-- Mã định danh phải là UUID hợp lệ (ký tự thứ 13 từ 1 đến 8, ký tự thứ 17 là 8, 9, a hoặc b). Khi viết seed, để PostgreSQL sinh bằng `gen_random_uuid()`.
-- Danh sách endpoint và quy tắc: `backend/README.md`. Từ điển dữ liệu: `docs/database/DATABASE_DICTIONARY.md`.
-- Biên dịch báo cáo: `cd report && pdflatex main.tex && pdflatex main.tex`.
+## 7. Kiểm thử
 
-## 6. Quy trình làm việc
+| Phần | Lệnh | Ghi chú |
+|---|---|---|
+| Backend, kiểu dữ liệu | `cd backend && npm run typecheck` | |
+| Backend, tích hợp | `cd backend && npm test` | Đặt `TEST_DATABASE_URL` trỏ tới một database trống dành riêng cho test, **không** dùng database `elearning` |
+| Frontend, build | `cd frontend && npm run build` | |
+| Frontend, giao diện (T13-T16) | `cd frontend && npm run test:ui` | Backend đang chạy với dữ liệu mẫu, và `CORS_ORIGIN` trong `backend/.env` có thêm `http://localhost:3010`. Mặc định dùng Microsoft Edge; đặt `CHROME_PATH` để dùng Chromium khác. Test ghi đè ảnh trong `docs/testing/evidence/` |
+| AI service | `cd ai_service && python -m pytest -q` | Không cần tải mô hình |
 
-Chi tiết trong `CONTRIBUTING.md`. Tóm tắt:
+## 8. Quy tắc kỹ thuật
 
-1. Lấy việc từ `management/TASKS.md`, tạo nhánh `feat/<mã-việc>-<chủ-đề>` từ `main`.
-2. Làm nhỏ, commit rõ ràng (`feat`, `fix`, `docs`, `test`, `chore`), mở pull request, nhờ một người khác review.
-3. Cập nhật cột trạng thái trong `TASKS.md` ngay trong pull request.
-4. Báo tiến độ vào nhóm tối thứ Tư và thứ Sáu: đã xong, đang bị chặn, việc tiếp theo.
+- **Xác thực:** JWT có hạn một ngày, gửi qua header `Authorization: Bearer <token>`. Tự đăng ký chỉ tạo được tài khoản sinh viên.
+- **Điểm danh PIN:** bốn chữ số ngẫu nhiên, hiệu lực 1 phút (giảng viên chọn được 1-15 phút qua `durationMinutes`). Sinh viên nhập sai 2 lần trong một buổi thì bị khóa (HTTP 429) và phải nhờ giảng viên điểm danh tay. Mỗi sinh viên có tối đa một bản ghi điểm danh mỗi buổi.
+- **Danh sách lớp:** giảng viên nhập từ hệ thống đăng ký môn học; sinh viên không tự ghi danh. Trigger của PostgreSQL chặn việc vượt sĩ số, kể cả khi nhiều yêu cầu đến cùng lúc (HTTP 409).
+- **Quiz:** chấm trên máy chủ; API không trả đáp án đúng khi sinh viên lấy đề.
+- **Mã định danh:** UUID. Khi viết dữ liệu mẫu, để PostgreSQL sinh bằng `gen_random_uuid()`.
+- **Đổi database:** chỉ sửa `backend/db/schema.sql`, và file này phải chạy lại được nhiều lần.
 
-**Việc chỉ được coi là xong khi:** mã đã merge qua pull request; có test hoặc bản ghi test kèm bằng chứng; `docs/` hoặc `report/` đã cập nhật; không có bí mật, đường dẫn máy cá nhân hay emoji; typecheck (`npm run typecheck`) và build (`npm run build`) đạt.
+## 9. Quy trình làm việc
 
-Quy ước mã: TypeScript với kiểu rõ ràng và bắt lỗi chặt chẽ; thay đổi CSDL chỉ làm trong `schema.sql` và phải chạy lại được nhiều lần; biểu tượng dùng SVG; không đưa `.env` hay dữ liệu database vào Git.
+1. Tạo nhánh từ `main`: `feat/<mã-việc>-<chủ-đề>`, `fix/<chủ-đề>`, `docs/<chủ-đề>` hoặc `chore/<chủ-đề>`.
+2. Commit nhỏ, có tiền tố `feat`, `fix`, `docs`, `test` hoặc `chore`; mở pull request và nhờ thành viên còn lại review.
+3. Một việc chỉ xong khi đã merge, có test hoặc bản ghi test kèm bằng chứng, và `docs/` hoặc `report/` đã cập nhật nếu hành vi thay đổi.
+4. Không đưa `.env`, bí mật, dữ liệu database hay đường dẫn máy cá nhân vào Git. Không dùng emoji trong mã, giao diện và tài liệu; biểu tượng dùng SVG.
 
-## 7. Tiến độ
+Quy tắc chi tiết ở [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-Lộ trình, mốc họp GVHD và cổng chất lượng: `management/ROADMAP.md`. Phân công theo tuần: `management/TASKS.md`. Nhật ký họp: `management/MEETINGS.md`. Họp GVHD vào Chủ nhật, hai tuần một lần (kế tiếp 22/11/2026).
-
-## 8. Xử lý sự cố
+## 10. Xử lý sự cố
 
 | Triệu chứng | Cách xử lý |
 |---|---|
 | Docker báo không kết nối được engine | Mở Docker Desktop, chờ "Engine running", chạy lại. |
-| Lỗi `port is already allocated` (5432) | Máy đang có PostgreSQL khác dùng cổng này: tắt dịch vụ đó hoặc đổi cổng trong `docker-compose.yml`. |
-| Adminer báo "Connection refused" | Ô System đang là MySQL: mở bằng đường dẫn ở mục 1, hoặc chọn PostgreSQL. |
+| `port is already allocated` ở cổng 5432 | Máy đang có PostgreSQL khác: tắt dịch vụ đó, hoặc đổi cổng trong `docker-compose.yml` và `DATABASE_URL` trong `backend/.env`. |
+| Adminer báo "Connection refused" | Ô System đang là MySQL: mở bằng đường dẫn ở [mục 2](#2-chạy-nhanh-windows), hoặc chọn PostgreSQL. |
 | Backend báo `Missing required environment variable: JWT_SECRET` | Chưa tạo `backend/.env` hoặc chưa đặt `JWT_SECRET`. |
-| `npm` bị chặn vì "running scripts is disabled" | `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, hoặc dùng `npm.cmd`. |
-| Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã nạp: chạy lại `scripts\refresh-demo.bat` (tự xóa và nạp lại). |
-| Cần database sạch | `docker compose down -v` rồi `docker compose up -d` (xóa toàn bộ dữ liệu). |
+| Trang web không gọi được API khi đổi cổng frontend | Thêm địa chỉ mới vào `CORS_ORIGIN` trong `backend/.env`, rồi khởi động lại backend. |
+| Tab "Trợ lý môn học" báo lỗi khi hỏi | Backend chưa có API này; dùng dòng lệnh ở [mục 5](#5-trợ-lý-môn-học-rag). |
+| `npm` bị chặn vì "running scripts is disabled" | Chạy `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, hoặc dùng `npm.cmd`. |
+| Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã có sẵn: chạy `scripts\refresh-demo.bat` để xóa và nạp lại. |
+| Cần database sạch | `docker compose down -v`, rồi `docker compose up -d` (xóa toàn bộ dữ liệu). |
