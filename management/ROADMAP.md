@@ -43,7 +43,7 @@ Họp GVHD vào Chủ nhật, hai tuần một lần. Cập nhật lần cuối:
 
 ## 5. Làn AI (Knowledge Tracing)
 
-Ngân sách: tối đa khoảng 10% thời gian của Sang đến 06/12, sau đó tăng lên nếu qua cổng G3.
+Ngân sách: tối đa khoảng 10% thời gian của Sáng đến 06/12, sau đó tăng lên nếu qua cổng G3.
 
 | Giai đoạn | Thời gian | Việc | Sản phẩm |
 |---|---|---|---|
@@ -76,13 +76,13 @@ Quyết định: tích hợp AI chỉ bắt đầu khi hệ thống đủ UC1-UC
 
 | Rủi ro | Ảnh hưởng | Biện pháp | Phụ trách |
 |---|---|---|---|
-| Đã xử lý 21/11: frontend nối API | — | — | Sang |
+| Đã xử lý 21/11: frontend nối API | — | — | Sáng |
 | Chưa có Dockerfile | Không chạy được bằng một lệnh | S1-4, hạn 19/11 | Hào |
 | Ngân hàng câu hỏi lệch (2 kỹ năng chỉ có 1 câu) | Cản trở AI sau này và gây hỏi khi bảo vệ | S1-15: tối thiểu 4 câu mỗi kỹ năng | Tuấn |
 | Tài liệu tham khảo viết từ trí nhớ | Sai thông tin trích dẫn | S1-10: đối chiếu từng mục | Tuấn |
-| Báo cáo 50 và 70 trang | Trượt mốc | Nội dung viết trước hạn theo bảng việc; có danh sách mục dự phòng để thêm | Sang |
-| AI lấn thời gian của hệ thống | Hệ thống thiếu hoàn thiện khi bảo vệ | Giới hạn ngân sách làn AI; chỉ tích hợp sau G3 | Sang |
-| Hệ thống gắn cứng một môn (10 buổi, dữ liệu CO2003) | Không mở rộng được sang môn khác | S2-11, S2-12, S2-13 | Hào, Sang, Tuấn |
+| Báo cáo 50 và 70 trang | Trượt mốc | Nội dung viết trước hạn theo bảng việc; có danh sách mục dự phòng để thêm | Sáng |
+| AI lấn thời gian của hệ thống | Hệ thống thiếu hoàn thiện khi bảo vệ | Giới hạn ngân sách làn AI; chỉ tích hợp sau G3 | Sáng |
+| Hệ thống gắn cứng một môn (10 buổi, dữ liệu CO2003) | Không mở rộng được sang môn khác | S2-11, S2-12, S2-13 | Hào, Sáng, Tuấn |
 | Ba người cùng sửa một kho | Xung đột merge | Nhánh ngắn, pull request, mỗi thư mục một chủ (xem CONTRIBUTING.md) | Cả nhóm |
 
 ## 9. Nếu bị trễ (thứ tự cắt giảm)

@@ -1,6 +1,6 @@
 # Bảng công việc
 
-Phân công: **Sang** (frontend, tích hợp, báo cáo, theo dõi tiến độ), **Hào** (backend, CSDL, Docker), **Tuấn** (yêu cầu, dữ liệu, tài liệu, nội dung báo cáo).
+Phân công: **Sáng** (frontend, tích hợp, báo cáo, theo dõi tiến độ), **Hào** (backend, CSDL, Docker), **Tuấn** (yêu cầu, dữ liệu, tài liệu, nội dung báo cáo).
 Trạng thái: `todo`, `doing`, `review`, `done`. Bảng được rà vào vào thứ Tư và thứ Sáu. Mỗi nhiệm vụ làm trên nhánh riêng (xem `CONTRIBUTING.md`).
 
 ## Sprint 1: 16/11 - 22/11 (mục tiêu: hệ thống thật, đã tích hợp)
@@ -30,7 +30,7 @@ Trạng thái: `todo`, `doing`, `review`, `done`. Bảng được rà vào vào 
 | S1-10 | Đối chiếu 44 tài liệu tham khảo, thêm ngày truy cập cho nguồn online | 20/11 | Danh sách đã sửa (BibTeX hoặc văn bản) | Từng mục đúng tác giả, năm, nhan đề, đường dẫn mở được | todo |
 | S1-11 | Viết mục so sánh BKeL/Moodle và mục rủi ro cho báo cáo | 21/11 | 4-5 trang | Có nguồn trích dẫn; khớp với phạm vi hệ thống | todo |
 
-### Sang (Frontend, báo cáo)
+### Sáng (Frontend, báo cáo)
 
 | ID | Nhiệm vụ | Hạn | Kết quả nộp | Trạng thái |
 |---|---|---|---|---|
@@ -46,18 +46,18 @@ Phụ thuộc: S1-1 cần S1-3 và S1-14; S1-6 cần S1-3; S1-17 cần S1-8, S1-
 
 | ID | Nhiệm vụ | Phụ trách | Hạn |
 |---|---|---|---|
-| S2-1 | Màn hình giảng viên: mở/đóng PIN, tổng hợp điểm danh, quản lý buổi học | Sang | 29/11 |
-| S2-2 | Màn hình sinh viên: ghi danh, tài liệu, làm quiz và lưu kết quả | Sang | 29/11 |
+| S2-1 | Màn hình giảng viên: mở/đóng PIN, tổng hợp điểm danh, quản lý buổi học | Sáng | 29/11 |
+| S2-2 | Màn hình sinh viên: ghi danh, tài liệu, làm quiz và lưu kết quả | Sáng | 29/11 |
 | S2-3 | Endpoint còn thiếu cho quiz (kết quả theo kỹ năng) và tài liệu buổi học, có test | Hào | 27/11 |
 | S2-4 | Test phân quyền theo vai trò (sinh viên không gọi được endpoint của giảng viên) | Hào | 29/11 |
 | S2-5 | Kịch bản demo cho từng use case, có kết quả mong đợi | Tuấn | 29/11 |
 | S2-6 | Báo cáo đạt 50 trang (mốc 30/11) | Cả nhóm | 30/11 |
 | S2-7 | Test end-to-end toàn bộ use case và danh sách lỗi | Tuấn | 04/12 |
-| S2-8 | Sửa lỗi, kiểm tra hiệu năng truy vấn lịch và tổng hợp điểm danh | Hào, Sang | 05/12 |
+| S2-8 | Sửa lỗi, kiểm tra hiệu năng truy vấn lịch và tổng hợp điểm danh | Hào, Sáng | 05/12 |
 | S2-11 | Hỗ trợ nhiều môn ở CSDL và API: thêm `GET /api/courses` (giới hạn số buổi đã bỏ ngày 06/12: `session_number` từ 1, `sessions/bulk` nhận số buổi bất kỳ); có test | Hào | 29/11 |
-| S2-12 | Giao diện nhiều môn: danh sách khóa học và trang môn học lấy từ API, bỏ dữ liệu gắn cứng CO2003 | Sang | 04/12 |
+| S2-12 | Giao diện nhiều môn: danh sách khóa học và trang môn học lấy từ API, bỏ dữ liệu gắn cứng CO2003 | Sáng | 04/12 |
 | S2-13 | Bộ dữ liệu môn thứ hai (ít buổi hơn, khoảng 10 câu hỏi gắn kỹ năng) để kiểm chứng nhiều môn | Tuấn | 01/12 |
-| S2-9 | Làn AI giai đoạn A: ghi chú BKT/DKT, hợp đồng dữ liệu và API, chạy baseline BKT | Sang | 06/12 |
+| S2-9 | Làn AI giai đoạn A: ghi chú BKT/DKT, hợp đồng dữ liệu và API, chạy baseline BKT | Sáng | 06/12 |
 | S2-10 | Hào hỗ trợ: endpoint hoặc script xuất `quiz_interactions` ra CSV đúng hợp đồng dữ liệu | Hào | 06/12 |
 
 ## Sprint 3: 07/12 - 20/12 (mục tiêu: chất lượng và báo cáo 70 trang)
