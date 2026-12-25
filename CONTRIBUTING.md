@@ -1,16 +1,16 @@
 # Quy trình làm việc nhóm
 
-Ba thành viên, một kho mã, phản hồi nhanh.
+Hai thành viên, một kho mã, phản hồi nhanh.
 
 ## Phân chia thư mục (mỗi thư mục một chủ; người khác đóng góp qua pull request)
 
 | Thư mục | Chủ | Người review |
 |---|---|---|
-| `frontend/` | Sang | Hào |
-| `backend/`, `docker-compose.yml` | Hào | Sang |
-| `docs/requirements/`, `docs/data/`, `docs/diagrams/` | Tuấn | Sang |
-| `report/` | Sang (gộp đóng góp) | Tuấn |
-| `management/` | Sang | --- |
+| `frontend/` | Sáng | Hào |
+| `backend/`, `docker-compose.yml` | Hào | Sáng |
+| `docs/requirements/`, `docs/data/`, `docs/diagrams/` | Sáng | Hào |
+| `report/` | Sáng (gộp đóng góp) | Hào |
+| `management/` | Sáng | Hào |
 
 ## Nhánh và commit
 
@@ -22,7 +22,7 @@ Ba thành viên, một kho mã, phản hồi nhanh.
 ## Báo cáo tiến độ
 
 - Cập nhật cột trạng thái trong `management/TASKS.md` ngay trong pull request hoàn thành việc đó.
-- Tối thứ Tư và thứ Sáu mỗi người nhắn vào nhóm: đã xong gì, đang bị chặn bởi gì, việc tiếp theo. Leader cập nhật bảng.
+- Tối thứ Tư và thứ Sáu mỗi người nhắn vào nhóm: đã xong gì, đang bị chặn bởi gì, việc tiếp theo. Sáng cập nhật bảng.
 - Việc chỉ được coi là xong khi đạt Định nghĩa hoàn thành trong `management/ROADMAP.md`.
 
 ## Quy tắc mã

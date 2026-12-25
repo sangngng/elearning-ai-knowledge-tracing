@@ -1,7 +1,7 @@
 # OVERALL SYSTEM ARCHITECTURE & AI PIPELINE
 
 > **System:** Adaptive E-Learning System with Integrated Knowledge Tracing  
-> **Authors:** Nguyen Ngoc Sang (Lead), Nguyen Huu Hao, Pham Quang Tuan  
+> **Authors:** Nguyen Ngoc Sang, Nguyen Huu Hao, Pham Quang Tuan  
 > **Advisor:** Dr. Nguyen Quoc Minh (Department of Artificial Intelligence, HCMUT CSE)  
 
 ---

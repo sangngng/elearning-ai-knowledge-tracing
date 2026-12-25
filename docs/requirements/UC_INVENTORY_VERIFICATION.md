@@ -57,7 +57,7 @@ Con số này đúng như báo cáo. UC16 tính là Có (trừ tạo hàng loạ
 - **UC22:** ghi mở từ tab Thành viên hoặc Thống kê; chỉ tab Thành viên có. Đã sửa.
 - **UC25:** ghi "tổng trọng số vượt 100% bị từ chối"; **chỉ giao diện kiểm tra**, API thì không. Đã ghi rõ.
 
-### 2. Lỗi nhỏ ở code (báo Hào hoặc Sang)
+### 2. Lỗi nhỏ ở code (báo Hào hoặc Sáng)
 - `POST /api/classes/:id/grade-components` không kiểm tra tổng trọng số ≤ 100% (chỉ `GradeComponentModal` kiểm tra).
 - Không còn giới hạn số buổi mỗi lớp (06/12): `schema.sql` chỉ yêu cầu `session_number >= 1`, giảng viên thêm buổi tùy ý; môn mẫu CO2003 có 10 buổi. Việc S2-11 (hỗ trợ nhiều môn) chưa làm.
 - Tab **"Bản đồ năng lực AI"** (`RadarTab`) hiển thị dữ liệu mẫu cố định (`SKILL_MASTERY_SAMPLE`). Thầy đã chuyển Knowledge Tracing sang học kỳ 2 và quy ước chung là "mọi số liệu lấy từ CSDL". Nên ẩn tab này khi demo, hoặc ghi rõ là dữ liệu minh họa, vì thầy có thể hỏi.

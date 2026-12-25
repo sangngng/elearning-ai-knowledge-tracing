@@ -1,6 +1,6 @@
 """
 Dataset Inspection and Exploratory Data Analysis (EDA) Script
-Author: Nguyen Ngoc Sang (AI Lead)
+Author: Nguyen Ngoc Sang
 Topic: Knowledge Tracing on Benchmark Educational Dataset
 (Written with Python Standard Library - Zero external dependencies)
 """
