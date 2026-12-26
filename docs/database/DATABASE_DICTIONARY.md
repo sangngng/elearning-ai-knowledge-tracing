@@ -37,7 +37,7 @@ System accounts. `role` is `student`, `instructor`, or `admin`. Self-registratio
 | Field | Rule / meaning |
 |---|---|
 | `id` | UUID primary key |
-| `code` | Unique short key, e.g. `HK261` |
+| `code` | Unique short key, e.g. `Semester 262` |
 | `name` | Display name, e.g. “Học kỳ 1 năm học 2026-2027” |
 | `start_date`, `end_date` | Semester date range; start must be on or before end |
 | `is_active` | Partial unique index permits at most one active semester |

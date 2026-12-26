@@ -111,10 +111,10 @@ async function seed() {
       userIds.set(user.email, result.rows[0].id)
     }
 
-    await client.query("UPDATE semesters SET is_active = false WHERE is_active AND code <> 'HK261'")
+    await client.query("UPDATE semesters SET is_active = false WHERE is_active AND code <> 'Semester 262'")
     const semesterResult = await client.query(
       `INSERT INTO semesters (code, name, start_date, end_date, is_active)
-       VALUES ('HK261', 'Semester 1, 2026-2027', '2026-09-07', '2026-12-27', true)
+       VALUES ('Semester 262', 'Semester 262 (2026-2027)', '2026-09-07', '2026-12-27', true)
        ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, start_date = EXCLUDED.start_date,
          end_date = EXCLUDED.end_date, is_active = true
        RETURNING id`,
@@ -129,11 +129,11 @@ async function seed() {
     if (!courseResult.rowCount) {
       courseResult = await client.query(
         `INSERT INTO courses (instructor_id, title, description, is_published)
-         VALUES ($1, $2, '10-session demonstration course for HK261', true) RETURNING id`,
+         VALUES ($1, $2, '10-session demonstration course for Semester 262', true) RETURNING id`,
         [instructorId, courseTitle],
       )
     } else {
-      await client.query('UPDATE courses SET description = $2, is_published = true WHERE id = $1', [courseResult.rows[0].id, '10-session demonstration course for HK261'])
+      await client.query('UPDATE courses SET description = $2, is_published = true WHERE id = $1', [courseResult.rows[0].id, '10-session demonstration course for Semester 262'])
     }
     const courseId = courseResult.rows[0].id
     const classResult = await client.query(

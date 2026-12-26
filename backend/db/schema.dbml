@@ -21,7 +21,7 @@ Table users {
 
 Table semesters {
   id uuid [pk]
-  code varchar(20) [not null, unique, note: 'Example: HK261']
+  code varchar(20) [not null, unique, note: 'Example: Semester 262']
   name varchar(160) [not null]
   start_date date [not null]
   end_date date [not null]
