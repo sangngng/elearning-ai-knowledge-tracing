@@ -186,7 +186,7 @@ export default function Course({ app, cls }) {
         {sessions && (
           <>
             {tab === 'sessions' && <SessionsTab ctx={ctx} />}
-            {tab === 'assistant' && <AssistantTab app={app} cls={cls} />}
+            {tab === 'assistant' && <AssistantTab key={cls.class_id} app={app} cls={cls} />}
             {tab === 'attendance' && (isLecturer ? <LecturerAttendance ctx={ctx} setFocusId={setFocusId} /> : <StudentAttendance ctx={ctx} />)}
             {tab === 'timetable' && <TimetableTab schedule={schedule} classId={cls.class_id} />}
             {tab === 'participants' && <ParticipantsTab app={app} cls={cls} />}

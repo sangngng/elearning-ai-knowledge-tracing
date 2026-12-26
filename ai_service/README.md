@@ -20,7 +20,8 @@ Hợp đồng API với backend: `docs/architecture/rag-api-contract.md`.
 | `rag/cli.py` | Lệnh dòng: liệt kê lớp, nạp, xem đoạn đã lưu, hỏi thử |
 | `api/rag_routes.py` | Các endpoint `/v1/...` |
 | `eval/calibrate_threshold.py` | Chọn `RAG_MIN_SIMILARITY` từ dữ liệu |
-| `eval/quick_check.py` | Chạy bộ kiểm tra nhanh 10 + 5 câu và lưu kết quả thật |
+| `eval/quick_check.py` | Chạy bộ kiểm tra nhanh 10 + 5 câu, hoặc bộ 40 + 10 câu với `--set ../docs/evaluation/chatbot_eval_CO2003.json`, và lưu kết quả thật |
+| `eval/compare_retrieval.py` | So sánh truy xuất trước và sau khi gộp các trang slide trùng nội dung, trên cùng bộ câu hỏi |
 | `tests/` | pytest (không cần tải mô hình; test CSDL chạy khi có `TEST_DATABASE_URL`) |
 
 ## 2. Chạy trên máy (Windows, lần đầu)

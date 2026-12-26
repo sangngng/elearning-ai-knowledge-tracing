@@ -16,7 +16,8 @@ function fmtSeconds(ms) {
 }
 
 function Citation({ c, onOpen }) {
-  const page = c.page_number ? `trang ${c.page_number}` : 'không rõ trang';
+  const range = c.page_end && c.page_end !== c.page_number ? `${c.page_number}–${c.page_end}` : c.page_number;
+  const page = c.page_number ? `trang ${range}` : 'không rõ trang';
   return (
     <li style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '8px 10px', borderRadius: 10, background: 'var(--surface-2)' }}>
       <span className="badge badge-brand" style={{ flex: 'none' }}>[{c.ref}]</span>
@@ -77,7 +78,9 @@ export function AssistantTab({ app, cls }) {
   const loadHistory = useCallback(async () => {
     try {
       const { items } = await api.assistantHistory(cls.class_id);
-      setTurns([...items].reverse());
+      const saved = new Set(items.map((item) => item.id));
+      // Keep a question sent while the history was still loading.
+      setTurns((t) => [...[...items].reverse(), ...t.filter((turn) => !saved.has(turn.id))]);
       setHistoryError('');
     } catch (err) {
       setHistoryError(err.status === 404 ? '' : err.message); // history API not deployed yet: start empty

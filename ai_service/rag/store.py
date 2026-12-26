@@ -45,6 +45,8 @@ class RetrievedChunk:
     page_number: int | None
     content: str
     similarity: float
+    # Last page of a run of consecutive pages with this same text (None: a single page).
+    page_end: int | None = None
 
 
 _MATERIAL_SELECT = """

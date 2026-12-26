@@ -97,7 +97,7 @@ export interface QuizResult { quizId: string; score: number; total: number; answ
 /** Course assistant (RAG). Contract: docs/architecture/rag-api-contract.md, section 4. */
 export interface AssistantCitation {
   ref: number; material_id: string; material_title: string; original_filename: string | null;
-  session_number: number; session_title: string; page_number: number | null; similarity: number; excerpt: string;
+  session_number: number; session_title: string; page_number: number | null; page_end?: number | null; similarity: number; excerpt: string;
 }
 export interface AssistantTurn {
   id?: string; question: string; answer: string; refused: boolean; refusal_reason?: string | null;

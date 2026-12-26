@@ -54,6 +54,11 @@ class Settings(BaseSettings):
 
     # Retrieval and refusal.
     top_k: int = Field(default=5, alias="RAG_TOP_K")
+    # Animated slides are exported as several consecutive pages with the same text. They
+    # are merged into one passage with a page range, so copies do not use up the top_k
+    # places. candidate_k is how many chunks are read from the database before merging.
+    merge_duplicate_pages: bool = Field(default=True, alias="RAG_MERGE_DUPLICATE_PAGES")
+    candidate_k: int = Field(default=40, alias="RAG_CANDIDATE_K")
     # Cosine similarity (1 - cosine distance) the best chunk must reach before the
     # language model is called at all. Below it the assistant refuses.
     min_similarity: float = Field(default=0.5, alias="RAG_MIN_SIMILARITY")
