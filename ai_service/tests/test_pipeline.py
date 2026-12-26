@@ -88,23 +88,24 @@ def test_stream_yields_tokens_then_done(settings):
 
 def test_stream_hides_marker(settings):
     pipeline, _ = make(settings, reply=NOT_FOUND_MARKER)
-    events = list(pipeline.stream_answer("class", "stack queue list"))
+    events = list(pipeline.stream_answer("class", "What is a stack? last in first out"))
     assert [kind for kind, _ in events] == ["done"] and events[0][1].refused
 
 
 def test_marker_after_other_text_is_a_refusal_and_never_shown(settings):
     reply = f"A stack needs less memory [1]. {NOT_FOUND_MARKER}"
     pipeline, _ = make(settings, reply=reply)
-    result = pipeline.answer("class", "stack queue list")
-    assert result.refused and result.answer == REFUSAL_EN and result.citations == []
-    events = list(pipeline.stream_answer("class", "stack queue list"))
+    result = pipeline.answer("class", "What is a stack? last in first out")
+    assert result.refusal_reason == "model_found_no_answer"
+    assert result.answer == REFUSAL_EN and result.citations == []
+    events = list(pipeline.stream_answer("class", "What is a stack? last in first out"))
     assert "NOT_" not in "".join(p for kind, p in events if kind == "token")
     assert events[-1][1].refused
 
 
 def test_stream_keeps_text_that_only_looks_like_the_marker(settings):
     pipeline, _ = make(settings, reply="It is NOT_I but NO")
-    events = list(pipeline.stream_answer("class", "stack queue list"))
+    events = list(pipeline.stream_answer("class", "What is a stack? last in first out"))
     assert "".join(p for kind, p in events if kind == "token") == events[-1][1].answer
 
 
