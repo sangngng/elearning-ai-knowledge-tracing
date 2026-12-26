@@ -61,10 +61,10 @@ class Settings(BaseSettings):
     candidate_k: int = Field(default=40, alias="RAG_CANDIDATE_K")
     # Cosine similarity (1 - cosine distance) the best chunk must reach before the
     # language model is called at all. Below it the assistant refuses.
-    min_similarity: float = Field(default=0.5, alias="RAG_MIN_SIMILARITY")
+    min_similarity: float = Field(default=0.52, alias="RAG_MIN_SIMILARITY")
     # Chunks that pass the gate but fall far below the best one are dropped from the
     # prompt, so weakly related pages are not cited.
-    relative_margin: float = Field(default=0.12, alias="RAG_RELATIVE_MARGIN")
+    relative_margin: float = Field(default=0.16, alias="RAG_RELATIVE_MARGIN")
 
 
 @lru_cache

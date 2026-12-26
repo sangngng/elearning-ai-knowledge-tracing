@@ -114,8 +114,8 @@ Cấu hình đang chạy (mô hình embedding, mô hình ngôn ngữ, top_k, ng�
 
 Xem `ai_service/.env.example`. Các ngưỡng không viết cứng trong mã:
 
-- `RAG_MIN_SIMILARITY` (mặc định 0.5): độ tương đồng cosine tối thiểu của đoạn tốt nhất; dưới mức này từ chối không gọi mô hình.
-- `RAG_RELATIVE_MARGIN` (0.12): bỏ các đoạn thấp hơn đoạn tốt nhất quá mức này.
+- `RAG_MIN_SIMILARITY` (mặc định 0.52): độ tương đồng cosine tối thiểu của đoạn tốt nhất; dưới mức này từ chối không gọi mô hình.
+- `RAG_RELATIVE_MARGIN` (0.16): bỏ các đoạn thấp hơn đoạn tốt nhất quá mức này.
 - `RAG_MERGE_DUPLICATE_PAGES` (true), `RAG_CANDIDATE_K` (40): lấy 40 đoạn gần nhất, gộp các trang liên tiếp trùng nội dung thành một đoạn, rồi mới giữ `RAG_TOP_K` đoạn. Không cần nạp lại tài liệu khi bật hoặc tắt.
 - `RAG_TOP_K` (5), `RAG_CHUNK_MAX_CHARS` (1200), `RAG_CHUNK_OVERLAP_CHARS` (150).
 
