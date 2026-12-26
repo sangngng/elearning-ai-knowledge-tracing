@@ -5,7 +5,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test:ui": "node tests/T13-T16.mjs"
+    "test:ui": "node tests/T13-T16.mjs",
+    "test:admin": "node tests/admin-ui.mjs"
   },
   "dependencies": {
     "next": "14.2.15",

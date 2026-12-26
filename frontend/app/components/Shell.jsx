@@ -11,6 +11,7 @@ const NAV = [
   { id: 'dashboard', label: 'Bảng điều khiển', icon: 'layout' },
   { id: 'my-courses', label: 'Khóa học của tôi', icon: 'book' },
 ];
+const ADMIN_NAV = [...NAV, { id: 'admin', label: 'Quản trị', icon: 'shield' }];
 
 /** Sessions starting within the next 48 hours, shown as reminders. */
 function reminders(schedule) {
@@ -65,6 +66,7 @@ export default function Shell({ app, children }) {
 
   const crumbs = [{ label: 'Trang chủ', to: 'home' }];
   if (view === 'dashboard') crumbs.push({ label: 'Bảng điều khiển' });
+  if (view === 'admin') crumbs.push({ label: 'Quản trị' });
   if (view === 'my-courses') crumbs.push({ label: 'Khóa học của tôi' });
   if (view === 'course') {
     crumbs.push({ label: 'Khóa học của tôi', to: 'my-courses' });
@@ -85,7 +87,7 @@ export default function Shell({ app, children }) {
 
         <div className="sb-section">Điều hướng</div>
         <nav className="sb-nav">
-          {NAV.map((n) => (
+          {(user.role === 'admin' ? ADMIN_NAV : NAV).map((n) => (
             <button
               key={n.id}
               className={`sb-link ${view === n.id || (n.id === 'my-courses' && view === 'course') ? 'active' : ''}`}
@@ -100,7 +102,7 @@ export default function Shell({ app, children }) {
           ))}
         </nav>
 
-        <div className="sb-section">{isInstructor ? 'Lớp giảng dạy' : 'Lớp đang học'}</div>
+        <div className="sb-section">{user.role === 'admin' ? 'Tất cả lớp' : isInstructor ? 'Lớp giảng dạy' : 'Lớp đang học'}</div>
         {classes.map((c, i) => {
           const { code, name } = splitCourseTitle(c.course_title);
           const cover = coverFor(i);

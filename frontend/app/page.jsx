@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import Auth from './components/Auth';
 import Shell from './components/Shell';
 import Course from './components/Course';
+import AdminView from './components/Admin';
 import { DashboardView, HomeView, MyCoursesView } from './components/views';
 import { PinModal, QuizModal, Toasts } from './components/Modals';
 import { api, getToken, onUnauthorized, roleLabel, setToken } from './lib/api';
@@ -21,7 +22,7 @@ export default function Portal() {
   const [loadError, setLoadError] = useState('');
   const [activeClassId, setActiveClassId] = useState(null);
 
-  const [view, setView] = useState('home'); // home | dashboard | my-courses | course
+  const [view, setView] = useState('home'); // home | dashboard | my-courses | course | admin
   const [courseTab, setCourseTab] = useState('sessions');
   const [theme, setTheme] = useState('light');
   const [search, setSearch] = useState('');
@@ -134,6 +135,7 @@ export default function Portal() {
         {view === 'home' && <HomeView app={app} />}
         {view === 'dashboard' && <DashboardView app={app} />}
         {view === 'my-courses' && <MyCoursesView app={app} />}
+        {view === 'admin' && user.role === 'admin' && <AdminView app={app} />}
         {view === 'course' && activeClass && <Course key={activeClass.class_id} app={app} cls={activeClass} />}
       </Shell>
       {pinSession && <PinModal app={app} session={pinSession} onClose={() => setPinSession(null)} />}

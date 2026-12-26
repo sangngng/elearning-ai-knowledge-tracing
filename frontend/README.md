@@ -14,6 +14,7 @@ Chỉ bản đồ năng lực AI còn dùng dữ liệu minh họa (`app/data/sk
 | Điểm danh của sinh viên | `POST /api/sessions/:id/attendance/check-in`, `GET /api/schedule` (`my_attendance`) |
 | Thành viên, Thống kê | `GET /api/classes/:id/attendance/summary` |
 | Bài kiểm tra | `GET /api/sessions/:id/quizzes`, `POST /api/quizzes/:id/submit` |
+| Quản trị (chỉ admin; backend chưa có API) | `/api/admin/...` theo `docs/architecture/admin-api-contract.md`, `GET /api/classes` |
 
 ## Chạy cục bộ
 
