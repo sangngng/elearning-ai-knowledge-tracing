@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import re
 import time
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Iterator, Sequence
 
@@ -66,6 +66,7 @@ class Citation:
     page_number: int | None
     similarity: float
     excerpt: str
+    page_end: int | None = None  # set when the same slide text spans several pages
 
 
 @dataclass
@@ -104,6 +105,38 @@ class NoTextExtracted(ValueError):
 def _embedding_text(material: MaterialRecord, content: str) -> str:
     # The title gives short slides ("Definition ...") the topic they belong to.
     return f"{material.title}\n{content}"
+
+
+def merge_duplicate_pages(hits: Sequence[RetrievedChunk]) -> list[RetrievedChunk]:
+    """Merge chunks with identical text on consecutive pages of one material.
+
+    Order by similarity is kept. The merged chunk points at the first page of the run and
+    ``page_end`` holds the last one. The same text on pages that are not next to each other
+    stays separate, so a page range never covers unrelated pages.
+    """
+    groups: dict[tuple[str, str], list[RetrievedChunk]] = {}
+    for hit in hits:
+        if hit.page_number is not None:
+            groups.setdefault((hit.material_id, hit.content), []).append(hit)
+    merged: dict[str, RetrievedChunk] = {}
+    dropped: set[str] = set()
+    for group in groups.values():
+        by_page = sorted(group, key=lambda hit: hit.page_number)
+        runs = [[by_page[0]]]
+        for hit in by_page[1:]:
+            if hit.page_number <= runs[-1][-1].page_number + 1:
+                runs[-1].append(hit)
+            else:
+                runs.append([hit])
+        for run in runs:
+            first, last = run[0].page_number, run[-1].page_number
+            if first == last:
+                continue
+            # The run takes the place of its best-ranked member.
+            best = next(hit for hit in group if any(hit is member for member in run))
+            merged[best.chunk_id] = replace(best, page_number=first, page_end=last)
+            dropped.update(hit.chunk_id for hit in run if hit is not best)
+    return [merged.get(hit.chunk_id, hit) for hit in hits if hit.chunk_id not in dropped]
 
 
 class RagPipeline:
@@ -153,7 +186,12 @@ class RagPipeline:
         self, class_id: str, question: str, session_ids: Sequence[str] | None = None
     ) -> tuple[list[RetrievedChunk], list[RetrievedChunk]]:
         """Return (all retrieved chunks, chunks that pass the similarity gates)."""
-        hits = self.store.search(class_id, self.embedder.embed_query(question), self.settings.top_k, session_ids)
+        top_k = self.settings.top_k
+        merge = self.settings.merge_duplicate_pages
+        limit = max(top_k, self.settings.candidate_k) if merge else top_k
+        hits = self.store.search(class_id, self.embedder.embed_query(question), limit, session_ids)
+        if merge:
+            hits = merge_duplicate_pages(hits)[:top_k]
         if not hits or hits[0].similarity < self.settings.min_similarity:
             return hits, []
         floor = max(self.settings.min_similarity, hits[0].similarity - self.settings.relative_margin)
@@ -164,6 +202,8 @@ class RagPipeline:
         blocks = []
         for number, chunk in enumerate(passages, start=1):
             page = f", page {chunk.page_number}" if chunk.page_number else ""
+            if chunk.page_end:
+                page = f", pages {chunk.page_number}-{chunk.page_end}"
             blocks.append(
                 f"[{number}] {chunk.material_title} (session {chunk.session_number}{page})\n{chunk.content}"
             )
@@ -188,6 +228,7 @@ class RagPipeline:
                     page_number=chunk.page_number,
                     similarity=round(chunk.similarity, 4),
                     excerpt=chunk.content[:300],
+                    page_end=chunk.page_end,
                 )
             )
         return citations

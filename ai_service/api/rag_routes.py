@@ -75,6 +75,8 @@ def rag_config(pipeline: RagPipeline = Depends(get_pipeline)) -> dict:
         "top_k": s.top_k,
         "min_similarity": s.min_similarity,
         "relative_margin": s.relative_margin,
+        "merge_duplicate_pages": s.merge_duplicate_pages,
+        "candidate_k": s.candidate_k,
         "chunk_max_chars": s.chunk_max_chars,
         "chunk_overlap_chars": s.chunk_overlap_chars,
     }

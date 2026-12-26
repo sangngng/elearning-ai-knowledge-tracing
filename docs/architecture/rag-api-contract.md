@@ -48,6 +48,7 @@ Trả về 200:
       "session_number": 3,
       "session_title": "...",
       "page_number": 32,
+      "page_end": null,
       "similarity": 0.71,
       "excerpt": "300 ký tự đầu của đoạn"
     }
@@ -59,6 +60,8 @@ Trả về 200:
   "latency_ms": 9490
 }
 ```
+
+`page_end` khác `null` khi cùng một slide được xuất thành nhiều trang liên tiếp có nội dung giống hệt nhau (hiệu ứng trong slide): nguồn khi đó là trang `page_number` đến `page_end`. Backend chỉ cần giữ nguyên mảng `citations`.
 
 Khi từ chối: `refused = true`, `citations = []`, `answer` là câu từ chối (tiếng Việt nếu câu hỏi có dấu tiếng Việt, ngược lại tiếng Anh), `refusal_reason` là:
 
@@ -113,6 +116,7 @@ Xem `ai_service/.env.example`. Các ngưỡng không viết cứng trong mã:
 
 - `RAG_MIN_SIMILARITY` (mặc định 0.5): độ tương đồng cosine tối thiểu của đoạn tốt nhất; dưới mức này từ chối không gọi mô hình.
 - `RAG_RELATIVE_MARGIN` (0.12): bỏ các đoạn thấp hơn đoạn tốt nhất quá mức này.
+- `RAG_MERGE_DUPLICATE_PAGES` (true), `RAG_CANDIDATE_K` (40): lấy 40 đoạn gần nhất, gộp các trang liên tiếp trùng nội dung thành một đoạn, rồi mới giữ `RAG_TOP_K` đoạn. Không cần nạp lại tài liệu khi bật hoặc tắt.
 - `RAG_TOP_K` (5), `RAG_CHUNK_MAX_CHARS` (1200), `RAG_CHUNK_OVERLAP_CHARS` (150).
 
 Ngưỡng được chọn bằng `ai_service/eval/calibrate_threshold.py` trên các câu hỏi **không** thuộc bộ kiểm tra nhanh, rồi mới chạy bộ kiểm tra nhanh, để tránh chỉnh theo câu hỏi demo.

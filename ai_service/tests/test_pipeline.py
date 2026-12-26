@@ -1,6 +1,8 @@
 """Answering logic with an in-memory store: refusal gates, citations, streaming."""
 
-from rag.pipeline import NOT_FOUND_MARKER, REFUSAL_EN, REFUSAL_VI, RagPipeline
+from dataclasses import replace
+
+from rag.pipeline import NOT_FOUND_MARKER, REFUSAL_EN, REFUSAL_VI, RagPipeline, merge_duplicate_pages
 from rag.store import RetrievedChunk
 
 from conftest import HashingEmbedder, ScriptedLLM
@@ -107,3 +109,44 @@ def test_file_without_text_is_reported_not_indexed(settings, tmp_path):
     pipeline, _ = make(settings)
     with pytest.raises(NoTextExtracted):
         pipeline.ingest(material)
+
+
+# ------------------------------------------------------------- repeated slide pages
+def hit(page, text, similarity, material="m"):
+    return RetrievedChunk(f"{material}-{page}", material, "Chapter 9 - Graph", "ch09.pdf", 9, "Graph",
+                          page, text, similarity)
+
+
+def test_consecutive_pages_with_the_same_text_become_one_page_range():
+    hits = [hit(32, "DFS", 0.68), hit(30, "DFS", 0.68), hit(31, "DFS", 0.68), hit(25, "BFS", 0.6)]
+    merged = merge_duplicate_pages(hits)
+    assert [(h.page_number, h.page_end) for h in merged] == [(30, 32), (25, None)]
+    assert merged[0].similarity == 0.68
+
+
+def test_same_text_elsewhere_is_not_merged():
+    hits = [hit(2, "Overview", 0.6), hit(20, "Overview", 0.6), hit(3, "Overview", 0.6, material="other")]
+    assert merge_duplicate_pages(hits) == hits
+
+
+def test_copies_do_not_push_other_pages_out_of_top_k(settings):
+    embedder = HashingEmbedder()
+    passages = [(page, "Adjacency matrix properties: symmetric matrix memory") for page in range(12, 18)]
+    passages.append((5, "Adjacency matrix preferred when the graph is dense or edge lookup must be quick"))
+    question = "adjacency matrix properties"
+    store = UniqueStore(embedder, passages)
+
+    before = RagPipeline(settings.model_copy(update={"merge_duplicate_pages": False}), store, embedder, ScriptedLLM())
+    assert 5 not in [h.page_number for h in before.retrieve("class", question)[0]]
+
+    after = RagPipeline(settings, store, embedder, ScriptedLLM("Properties [1]."))
+    assert [(h.page_number, h.page_end) for h in after.retrieve("class", question)[0]] == [(12, 17), (5, None)]
+    citation = after.answer("class", question).citations[0]
+    assert (citation.page_number, citation.page_end) == (12, 17)
+
+
+class UniqueStore(MemoryStore):
+    """MemoryStore whose chunk ids differ per page, as in the database."""
+
+    def search(self, *args, **kwargs):
+        return [replace(h, chunk_id=str(h.page_number)) for h in super().search(*args, **kwargs)]
