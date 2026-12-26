@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 
@@ -46,7 +47,8 @@ def main() -> None:
         scores.append((item["type"] == "in_scope", best))
         print(f"{item['id']:<6} {item['type']:<13} best={best:.4f} {hit_ok}")
 
-    candidates = sorted({round(s, 3) for _, s in scores})
+    # Rounded down, so a question whose score is the threshold itself still passes the gate.
+    candidates = sorted({math.floor(s * 1000) / 1000 for _, s in scores})
     best_t, best_acc = None, -1.0
     for t in candidates:
         tpr = sum(1 for ins, s in scores if ins and s >= t) / max(1, sum(1 for ins, _ in scores if ins))

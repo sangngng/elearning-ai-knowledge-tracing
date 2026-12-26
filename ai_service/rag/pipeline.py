@@ -6,7 +6,8 @@ Answering follows three gates, so the assistant only speaks from the class mater
    assistant refuses without calling the language model.
 2. Prompt gate: the model sees only the retrieved passages and is told to reply with
    a fixed marker when they do not contain the answer.
-3. Output gate: a reply that is (or starts with) the marker becomes a refusal.
+3. Output gate: a reply that contains the marker anywhere becomes a refusal, because a
+   small model sometimes copies a loosely related passage and then adds the marker.
 
 Every answer carries citations (material, session, page) of the passages it used.
 """
@@ -235,7 +236,17 @@ class RagPipeline:
 
     @staticmethod
     def _is_not_found(text: str) -> bool:
-        return text.strip().strip(".").upper().startswith(NOT_FOUND_MARKER)
+        return NOT_FOUND_MARKER in text.upper()
+
+    @staticmethod
+    def _held_back(text: str) -> int:
+        """Length of the end of ``text`` that could be the start of the marker."""
+        upper = text.upper()
+        return next(
+            (size for size in range(min(len(upper), len(NOT_FOUND_MARKER)), 0, -1)
+             if NOT_FOUND_MARKER.startswith(upper[-size:])),
+            0,
+        )
 
     # ---------------------------------------------------------------- answering
     def answer(self, class_id: str, question: str, session_ids: Sequence[str] | None = None) -> Answer:
@@ -278,19 +289,16 @@ class RagPipeline:
             return
         generation_started = time.perf_counter()
         buffer = ""
-        released = False
+        sent = 0
         for piece in self.llm.stream_chat(SYSTEM_PROMPT, self.build_user_prompt(question, passages)):
             buffer += piece
-            if released:
-                yield "token", piece
-            elif len(buffer.strip()) >= len(NOT_FOUND_MARKER) or not NOT_FOUND_MARKER.startswith(
-                buffer.strip().upper()
-            ):
-                # Hold the first characters back until the reply cannot be the refusal marker.
-                if self._is_not_found(buffer):
-                    continue
-                released = True
-                yield "token", buffer
+            if self._is_not_found(buffer):
+                continue
+            # Hold back characters that may turn out to be the beginning of the marker.
+            ready = len(buffer) - self._held_back(buffer)
+            if ready > sent:
+                yield "token", buffer[sent:ready]
+                sent = ready
         text = buffer.strip()
         generation_ms = int((time.perf_counter() - generation_started) * 1000)
         latency_ms = int((time.perf_counter() - started) * 1000)
@@ -300,8 +308,8 @@ class RagPipeline:
                 retrieval_ms, generation_ms, latency_ms,
             )
             return
-        if not released:
-            yield "token", text
+        if sent < len(buffer):
+            yield "token", buffer[sent:]
         yield "done", Answer(
             text, False, None, self._citations(text, passages), best, self.llm.model,
             retrieval_ms, generation_ms, latency_ms,

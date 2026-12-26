@@ -92,6 +92,22 @@ def test_stream_hides_marker(settings):
     assert [kind for kind, _ in events] == ["done"] and events[0][1].refused
 
 
+def test_marker_after_other_text_is_a_refusal_and_never_shown(settings):
+    reply = f"A stack needs less memory [1]. {NOT_FOUND_MARKER}"
+    pipeline, _ = make(settings, reply=reply)
+    result = pipeline.answer("class", "stack queue list")
+    assert result.refused and result.answer == REFUSAL_EN and result.citations == []
+    events = list(pipeline.stream_answer("class", "stack queue list"))
+    assert "NOT_" not in "".join(p for kind, p in events if kind == "token")
+    assert events[-1][1].refused
+
+
+def test_stream_keeps_text_that_only_looks_like_the_marker(settings):
+    pipeline, _ = make(settings, reply="It is NOT_I but NO")
+    events = list(pipeline.stream_answer("class", "stack queue list"))
+    assert "".join(p for kind, p in events if kind == "token") == events[-1][1].answer
+
+
 def test_file_without_text_is_reported_not_indexed(settings, tmp_path):
     import pytest
     from pypdf import PdfWriter
