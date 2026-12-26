@@ -646,7 +646,7 @@ Sơ đồ tổng quan theo vai trò: `docs/diagrams/uc/00_Overview_by_role.png`.
 **Luồng chính (Main flow)**
 
 1. The administrator opens semester management.
-2. The administrator enters code (e.g.\ HK261), start and end dates.
+2. The administrator enters code (e.g.\ Semester 262), start and end dates.
 3. The administrator marks one semester as active.
 
 **Luồng thay thế và ngoại lệ (Alternative and exception flows)**

@@ -9,7 +9,7 @@ insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333336','Vu Van G','g.vu@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333337','Do Van H','h.do@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333338','Ngo Thi K','k.ngo@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
-insert into semesters(id,code,name,start_date,end_date,is_active) values ('22222222-2222-4222-8222-222222222222','HK261','Semester 1, 2026-2027','2026-09-07','2026-12-27',true);
+insert into semesters(id,code,name,start_date,end_date,is_active) values ('22222222-2222-4222-8222-222222222222','Semester 262','Semester 262 (2026-2027)','2026-09-07','2026-12-27',true);
 insert into courses(id,instructor_id,title,description,is_published) values ('44444444-4444-4444-8444-444444444444','11111111-1111-4111-8111-111111111111','CO2003 Data Structures and Algorithms','4 credits, 10 sessions',true);
 insert into course_classes(id,course_id,semester_id,class_code,instructor_id,max_capacity,default_room) values ('55555555-5555-4555-8555-555555555555','44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222','CC01','11111111-1111-4111-8111-111111111111',60,'B4-301');
 insert into enrollments(class_id,user_id) values ('55555555-5555-4555-8555-555555555555','33333333-3333-4333-8333-333333333331');
@@ -96,7 +96,7 @@ insert into questions(quiz_id,skill_id,prompt,options,correct_answer,position) v
 insert into questions(quiz_id,skill_id,prompt,options,correct_answer,position) values ('bbbbbbbb-bbbb-4bbb-8bbb-000000000009',(select id from skills where code='DSA-GRAPH'),'A complete undirected graph (every pair of vertices is connected) has 5 vertices. How many edges does it have?','[{"id": "A", "text": "5"}, {"id": "B", "text": "10"}, {"id": "C", "text": "15"}, {"id": "D", "text": "20"}]'::jsonb,'B',4);
 insert into questions(quiz_id,skill_id,prompt,options,correct_answer,position) values ('bbbbbbbb-bbbb-4bbb-8bbb-000000000009',(select id from skills where code='DSA-GRAPH'),'When is an adjacency list usually better than an adjacency matrix?','[{"id": "A", "text": "When the graph is sparse (few edges)"}, {"id": "B", "text": "When the number of vertices is very small"}, {"id": "C", "text": "When the graph is complete"}, {"id": "D", "text": "When edge lookup must be O(1) for every pair"}]'::jsonb,'A',5);
 insert into course_sessions(id,class_id,session_number,title,session_date,start_time,end_time,room) values ('aaaaaaaa-aaaa-4aaa-8aaa-000000000010','55555555-5555-4555-8555-555555555555',10,'Review','2026-12-22','07:00','09:50','B4-301');
--- Attendance history for sessions 1-7 (held before 06/12/2026), so the statistics page has data.
+-- Attendance history for sessions 1-7 (already held), so the statistics page has data.
 -- Deterministic: the same students are late, absent or excused every time the file is loaded.
 -- No record = absent (a finished session without a record counts as absent).
 insert into attendance_records(session_id,user_id,status,checkin_time,method,note)
@@ -186,3 +186,22 @@ select c.id, e.user_id,
 from grade_components c
 join enrollments e on e.class_id = c.class_id and e.status = 'enrolled'
 where c.id in ('cccccccc-cccc-4ccc-8ccc-000000000003','cccccccc-cccc-4ccc-8ccc-000000000004');
+
+-- Move the whole demo semester forward by whole weeks, so that sessions 1-7 have been held and session 8 is the next one
+-- on the day the file is loaded. Weekdays do not change. Run scripts/refresh-demo.bat shortly before a demonstration.
+do $$
+declare
+  today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
+  next_session date := (select session_date from course_sessions
+                        where class_id = '55555555-5555-4555-8555-555555555555' and session_number = 8);
+  days integer := case when today < next_session then 0 else ((today - next_session) / 7 + 1) * 7 end;
+begin
+  update semesters set start_date = start_date + days, end_date = end_date + days
+    where id = '22222222-2222-4222-8222-222222222222';
+  update course_sessions set session_date = session_date + days
+    where class_id = '55555555-5555-4555-8555-555555555555';
+  update attendance_records set checkin_time = checkin_time + make_interval(days => days);
+  update quiz_interactions set created_at = created_at + make_interval(days => days);
+  update quiz_submissions set submitted_at = submitted_at + make_interval(days => days);
+end
+$$;

@@ -1,6 +1,6 @@
 # USE CASE SPECIFICATION (E-LEARNING SYSTEM WITH AI INTEGRATION)
 
-> **Course:** Specialized Project (CO4029), semester HK261  
+> **Course:** Specialized Project (CO4029), Semester 262  
 > **Topic:** Design of an E-Learning System with AI Integration (HK261-DAGD1-480)  
 > **Supervisor:** Dr. Nguyen Quoc Minh  
 > **Student Authors:** Nguyen Ngoc Sang, Nguyen Huu Hao, Pham Quang Tuan  

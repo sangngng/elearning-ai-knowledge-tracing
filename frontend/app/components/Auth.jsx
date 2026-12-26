@@ -4,9 +4,9 @@ import { useState } from 'react';
 import Icon from './Icon';
 
 const FEATURES = [
-  { icon: 'key', text: 'Điểm danh bằng mã PIN động, chống gian lận' },
-  { icon: 'brain', text: 'Knowledge Tracing theo dõi năng lực theo thời gian thực' },
-  { icon: 'target', text: 'Lộ trình học thích ứng và bài tập rèn luyện cá nhân hóa' },
+  { icon: 'calendar', text: 'Lịch học và tài liệu theo từng buổi của lớp' },
+  { icon: 'grades', text: 'Chuyên cần, quiz và điểm ở cùng một nơi' },
+  { icon: 'chat', text: 'Trợ lý trả lời từ tài liệu của lớp' },
 ];
 
 // Accounts created by the demo seed (scripts/demo_seed_CO2003.sql or `npm run seed`).
@@ -53,13 +53,13 @@ export default function Auth({ onLogin }) {
 
         <div className="auth-pitch">
           <span className="badge" style={{ background: 'rgba(255,255,255,.16)', color: '#fff', marginBottom: 18 }}>
-            <Icon name="sparkles" size={14} /> Tích hợp AI Knowledge Tracing
+            <Icon name="sparkles" size={14} /> Tích hợp trợ lý môn học
           </span>
           <h1>
-            Học tập thông minh,<br />
-            <em>đo được từng kỹ năng.</em>
+            Học theo từng buổi,<br />
+            <em>hỏi đáp có dẫn nguồn.</em>
           </h1>
-          <p>Nền tảng LMS chuẩn đại học kết hợp mô hình BKT và DKT để hiểu bạn đang vững ở đâu và cần ôn gì tiếp theo.</p>
+          <p>Hệ thống quản lý học tập cho lớp đại học, kèm trợ lý chỉ trả lời từ tài liệu mà giảng viên đã đưa lên lớp.</p>
           <ul className="auth-features">
             {FEATURES.map((f) => (
               <li key={f.icon}>
@@ -72,17 +72,13 @@ export default function Auth({ onLogin }) {
 
         <div className="auth-float" aria-hidden="true">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 600 }}>
-            <Icon name="brain" size={16} /> Năng lực của bạn
+            <Icon name="chat" size={16} /> How is a stack defined?
           </div>
-          {[['Mảng & Con trỏ', 92], ['Danh sách liên kết', 78], ['Cây nhị phân', 64]].map(([n, v]) => (
-            <div key={n}>
-              <div className="row"><span>{n}</span><b>{v}%</b></div>
-              <div className="bar"><i style={{ width: `${v}%` }} /></div>
-            </div>
-          ))}
+          <p>A Last In - First Out (LIFO) structure: insertions and deletions happen only at the top.</p>
+          <div className="row"><span>Nguồn</span><b>Chương 3, trang 32</b></div>
         </div>
 
-        <div className="auth-foot">Đồ án chuyên ngành CO4029 • HK261 • Mã đề tài HK261-DAGD1-480</div>
+        <div className="auth-foot">Đồ án chuyên ngành CO4029 • Semester 262 • Mã đề tài HK261-DAGD1-480</div>
       </aside>
 
       <main className="auth-panel">

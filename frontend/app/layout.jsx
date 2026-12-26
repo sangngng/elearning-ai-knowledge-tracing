@@ -16,8 +16,8 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata = {
-  title: 'BK-LMS AI | Hệ thống E-Learning thích ứng • ĐH Bách Khoa TP.HCM',
-  description: 'Hệ thống Quản lý Học tập tích hợp AI Knowledge Tracing - Khoa KH&KT Máy tính, ĐH Bách Khoa ĐHQG-HCM',
+  title: 'BK-LMS | Hệ thống E-Learning • ĐH Bách Khoa TP.HCM',
+  description: 'Hệ thống Quản lý Học tập tích hợp trợ lý môn học - Khoa KH&KT Máy tính, ĐH Bách Khoa ĐHQG-HCM',
   icons: { icon: '/bkel-logo.png' },
 };
 
