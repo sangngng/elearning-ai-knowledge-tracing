@@ -3,7 +3,7 @@
 # http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning  (password: postgres).
 # Application containers are opt-in profiles and need the Dockerfiles from task S1-4:
 #   docker compose --profile app up -d --build
-#   docker compose --profile ollama up -d ollama
+#   then pull the model with docker compose exec ollama ollama pull qwen2.5:3b
 #   docker compose exec ollama ollama pull qwen2.5:3b
 services:
   postgres:
@@ -51,6 +51,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev-only-secret-change-before-any-shared-deployment}
       CORS_ORIGIN: http://localhost:3000
       MATERIAL_STORAGE_DIR: /app/uploads
+      AI_SERVICE_URL: http://ai_service:8000
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
     ports:
       - "8080:8080"
     depends_on:
@@ -74,9 +76,9 @@ services:
 
   # Course assistant (RAG). Reads the files the back end stored and writes document_chunks.
   # BGE-M3 is downloaded into the ai_models volume on first use (about 2.3 GB).
-  #   docker compose --profile ai --profile ollama up -d --build
+  #   docker compose --profile app up -d --build
   ai_service:
-    profiles: ["ai"]
+    profiles: ["app"]
     build:
       context: ./ai_service
     container_name: elearning_ai_service
@@ -86,13 +88,15 @@ services:
       MATERIAL_STORAGE_DIR: /materials
       OLLAMA_URL: http://ollama:11434
       LLM_MODEL: ${LLM_MODEL:-qwen2.5:3b}
-      RAG_MIN_SIMILARITY: ${RAG_MIN_SIMILARITY:-0.5}
+      RAG_MIN_SIMILARITY: ${RAG_MIN_SIMILARITY:-0.52}
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-}
-    ports:
-      - "8000:8000"
+    expose:
+      - "8000"
     depends_on:
       postgres:
         condition: service_healthy
+      ollama:
+        condition: service_started
     volumes:
       - backend_materials:/materials:ro
       - ai_models:/models
@@ -100,12 +104,17 @@ services:
   ollama:
     image: ollama/ollama:latest
     container_name: elearning_ollama
-    profiles: ["ollama"]
+    profiles: ["app"]
     restart: unless-stopped
     ports:
       - "11434:11434"
     volumes:
       - ./.local/ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
 volumes:
   postgres_data:

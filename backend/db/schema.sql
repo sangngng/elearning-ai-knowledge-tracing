@@ -239,9 +239,12 @@ CREATE TABLE IF NOT EXISTS chat_history (
   answer TEXT NOT NULL,
   citations JSONB NOT NULL DEFAULT '[]'::jsonb,
   refused BOOLEAN NOT NULL DEFAULT false,
+  refusal_reason TEXT,
   latency_ms INTEGER CHECK (latency_ms IS NULL OR latency_ms >= 0),
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+ALTER TABLE chat_history ADD COLUMN IF NOT EXISTS refusal_reason TEXT;
 
 CREATE TABLE IF NOT EXISTS attendance_records (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

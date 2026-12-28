@@ -30,6 +30,7 @@ type QuestionData = {
 
 const samplePassword = 'Demo@2026'
 const instructor = { name: 'Nguyen Van A', email: 'a.nguyen@hcmut.edu.vn', role: 'instructor' }
+const admin = { name: 'Admin Demo', email: 'admin@hcmut.edu.vn', role: 'admin' }
 const students = [
   { name: 'Nguyen Van B', email: 'b.nguyen@hcmut.edu.vn' },
   { name: 'Tran Thi C', email: 'c.tran@hcmut.edu.vn' },
@@ -99,7 +100,7 @@ async function seed() {
     await client.query('BEGIN')
     const passwordHash = await bcrypt.hash(samplePassword, 10)
     const userIds = new Map<string, string>()
-    for (const user of [instructor, ...students]) {
+    for (const user of [instructor, admin, ...students]) {
       const result = await client.query(
         `INSERT INTO users (name, email, password_hash, role)
          VALUES ($1, $2, $3, $4::user_role)
@@ -114,7 +115,7 @@ async function seed() {
     await client.query("UPDATE semesters SET is_active = false WHERE is_active AND code <> 'Semester 262'")
     const semesterResult = await client.query(
       `INSERT INTO semesters (code, name, start_date, end_date, is_active)
-       VALUES ('Semester 262', 'Semester 262 (2026-2027)', '2026-09-07', '2026-12-27', true)
+       VALUES ('Semester 262', 'Semester 262 (2026-2027)', '2026-09-07', '2027-01-31', true)
        ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name, start_date = EXCLUDED.start_date,
          end_date = EXCLUDED.end_date, is_active = true
        RETURNING id`,
@@ -205,8 +206,8 @@ async function seed() {
     }
 
     await client.query('COMMIT')
-    console.log(`Seeded ${courseTitle}: 1 instructor, ${students.length} students, 1 class, ${sessionIds.size} sessions, ${skillCodes.length} skills, ${questionsFile.questions.length} questions.`)
-    console.log(`Sample login: ${instructor.email} / ${samplePassword}`)
+    console.log(`Seeded ${courseTitle}: 1 admin, 1 instructor, ${students.length} students, 1 class, ${sessionIds.size} sessions, ${skillCodes.length} skills, ${questionsFile.questions.length} questions.`)
+    console.log(`Sample logins: ${admin.email}, ${instructor.email} / ${samplePassword}`)
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined)
     throw error

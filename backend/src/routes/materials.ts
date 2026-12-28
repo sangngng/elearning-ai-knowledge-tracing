@@ -7,6 +7,7 @@ import { Router } from 'express'
 import { pool } from '../config/database'
 import { authenticate, requireRoles, type AuthRequest } from '../middleware/auth'
 import { canAccessClass, canManageClass } from '../services/access'
+import { ingestMaterialInAiService } from '../services/aiService'
 
 export const materialsRouter = Router()
 materialsRouter.use(authenticate)
@@ -39,6 +40,7 @@ const safeUnlink = async (filePath: string) => unlink(filePath).catch((error: No
 
 materialsRouter.post('/api/sessions/:sessionId/materials', requireRoles('instructor', 'admin'), upload.single('file'), async (req: AuthRequest, res, next) => {
   let filePath: string | undefined
+  let clientReleased = false
   const client = await pool.connect()
   try {
     const sessionId = routeParam(req.params.sessionId)
@@ -79,12 +81,21 @@ materialsRouter.post('/api/sessions/:sessionId/materials', requireRoles('instruc
     )
     await client.query('COMMIT')
     filePath = undefined
+    client.release()
+    clientReleased = true
+    // Indexing is best effort. The file and row are already committed; an AI-service error
+    // must never roll back a successful upload or erase the file.
+    try {
+      await ingestMaterialInAiService(materialId)
+    } catch (error) {
+      console.warn(`RAG indexing failed for material ${materialId}:`, error instanceof Error ? error.message : error)
+    }
     return res.status(201).json({ material: result.rows[0] })
   } catch (error) {
     await client.query('ROLLBACK').catch(() => undefined)
     if (filePath) await safeUnlink(filePath).catch(() => undefined)
     return next(error)
-  } finally { client.release() }
+  } finally { if (!clientReleased) client.release() }
 })
 
 materialsRouter.get('/api/sessions/:sessionId/materials', async (req: AuthRequest, res, next) => {

@@ -1,6 +1,7 @@
 -- Throwaway demo data for CO2003 (1 instructor, 8 students, 10 sessions, 48 questions). Login password: Demo@2026
 -- Load once into an empty database. Not the official seed (task S1-3).
 insert into users(id,name,email,password_hash,role) values ('11111111-1111-4111-8111-111111111111','Nguyen Van A','a.nguyen@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','instructor');
+insert into users(id,name,email,password_hash,role) values ('11111111-1111-4111-8111-111111111112','Admin Demo','admin@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','admin');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333331','Nguyen Van B','b.nguyen@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333332','Tran Thi C','c.tran@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333333','Le Van D','d.le@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
@@ -9,7 +10,7 @@ insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333336','Vu Van G','g.vu@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333337','Do Van H','h.do@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
 insert into users(id,name,email,password_hash,role) values ('33333333-3333-4333-8333-333333333338','Ngo Thi K','k.ngo@hcmut.edu.vn','$2a$10$cfPDOI9wCin05firJVwZUO6eocTE/k7.sF0KTuMsZY4RwQUK252gm','student');
-insert into semesters(id,code,name,start_date,end_date,is_active) values ('22222222-2222-4222-8222-222222222222','Semester 262','Semester 262 (2026-2027)','2026-09-07','2026-12-27',true);
+insert into semesters(id,code,name,start_date,end_date,is_active) values ('22222222-2222-4222-8222-222222222222','Semester 262','Semester 262 (2026-2027)','2026-09-07','2027-01-31',true);
 insert into courses(id,instructor_id,title,description,is_published) values ('44444444-4444-4444-8444-444444444444','11111111-1111-4111-8111-111111111111','CO2003 Data Structures and Algorithms','4 credits, 10 sessions',true);
 insert into course_classes(id,course_id,semester_id,class_code,instructor_id,max_capacity,default_room) values ('55555555-5555-4555-8555-555555555555','44444444-4444-4444-8444-444444444444','22222222-2222-4222-8222-222222222222','CC01','11111111-1111-4111-8111-111111111111',60,'B4-301');
 insert into enrollments(class_id,user_id) values ('55555555-5555-4555-8555-555555555555','33333333-3333-4333-8333-333333333331');

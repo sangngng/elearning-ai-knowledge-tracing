@@ -1,6 +1,6 @@
 # Hợp đồng API quản trị (UC26, UC27, UC28)
 
-Giao diện `frontend/app/components/Admin.jsx` gọi đúng các API dưới đây qua `frontend/app/lib/adminApi.ts`. Backend chưa có các route này. Hợp đồng dùng nguyên schema hiện tại, không cần thêm bảng hay cột.
+The frontend admin screen calls these endpoints through `frontend/app/lib/adminApi.ts`. Backend routes implement this contract against the current schema.
 
 ## 1. Quy ước chung
 

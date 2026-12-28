@@ -13,9 +13,9 @@ let pool: Pool
 let createApp: typeof import('../src/app').createApp
 
 const suffix = randomUUID().replace(/-/g, '').slice(0, 12)
-const emails = Array.from({ length: 7 }, (_, index) => `integration-${suffix}-${index}@example.test`)
-const names = ['Instructor Test', 'Student One', 'Student Two', 'Student Three', 'Student Four', 'Student Five', 'Student Six']
-const users: Array<{ id: string; email: string; name: string; role: 'instructor' | 'student' }> = []
+const emails = Array.from({ length: 8 }, (_, index) => `integration-${suffix}-${index}@example.test`)
+const names = ['Instructor Test', 'Student One', 'Student Two', 'Student Three', 'Student Four', 'Student Five', 'Student Six', 'Admin Test']
+const users: Array<{ id: string; email: string; name: string; role: 'instructor' | 'student' | 'admin' }> = []
 let semesterId = ''
 let courseId = ''
 let rosterClassId = ''
@@ -26,7 +26,17 @@ let questionId = ''
 let skillId = ''
 const uploadDir = path.resolve(__dirname, '../../.task-test-uploads')
 let server: Server
+let aiServiceServer: Server
 let baseUrl = ''
+let askCalls = 0
+let ingestCalls = 0
+let aiUnavailable = false
+let ingestUnavailable = false
+let citedMaterialId = ''
+const extraUserIds: string[] = []
+const extraCourseIds: string[] = []
+const extraSemesterIds: string[] = []
+const extraClassIds: string[] = []
 
 function tokenFor(user: { id: string; role: string }) {
   return jwt.sign({ id: user.id, role: user.role }, process.env.JWT_SECRET!)
@@ -57,12 +67,64 @@ before(async () => {
   process.env.DATABASE_URL = testDatabaseUrl
   process.env.JWT_SECRET = process.env.JWT_SECRET ?? 'integration-test-secret-only-do-not-deploy'
   process.env.MATERIAL_STORAGE_DIR = uploadDir
+  process.env.AI_SERVICE_TOKEN = 'integration-ai-token'
+  aiServiceServer = createServer(async (incoming, outgoing) => {
+    const chunks: Buffer[] = []
+    for await (const chunk of incoming) chunks.push(Buffer.from(chunk))
+    const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString('utf8')) as Record<string, unknown> : {}
+    outgoing.setHeader('content-type', 'application/json')
+    if (incoming.headers['x-internal-token'] !== 'integration-ai-token') {
+      outgoing.statusCode = 401
+      outgoing.end(JSON.stringify({ detail: 'Invalid internal token' }))
+      return
+    }
+    if (incoming.url?.endsWith('/v1/ask')) {
+      askCalls += 1
+      if (aiUnavailable) {
+        outgoing.statusCode = 503
+        outgoing.end(JSON.stringify({ detail: 'Ollama is unavailable' }))
+        return
+      }
+      const refused = String(body.question).includes('outside material')
+      outgoing.end(JSON.stringify({
+        answer: refused ? 'That is not in the course material.' : 'A stack is a last-in, first-out structure [1].',
+        refused,
+        refusal_reason: refused ? 'no_relevant_material' : null,
+        citations: refused ? [] : [{
+          ref: 1, material_id: citedMaterialId, material_title: 'Integration PDF', original_filename: 'week-01.pdf',
+          session_number: 1, session_title: 'Integration session 1', page_number: 2, page_end: null, similarity: 0.71, excerpt: 'Stack content.',
+        }],
+        best_similarity: refused ? null : 0.71,
+        model: 'qwen2.5:3b', retrieval_ms: 15, generation_ms: 20, latency_ms: 35,
+      }))
+      return
+    }
+    if (incoming.url?.includes('/v1/materials/') && incoming.url.endsWith('/ingest')) {
+      ingestCalls += 1
+      if (ingestUnavailable) {
+        outgoing.statusCode = 503
+        outgoing.end(JSON.stringify({ detail: 'Embedding model unavailable' }))
+        return
+      }
+      outgoing.end(JSON.stringify({ material_id: incoming.url.split('/')[3], title: 'test', pages: 1, chunks: 2, duration_ms: 10 }))
+      return
+    }
+    outgoing.statusCode = 404
+    outgoing.end(JSON.stringify({ detail: 'Not found' }))
+  })
+  await new Promise<void>((resolve, reject) => {
+    aiServiceServer.once('error', reject)
+    aiServiceServer.listen(0, '127.0.0.1', () => resolve())
+  })
+  const aiAddress = aiServiceServer.address()
+  if (!aiAddress || typeof aiAddress === 'string') throw new Error('Could not bind mock AI service')
+  process.env.AI_SERVICE_URL = `http://127.0.0.1:${aiAddress.port}`
   ;({ pool } = await import('../src/config/database'))
   ;({ createApp } = await import('../src/app'))
   const schema = await readFile(path.resolve(__dirname, '../db/schema.sql'), 'utf8')
   await pool.query(schema)
   for (const [index, email] of emails.entries()) {
-    const role = index === 0 ? 'instructor' : 'student'
+    const role = index === 0 ? 'instructor' : index === 7 ? 'admin' : 'student'
     const result = await pool.query(
       `INSERT INTO users (name, email, password_hash, role)
        VALUES ($1, $2, 'test-only', $3::user_role) RETURNING id`,
@@ -72,7 +134,7 @@ before(async () => {
   }
   const semester = await pool.query(
     `INSERT INTO semesters (code, name, start_date, end_date, is_active)
-     VALUES ($1, 'Integration Test Semester', '2026-01-01', '2099-12-31', false) RETURNING id`,
+     VALUES ($1, 'Integration Test Semester', '2026-01-01', '2026-12-31', false) RETURNING id`,
     [`IT-${suffix}`],
   )
   semesterId = semester.rows[0].id
@@ -124,6 +186,12 @@ before(async () => {
     [quizId, skillId],
   )
   questionId = question.rows[0].id
+  const material = await pool.query(
+    `INSERT INTO session_materials (session_id, title, material_type, file_url, original_filename)
+     VALUES ($1, 'Integration PDF', 'slide', '/api/materials/test/download', 'week-01.pdf') RETURNING id`,
+    [sessionIds[0]],
+  )
+  citedMaterialId = material.rows[0].id
 
   server = createServer(createApp())
   await new Promise<void>((resolve, reject) => {
@@ -137,6 +205,11 @@ before(async () => {
 
 after(async () => {
   if (server?.listening) await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve()))
+  if (aiServiceServer?.listening) await new Promise<void>((resolve, reject) => aiServiceServer.close((error) => error ? reject(error) : resolve()))
+  for (const classId of extraClassIds) await pool.query('DELETE FROM course_classes WHERE id = $1', [classId])
+  for (const course of extraCourseIds) await pool.query('DELETE FROM courses WHERE id = $1', [course])
+  for (const semester of extraSemesterIds) await pool.query('DELETE FROM semesters WHERE id = $1', [semester])
+  for (const userId of extraUserIds) await pool.query('DELETE FROM users WHERE id = $1', [userId])
   if (courseId) await pool.query('DELETE FROM courses WHERE id = $1', [courseId])
   if (skillId) await pool.query('DELETE FROM skills WHERE id = $1', [skillId])
   if (semesterId) await pool.query('DELETE FROM semesters WHERE id = $1', [semesterId])
@@ -250,6 +323,7 @@ test('course materials accept PDF/PPTX, are private to class members, and can on
   assert.equal(uploaded.response.status, 201)
   assert.equal(uploaded.payload.material.original_filename, 'week-1.pdf')
   assert.equal(Number(uploaded.payload.material.file_size_bytes), 22)
+  assert.equal(ingestCalls, 1)
 
   const studentList = await request(`/api/sessions/${sessionIds[0]}/materials`, users[1])
   assert.equal(studentList.response.status, 200)
@@ -266,6 +340,14 @@ test('course materials accept PDF/PPTX, are private to class members, and can on
   assert.equal(forbiddenDelete.response.status, 403)
   const deleted = await request(`/api/materials/${uploaded.payload.material.id}`, users[0], 'DELETE')
   assert.equal(deleted.response.status, 200)
+
+  const indexingFailureForm = new FormData()
+  indexingFailureForm.append('file', new Blob([new Uint8Array([37, 80, 68, 70, 45, 49, 46, 52, 10, 37, 226, 227, 207, 211, 10])], { type: 'application/pdf' }), 'week-2.pdf')
+  ingestUnavailable = true
+  const uploadedDespiteIndexFailure = await requestForm(`/api/sessions/${sessionIds[1]}/materials`, users[0], indexingFailureForm)
+  ingestUnavailable = false
+  assert.equal(uploadedDespiteIndexFailure.response.status, 201)
+  assert.equal(ingestCalls, 2)
 })
 
 test('student dashboard and per-student attendance detail use recorded session statuses', async () => {
@@ -355,7 +437,7 @@ test('a class has no fixed number of sessions: session 11 and higher can be adde
 })
 
 test('six simultaneous class-list imports cannot exceed the last seat', async () => {
-  const attempts = await Promise.all(users.slice(1).map((student) => request(
+  const attempts = await Promise.all(users.filter((user) => user.role === 'student').map((student) => request(
     `/api/classes/${capacityClassId}/enrollments/import`,
     users[0],
     'POST',
@@ -393,4 +475,143 @@ test('grade component weights cannot add up to more than 100 percent, even with 
   assert.equal(racing.filter((item) => item.response.status === 201).length, 2)
   const total = await pool.query('SELECT sum(weight_percent)::float AS total FROM grade_components WHERE class_id = $1', [classId])
   assert.equal(total.rows[0].total, 100)
+})
+
+test('assistant allows an enrolled student and assigned instructor, while denying an outsider before calling AI', async () => {
+  askCalls = 0
+  const allowed = await request(`/api/classes/${rosterClassId}/assistant/ask`, users[1], 'POST', { question: 'What is a stack?' })
+  assert.equal(allowed.response.status, 200)
+  assert.equal(allowed.payload.answer, 'A stack is a last-in, first-out structure [1].')
+  assert.equal(allowed.payload.citations[0].material_id, citedMaterialId)
+  assert.equal(askCalls, 1)
+
+  const instructor = await request(`/api/classes/${rosterClassId}/assistant/ask`, users[0], 'POST', { question: 'What is a stack?' })
+  assert.equal(instructor.response.status, 200)
+  assert.equal(askCalls, 2)
+
+  const beforeDenied = askCalls
+  const outsider = await request(`/api/classes/${capacityClassId}/assistant/ask`, users[1], 'POST', { question: 'What is a stack?' })
+  assert.equal(outsider.response.status, 403)
+  assert.equal(askCalls, beforeDenied)
+})
+
+test('assistant history returns only the current user’s turns in that class', async () => {
+  const ownHistory = await request(`/api/classes/${rosterClassId}/assistant/history`, users[1])
+  assert.equal(ownHistory.response.status, 200)
+  assert.equal(ownHistory.payload.items.length, 1)
+  assert.equal(ownHistory.payload.items[0].question, 'What is a stack?')
+
+  const otherHistory = await request(`/api/classes/${rosterClassId}/assistant/history`, users[2])
+  assert.equal(otherHistory.response.status, 200)
+  assert.deepEqual(otherHistory.payload.items, [])
+})
+
+test('assistant refuses unsupported questions and does not save a history row when AI service is unavailable', async () => {
+  const refused = await request(`/api/classes/${rosterClassId}/assistant/ask`, users[1], 'POST', { question: 'Tell me about an outside material' })
+  assert.equal(refused.response.status, 200)
+  assert.equal(refused.payload.refused, true)
+  assert.deepEqual(refused.payload.citations, [])
+
+  const before = await pool.query('SELECT count(*)::integer AS count FROM chat_history WHERE class_id = $1 AND user_id = $2', [rosterClassId, users[1].id])
+  aiUnavailable = true
+  const unavailable = await request(`/api/classes/${rosterClassId}/assistant/ask`, users[1], 'POST', { question: 'What is a stack?' })
+  aiUnavailable = false
+  assert.equal(unavailable.response.status, 503)
+  const after = await pool.query('SELECT count(*)::integer AS count FROM chat_history WHERE class_id = $1 AND user_id = $2', [rosterClassId, users[1].id])
+  assert.equal(after.rows[0].count, before.rows[0].count)
+})
+
+test('administrator APIs enforce the current admin role and manage UC26, UC27, and UC28 records', async () => {
+  const forbidden = await request('/api/admin/users', users[1])
+  assert.equal(forbidden.response.status, 403)
+  const usersPage = await request('/api/admin/users?q=Admin%20Test&role=admin&page=1&pageSize=20', users[7])
+  assert.equal(usersPage.response.status, 200)
+  assert.equal(usersPage.payload.total, 1)
+  assert.equal(usersPage.payload.users[0].teaching_count, 0)
+  assert.equal('password_hash' in usersPage.payload.users[0], false)
+
+  const createdUser = await request('/api/admin/users', users[7], 'POST', {
+    name: 'Created Admin API User', email: `admin-created-${suffix}@example.test`, password: 'Demo@2026', role: 'student',
+  })
+  assert.equal(createdUser.response.status, 201)
+  assert.equal(createdUser.payload.user.role, 'student')
+  assert.equal('password_hash' in createdUser.payload.user, false)
+  extraUserIds.push(createdUser.payload.user.id)
+  const updatedUser = await request(`/api/admin/users/${createdUser.payload.user.id}`, users[7], 'PUT', {
+    name: 'Updated Admin API User', email: `updated-${suffix}@example.test`, role: 'instructor',
+  })
+  assert.equal(updatedUser.response.status, 200)
+  assert.equal(updatedUser.payload.user.role, 'instructor')
+  assert.equal(updatedUser.payload.user.email, `updated-${suffix}@example.test`)
+  const ownRole = await request(`/api/admin/users/${users[7].id}`, users[7], 'PUT', {
+    name: users[7].name, email: users[7].email, role: 'student',
+  })
+  assert.equal(ownRole.response.status, 409)
+  assert.equal(ownRole.payload.code, 'OWN_ROLE')
+  const instructorHasClasses = await request(`/api/admin/users/${users[0].id}`, users[7], 'PUT', {
+    name: users[0].name, email: users[0].email, role: 'student',
+  })
+  assert.equal(instructorHasClasses.response.status, 409)
+  assert.equal(instructorHasClasses.payload.code, 'INSTRUCTOR_HAS_CLASSES')
+
+  const semesterInput = {
+    code: `HK-ADMIN-${suffix}`, name: 'Admin API Semester', startDate: '2027-01-01', endDate: '2027-01-31',
+  }
+  const createdSemester = await request('/api/admin/semesters', users[7], 'POST', semesterInput)
+  assert.equal(createdSemester.response.status, 201)
+  const adminSemesterId = createdSemester.payload.semester.id
+  extraSemesterIds.push(adminSemesterId)
+  assert.equal(createdSemester.payload.semester.is_active, false)
+  const overlap = await request('/api/admin/semesters', users[7], 'POST', {
+    code: `HK-OVER-${suffix}`, name: 'Overlapping semester', startDate: '2027-01-15', endDate: '2027-02-15',
+  })
+  assert.equal(overlap.response.status, 409)
+  assert.equal(overlap.payload.code, 'SEMESTER_OVERLAP')
+  const semesterUpdate = await request(`/api/admin/semesters/${adminSemesterId}`, users[7], 'PUT', {
+    ...semesterInput, name: 'Updated Admin API Semester',
+  })
+  assert.equal(semesterUpdate.response.status, 200)
+  assert.equal(semesterUpdate.payload.semester.name, 'Updated Admin API Semester')
+  const activated = await request(`/api/admin/semesters/${adminSemesterId}/activate`, users[7], 'PUT')
+  assert.equal(activated.response.status, 200)
+  assert.equal(activated.payload.semester.is_active, true)
+
+  const createdCourse = await request('/api/admin/courses', users[7], 'POST', {
+    title: `CO-ADMIN-${suffix} Integration Course`, description: 'Admin route integration test', instructorId: users[0].id,
+  })
+  assert.equal(createdCourse.response.status, 201)
+  const adminCourseId = createdCourse.payload.course.id
+  extraCourseIds.push(adminCourseId)
+  assert.equal(createdCourse.payload.course.is_published, true)
+  const updatedCourse = await request(`/api/admin/courses/${adminCourseId}`, users[7], 'PUT', {
+    title: `CO-ADMIN-${suffix} Updated Course`, description: 'Updated description', instructorId: users[0].id,
+  })
+  assert.equal(updatedCourse.response.status, 200)
+  assert.equal(updatedCourse.payload.course.title, `CO-ADMIN-${suffix} Updated Course`)
+
+  const createdClass = await request('/api/admin/classes', users[7], 'POST', {
+    courseId: adminCourseId, semesterId: adminSemesterId, classCode: `A-${suffix}`, instructorId: users[0].id, maxCapacity: 20, defaultRoom: 'H6-101',
+  })
+  assert.equal(createdClass.response.status, 201)
+  const adminClassId = createdClass.payload.class.class_id
+  extraClassIds.push(adminClassId)
+  const updatedClass = await request(`/api/admin/classes/${adminClassId}`, users[7], 'PUT', {
+    classCode: `A2-${suffix}`, instructorId: users[0].id, maxCapacity: 25, defaultRoom: 'H6-202',
+  })
+  assert.equal(updatedClass.response.status, 200)
+  assert.equal(updatedClass.payload.class.max_capacity, 25)
+
+  const allClasses = await request('/api/classes', users[7])
+  assert.equal(allClasses.response.status, 200)
+  assert.ok(allClasses.payload.classes.some((item: { class_id: string }) => item.class_id === adminClassId))
+  const noCapacity = await request(`/api/admin/classes/${rosterClassId}`, users[7], 'PUT', {
+    classCode: `ROSTER-${suffix}`, instructorId: users[0].id, maxCapacity: 1, defaultRoom: null,
+  })
+  assert.equal(noCapacity.response.status, 409)
+  assert.equal(noCapacity.payload.code, 'CAPACITY_BELOW_ENROLLED')
+
+  await pool.query("UPDATE users SET role = 'student' WHERE id = $1", [users[7].id])
+  const staleAdminToken = await request('/api/admin/users', users[7])
+  assert.equal(staleAdminToken.response.status, 403)
+  await pool.query("UPDATE users SET role = 'admin' WHERE id = $1", [users[7].id])
 })

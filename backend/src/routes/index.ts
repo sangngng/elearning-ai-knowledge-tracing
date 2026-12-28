@@ -6,6 +6,8 @@ import { materialsRouter } from './materials'
 import { gradesRouter } from './grades'
 import { dashboardRouter } from './dashboard'
 import { sessionAdminRouter } from './sessions'
+import { assistantRouter } from './assistant'
+import { adminRouter } from './admin'
 
 export const apiRouter = Router()
 
@@ -16,4 +18,6 @@ apiRouter.use(materialsRouter)
 apiRouter.use(gradesRouter)
 apiRouter.use(dashboardRouter)
 apiRouter.use(sessionAdminRouter)
+apiRouter.use(adminRouter)
+apiRouter.use(assistantRouter)
 apiRouter.use(academicRouter)

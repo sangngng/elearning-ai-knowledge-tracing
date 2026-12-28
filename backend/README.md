@@ -58,16 +58,18 @@ src/
 
 See `db/schema.dbml` for the ERD source and `db/schema.sql` for constraints, cascading deletes, and indexes.
 
-## RAG preparation
+## RAG and administration
 
-The PostgreSQL service uses `pgvector/pgvector:pg15`. `document_chunks.embedding` is `vector(1024)` with a cosine HNSW index; each chunk points to its source session material and may include a page number. `chat_history` stores the user's question, grounded answer, citations, refusal flag, and latency. These tables are storage preparation only; document extraction, embeddings, and RAG answering are a later integration task.
+The PostgreSQL service uses `pgvector/pgvector:pg15`. `document_chunks.embedding` is `vector(1024)` with a cosine HNSW index; each chunk points to its source session material and may include a page number. `chat_history` stores the user's question, grounded answer, citations, refusal flag/reason, and latency. The class assistant is available at `POST /api/classes/:classId/assistant/ask`; `GET /api/classes/:classId/assistant/history` returns up to 50 turns for the signed-in user only. Backend checks class membership before forwarding to `ai_service`; an unavailable AI service returns 503 without writing a turn. Material upload triggers best-effort indexing after the database commit.
 
-Start local Ollama with `docker compose --profile ollama up -d ollama`, then pull and try the small model with `docker compose exec ollama ollama pull qwen2.5:3b` and `docker compose exec -T ollama ollama run qwen2.5:3b "Xin chào, hãy trả lời bằng tiếng Việt."`. Model weights persist under `.local/ollama` on the host (keep this path on a drive with enough space).
+Admin routes under `/api/admin` manage users, semesters, courses, and classes. They read the current role from PostgreSQL on every request. See `../docs/architecture/admin-api-contract.md` for request and response shapes.
+
+Start the full stack with `docker compose --profile app up -d --build`, then pull the small model using `docker compose exec ollama ollama pull qwen2.5:3b`. Compose sets the calibrated RAG threshold to 0.52 and keeps AI service internal to the Compose network. Model weights persist under `.local/ollama` on the host (keep this path on a drive with enough space).
 
 Uploaded teaching files persist in the `backend_materials` Docker volume. In a non-Docker backend, set `MATERIAL_STORAGE_DIR` to a private writable directory.
 
 ## Official CO2003 seed
 
-Run `npm run seed` from this directory after applying `db/schema.sql`. The seed reads `docs/data/dsa_co2003_sessions_en.json` and `docs/data/dsa_co2003_questions_en.json`, uses PostgreSQL-generated UUIDs, and is safe to rerun. It creates the sample instructor, eight students, CO2003/CC01, 10 sessions, 10 skills, and 48 questions. Sample password for all seeded accounts: `Demo@2026`.
+Run `npm run seed` from this directory after applying `db/schema.sql`. The seed reads `docs/data/dsa_co2003_sessions_en.json` and `docs/data/dsa_co2003_questions_en.json`, uses PostgreSQL-generated UUIDs, and is safe to rerun. It creates a sample admin, instructor, eight students, CO2003/CC01, 10 sessions, 10 skills, and 48 questions. Sample password for all seeded accounts: `Demo@2026`; admin email: `admin@hcmut.edu.vn`.
 
 The integration tests use a dedicated database URL. Set `TEST_DATABASE_URL` to an empty local test database before running `npm test`; the suite applies the schema and cleans up its fixture rows. For PowerShell, set `$env:TEST_DATABASE_URL = 'postgresql://postgres:postgres@localhost:55432/elearning_test'` first. Do not point it at a database containing user data.

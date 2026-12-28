@@ -246,6 +246,7 @@ Table chat_history {
   answer text [not null]
   citations jsonb [not null]
   refused boolean [not null]
+  refusal_reason text
   latency_ms int
   created_at timestamptz [not null]
 

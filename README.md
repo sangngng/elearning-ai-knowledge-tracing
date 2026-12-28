@@ -11,18 +11,19 @@ Phần AI của đồ án này là **trợ lý môn học (RAG)**: trả lời c
 | GVHD | TS. Nguyễn Quốc Minh, Khoa KH&KT Máy tính |
 | Nhóm | Nguyễn Ngọc Sáng (2353046), Nguyễn Hữu Hào (2352296) |
 
-**Mục lục:** [Tình trạng](#1-tình-trạng) · [Chạy nhanh trên Windows](#2-chạy-nhanh-windows) · [Chạy bằng lệnh](#3-chạy-bằng-lệnh-mọi-hệ-điều-hành) · [Tài khoản và dữ liệu mẫu](#4-tài-khoản-và-dữ-liệu-mẫu) · [Trợ lý môn học](#5-trợ-lý-môn-học-rag) · [Cấu trúc](#6-kiến-trúc-và-cấu-trúc-thư-mục) · [Kiểm thử](#7-kiểm-thử) · [Quy tắc kỹ thuật](#8-quy-tắc-kỹ-thuật) · [Quy trình](#9-quy-trình-làm-việc) · [Sự cố](#10-xử-lý-sự-cố)
+**Contents:** Status / Windows setup / Commands / Demo accounts / RAG assistant
 
-## 1. Tình trạng
+## 1. Status (updated 28/12/2026)
 
-Trong 28 use case có 20 đã làm, 1 làm một phần, 7 chưa làm (đối chiếu với mã nguồn trong [`UC_INVENTORY_VERIFICATION.md`](docs/requirements/UC_INVENTORY_VERIFICATION.md)).
+Hao's current work is on `feat/hao-finalize-lastdance`, based on the latest fetched `origin/main` commit `dd16b8f`.
 
-| Phần | Tình trạng |
+| Area | Current status |
 |---|---|
-| Lớp, thời khóa biểu, buổi học, tài liệu, điểm danh, làm quiz, điểm, thống kê | Dùng được trên web |
-| Trợ lý môn học | `ai_service` chạy được qua dòng lệnh và API riêng; giao diện đã có tab. **Backend chưa có API nối hai phần, nên hỏi trên web sẽ báo lỗi** |
-| Hồ sơ cá nhân, soạn ngân hàng câu hỏi, tạo quiz, màn hình quản trị | Chưa làm; câu hỏi, quiz, học kỳ và lớp nạp bằng script |
-| Bản đồ năng lực AI | Giao diện dùng số liệu minh họa, chưa nối mô hình |
+| RAG assistant | Backend checks class access, calls the AI service, validates citations, stores private user history, and triggers best-effort indexing after upload. |
+| Admin | APIs manage users, semesters, courses, and classes; admin role is checked against the current database value. |
+| Demo | Compose profile `app` includes backend, frontend, AI service, and Ollama. RAG threshold is 0.52. Demo seed includes an admin and semester end date 2027-01-31. |
+| Verification | Frontend and backend typecheck/build passed; Compose config parses. Integration tests and the container demo are blocked because Docker Engine and a dedicated PostgreSQL test service are unavailable. |
+| Remaining | Run backend integration tests on a dedicated test database, verify the full demo, then refresh report/evidence from actual results. |
 
 ## 2. Chạy nhanh (Windows)
 
@@ -78,13 +79,14 @@ Các nhóm dịch vụ trong `docker-compose.yml`:
 
 | Lệnh | Dịch vụ |
 |---|---|
-| `docker compose up -d` | PostgreSQL, Adminer |
-| `docker compose --profile app up -d --build` | Thêm backend và frontend dạng container (tắt bản `npm run dev` trước vì trùng cổng) |
-| `docker compose --profile ai --profile ollama up -d --build` | Thêm AI service và Ollama; xem [mục 5](#5-trợ-lý-môn-học-rag) |
+| Command | Services |
+|---|---|
+| `docker compose up -d` | PostgreSQL and Adminer |
+| `docker compose --profile app up -d --build` | Full app: backend, frontend, AI service, and Ollama |
 
 ## 4. Tài khoản và dữ liệu mẫu
 
-Mật khẩu của mọi tài khoản mẫu: `Demo@2026`. Chưa có tài khoản quản trị mẫu.
+Demo password for all sample accounts: `Demo@2026`. Admin: `admin@hcmut.edu.vn`.
 
 | Vai trò | Email |
 |---|---|
@@ -200,7 +202,7 @@ Quy tắc chi tiết ở [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | Adminer báo "Connection refused" | Ô System đang là MySQL: mở bằng đường dẫn ở [mục 2](#2-chạy-nhanh-windows), hoặc chọn PostgreSQL. |
 | Backend báo `Missing required environment variable: JWT_SECRET` | Chưa tạo `backend/.env` hoặc chưa đặt `JWT_SECRET`. |
 | Trang web không gọi được API khi đổi cổng frontend | Thêm địa chỉ mới vào `CORS_ORIGIN` trong `backend/.env`, rồi khởi động lại backend. |
-| Tab "Trợ lý môn học" báo lỗi khi hỏi | Backend chưa có API này; dùng dòng lệnh ở [mục 5](#5-trợ-lý-môn-học-rag). |
+| Assistant tab reports an error | Check that the backend, AI service, and Ollama containers are running. |
 | `npm` bị chặn vì "running scripts is disabled" | Chạy `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, hoặc dùng `npm.cmd`. |
 | Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã có sẵn: chạy `scripts\refresh-demo.bat` để xóa và nạp lại. |
 | Cần database sạch | `docker compose down -v`, rồi `docker compose up -d` (xóa toàn bộ dữ liệu). |

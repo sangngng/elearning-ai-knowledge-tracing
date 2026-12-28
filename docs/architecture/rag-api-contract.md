@@ -149,7 +149,7 @@ Giao diện (tab "Trợ lý môn học", `frontend/app/components/Assistant.jsx`
 ### GET /api/classes/:classId/assistant/history
 
 - Cùng điều kiện quyền. Trả lịch sử **của chính người gọi** trong lớp, mới nhất trước, tối đa 50: `{ "items": [ ...cùng dạng trên... ] }`.
-- Chưa có endpoint này thì giao diện vẫn chạy (bắt đầu với lịch sử trống khi nhận 404).
+- The history endpoint is implemented; the assistant tab loads the signed-in user's stored history.
 
 ### Kiểm thử quyền (W2-H1)
 

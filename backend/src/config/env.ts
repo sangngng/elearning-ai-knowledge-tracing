@@ -15,4 +15,11 @@ export const env = {
     .split(',').map((origin) => origin.trim()).filter(Boolean),
   databaseUrl: required('DATABASE_URL', 'postgresql://postgres:postgres@localhost:5432/elearning'),
   jwtSecret: required('JWT_SECRET'),
+  aiServiceUrl: (process.env.AI_SERVICE_URL ?? 'http://localhost:8000').replace(/\/$/, ''),
+  aiServiceToken: process.env.AI_SERVICE_TOKEN ?? '',
+  aiServiceTimeoutMs: Number(process.env.AI_SERVICE_TIMEOUT_MS ?? 180_000),
+}
+
+if (!Number.isInteger(env.aiServiceTimeoutMs) || env.aiServiceTimeoutMs < 1_000 || env.aiServiceTimeoutMs > 300_000) {
+  throw new Error('AI_SERVICE_TIMEOUT_MS must be an integer from 1000 to 300000')
 }
