@@ -26,7 +26,7 @@ Hợp đồng API với backend: `docs/architecture/rag-api-contract.md`.
 
 ## 2. Chạy trên máy (Windows, lần đầu)
 
-Yêu cầu: Python 3.10+, Docker Desktop đang chạy, CSDL demo đã nạp và tài liệu đã tải lên (`scripts\refresh-demo.bat`).
+Yêu cầu: Python 3.10+, Docker Desktop đang chạy, CSDL demo đã nạp và tài liệu đã tải lên. Cách nhanh nhất là `mo-he-thong.bat` ở thư mục gốc: file này làm cả các bước dưới đây, trừ việc cài Ollama và tạo môi trường Python. Khi chạy từng bước, sửa `DATABASE_URL` trong `.env` thành cổng 5433 nếu dùng database của file đó.
 
 ```bat
 rem 1. Ollama: cài từ https://ollama.com/download rồi tải mô hình (khoảng 1,9 GB)
@@ -73,9 +73,10 @@ Kết quả lưu ở `docs/evaluation/results/quick_<ngày>_<nhãn>.csv` và `.j
 ## 4. Chạy bằng Docker Compose
 
 ```bash
-docker compose --profile app --profile ai --profile ollama up -d --build
+docker compose --profile app up -d --build
 docker compose exec ollama ollama pull qwen2.5:3b
-curl -X POST http://localhost:8000/v1/classes/<class_id>/ingest
+# Cổng 8000 chỉ mở trong mạng của Compose; index lại một lớp từ bên trong container:
+docker compose exec ai_service python -m rag.cli ingest --class-code CC01
 ```
 
 ## 5. Giới hạn hiện tại

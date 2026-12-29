@@ -11,85 +11,97 @@ Phần AI của đồ án này là **trợ lý môn học (RAG)**: trả lời c
 | GVHD | TS. Nguyễn Quốc Minh, Khoa KH&KT Máy tính |
 | Nhóm | Nguyễn Ngọc Sáng (2353046), Nguyễn Hữu Hào (2352296) |
 
-**Contents:** Status / Windows setup / Commands / Demo accounts / RAG assistant
+**Mục lục**
 
-## 1. Status (updated 28/12/2026)
+- [1. Trạng thái (30/12/2026)](#1-trạng-thái-30122026)
+- [2. Chạy nhanh (Windows)](#2-chạy-nhanh-windows)
+- [3. Chạy bằng Docker Compose (mọi hệ điều hành)](#3-chạy-bằng-docker-compose-mọi-hệ-điều-hành)
+- [4. Tài khoản và dữ liệu mẫu](#4-tài-khoản-và-dữ-liệu-mẫu)
+- [5. Trợ lý môn học (RAG)](#5-trợ-lý-môn-học-rag)
+- [6. Kiến trúc và cấu trúc thư mục](#6-kiến-trúc-và-cấu-trúc-thư-mục)
+- [7. Kiểm thử](#7-kiểm-thử)
+- [8. Quy tắc kỹ thuật](#8-quy-tắc-kỹ-thuật)
+- [9. Quy trình làm việc](#9-quy-trình-làm-việc)
+- [10. Xử lý sự cố](#10-xử-lý-sự-cố)
 
-Hao's current work is on `feat/hao-finalize-lastdance`, based on the latest fetched `origin/main` commit `dd16b8f`.
+## 1. Trạng thái (30/12/2026)
 
-| Area | Current status |
+| Phần | Trạng thái |
 |---|---|
-| RAG assistant | Backend checks class access, calls the AI service, validates citations, stores private user history, and triggers best-effort indexing after upload. |
-| Admin | APIs manage users, semesters, courses, and classes; admin role is checked against the current database value. |
-| Demo | Compose profile `app` includes backend, frontend, AI service, and Ollama. RAG threshold is 0.52. Demo seed includes an admin and semester end date 2027-01-31. |
-| Verification | Frontend and backend typecheck/build passed; all Compose services started; live student RAG question returned a citation; live admin users API responded; backend integration suite passed 17/17 on a dedicated test database. |
-| Remaining | Review the browser demo and capture presentation evidence. |
+| Trợ lý môn học (RAG) | Đã nối vào web: backend kiểm tra quyền vào lớp, gọi AI service, kiểm tra nguồn trích dẫn và lưu lịch sử riêng của từng người. Tài liệu tải lên được index tự động; nếu index lỗi thì file vẫn được lưu. |
+| Quản trị | Có API và màn hình quản lý người dùng, học kỳ, môn học và lớp. |
+| Kiểm thử | Test tích hợp của backend đạt 17/17, `typecheck` và build frontend đạt, test AI service đạt 26 (bỏ qua 1 test cần database). |
+| Chưa làm | OCR cho PDF chỉ có ảnh scan; cập nhật hồ sơ cá nhân; Knowledge Tracing (bản đồ năng lực đang dùng dữ liệu minh họa). |
 
 ## 2. Chạy nhanh (Windows)
 
-Yêu cầu: **Docker Desktop** (chờ dòng "Engine running") và **Node.js 20 trở lên**.
+| File ở thư mục gốc | Việc làm |
+|---|---|
+| `mo-he-thong.bat` | Mở database, AI service, backend, web, hỏi thử chatbot một câu, rồi mở trình duyệt |
+| `tat-he-thong.bat` | Tắt các dịch vụ trên; dữ liệu được giữ lại |
+| `reset-du-lieu-mau.bat` | Đưa dữ liệu về bản mẫu ban đầu; phải gõ `RESET` để xác nhận |
 
-1. Nhấp đúp `scripts\start-dev.bat`. File này bật PostgreSQL và Adminer, tạo file `.env`, cài thư viện, mở backend và frontend trong hai cửa sổ, rồi mở trình duyệt.
-2. Nhấp đúp `scripts\refresh-demo.bat` để nạp dữ liệu mẫu và slide bài giảng. **Lệnh này xóa sạch database trên máy và không hỏi xác nhận.**
-3. Mở http://localhost:3000 và đăng nhập bằng [tài khoản mẫu](#4-tài-khoản-và-dữ-liệu-mẫu).
+**Lần đầu trên một máy:**
 
-Để tắt: đóng cửa sổ backend và frontend, rồi chạy `scripts\stop-dev.bat` (dữ liệu được giữ lại).
+1. Cài [Docker Desktop](https://www.docker.com/products/docker-desktop/), [Node.js](https://nodejs.org/) 20 trở lên, Python 3.10 trở lên và [Ollama](https://ollama.com/download).
+2. Tải mô hình ngôn ngữ (khoảng 1,9 GB): `ollama pull qwen2.5:3b`.
+3. Tạo môi trường Python, chạy trong Command Prompt từ thư mục gốc:
+
+   ```bat
+   cd ai_service
+   python -m venv .venv
+   rem Chỉ khi có card NVIDIA, để chatbot nhanh hơn:
+   .venv\Scripts\python.exe -m pip install torch --index-url https://download.pytorch.org/whl/cu126
+   .venv\Scripts\python.exe -m pip install -r requirements.txt
+   ```
+
+4. Nhấp đúp `mo-he-thong.bat`. Lần đầu, file này tải BGE-M3 (khoảng 2,3 GB), tạo file `.env`, cài thư viện npm, tạo container `dacn_demo_pg`, nạp dữ liệu mẫu và 10 slide. File `.env` đã có thì được giữ nguyên.
+
+**Các lần sau:** nhấp đúp `mo-he-thong.bat`, đợi chữ XONG, rồi đăng nhập bằng [tài khoản mẫu](#4-tài-khoản-và-dữ-liệu-mẫu). Không đóng ba cửa sổ "DACN - ..." khi đang dùng.
+
+Mọi thay đổi trên web được lưu lại sau khi tắt. Trước khi reset, dữ liệu hiện tại được sao lưu vào `.local/du-lieu-truoc-reset`; chỉ giữ lần gần nhất.
 
 | Cổng | Dịch vụ | Địa chỉ |
 |---|---|---|
-| 3000 | Frontend (Next.js) | http://localhost:3000 |
+| 3000 | Web (Next.js) | http://localhost:3000 |
 | 8080 | Backend API | http://localhost:8080/health |
-| 8081 | Adminer (xem database) | [Mở Adminer](http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning), mật khẩu `postgres` |
-| 5432 | PostgreSQL 15 + pgvector | user `postgres`, mật khẩu `postgres`, database `elearning` |
-| 8000 | AI service (tùy chọn) | http://localhost:8000/health |
-| 11434 | Ollama (tùy chọn) | http://localhost:11434 |
+| 8000 | AI service | http://localhost:8000/health |
+| 5433 | PostgreSQL 15 + pgvector (container `dacn_demo_pg`) | user `postgres`, mật khẩu `postgres`, database `elearning` |
+| 11434 | Ollama | http://localhost:11434 |
 
-## 3. Chạy bằng lệnh (mọi hệ điều hành)
+## 3. Chạy bằng Docker Compose (mọi hệ điều hành)
 
-Chạy từ thư mục gốc của kho mã:
-
-```bash
-# 1. Database và Adminer (tự áp dụng backend/db/schema.sql khi tạo database lần đầu)
-docker compose up -d
-
-# 2. Backend
-cd backend
-cp .env.example .env        # đổi JWT_SECRET thành một chuỗi dài, ngẫu nhiên
-npm ci
-npm run dev
-```
+Dùng cho máy chưa cài gì ngoài Docker và Node.js (Node.js chỉ cần để nạp slide). Các cổng 3000, 5432, 8080, 8081 và 11434 phải còn trống, nên hãy tắt Ollama cài trên máy trước. Cách này chạy mô hình bằng CPU nên chatbot trả lời chậm hơn. Database ở đây là `elearning_postgres` (cổng 5432), tách biệt với database của mục 2.
 
 ```bash
-# 3. Frontend (cửa sổ thứ hai, từ thư mục gốc)
-cd frontend
-cp .env.example .env.local
-npm ci
-npm run dev
-```
+# 1. Bật toàn bộ dịch vụ (tự áp dụng backend/db/schema.sql khi tạo database lần đầu)
+docker compose --profile app up -d --build
 
-```bash
-# 4. Dữ liệu mẫu và slide (cửa sổ thứ ba, từ thư mục gốc; database còn trống, backend đang chạy)
-docker exec -i elearning_postgres psql -U postgres -d elearning -v ON_ERROR_STOP=1 < scripts/demo_seed_CO2003.sql
+# 2. Tải mô hình ngôn ngữ, chỉ lần đầu
+docker compose exec ollama ollama pull qwen2.5:3b
+
+# 3. Dữ liệu mẫu và slide, chỉ khi database còn trống
+docker cp scripts/demo_seed_CO2003.sql elearning_postgres:/tmp/seed.sql
+docker exec elearning_postgres psql -U postgres -d elearning -v ON_ERROR_STOP=1 -f /tmp/seed.sql
 node scripts/load_materials.mjs
 ```
 
-Trong PowerShell không dùng được dấu `<`; hãy chạy `scripts\refresh-demo.bat` thay cho bước 4.
-
-Các nhóm dịch vụ trong `docker-compose.yml`:
+Tắt bằng `docker compose --profile app down` (dữ liệu được giữ lại).
 
 | Lệnh | Dịch vụ |
 |---|---|
-| Command | Services |
-|---|---|
-| `docker compose up -d` | PostgreSQL and Adminer |
-| `docker compose --profile app up -d --build` | Full app: backend, frontend, AI service, and Ollama |
+| `docker compose up -d` | Chỉ PostgreSQL và Adminer ([mở Adminer](http://localhost:8081/?pgsql=postgres&username=postgres&db=elearning), mật khẩu `postgres`) |
+| `docker compose --profile app up -d --build` | Toàn bộ: thêm backend, web, AI service và Ollama |
+
+Khi phát triển, có thể chạy riêng từng phần: xem [`backend/README.md`](backend/README.md), [`frontend/README.md`](frontend/README.md) và [`ai_service/README.md`](ai_service/README.md).
 
 ## 4. Tài khoản và dữ liệu mẫu
 
-Demo password for all sample accounts: `Demo@2026`. Admin: `admin@hcmut.edu.vn`.
+Mật khẩu của mọi tài khoản mẫu: `Demo@2026`.
 
 | Vai trò | Email |
 |---|---|
+| Quản trị | `admin@hcmut.edu.vn` |
 | Giảng viên | `a.nguyen@hcmut.edu.vn` |
 | Sinh viên | `b.nguyen`, `c.tran`, `d.le`, `e.pham`, `f.hoang`, `g.vu`, `h.do`, `k.ngo` (cùng đuôi `@hcmut.edu.vn`) |
 
@@ -97,10 +109,10 @@ Hệ thống hỗ trợ nhiều môn và nhiều lớp, số buổi của mỗi 
 
 | Cách nạp | Có gì | Dữ liệu đang có |
 |---|---|---|
-| `scripts\refresh-demo.bat` | Dữ liệu trên, cộng điểm danh buổi 1-7, kết quả quiz buổi 1-6, bảng điểm (cuối kỳ chưa có điểm) và 10 file tài liệu | Bị xóa hết |
+| `reset-du-lieu-mau.bat` (Windows) hoặc bước 3 của [mục 3](#3-chạy-bằng-docker-compose-mọi-hệ-điều-hành) | Dữ liệu trên, cộng điểm danh buổi 1-7, kết quả quiz buổi 1-6, bảng điểm (cuối kỳ chưa có điểm) và 10 file tài liệu | `reset-du-lieu-mau.bat` thay toàn bộ, có sao lưu; bước 3 cần database trống |
 | `cd backend && npm run seed` | Chỉ có tài khoản, lớp, buổi học, kỹ năng, câu hỏi | Được giữ; chạy lại nhiều lần được |
 
-Nên dùng cách đầu khi demo, vì các trang thống kê và điểm cần có số liệu.
+Nên dùng cách đầu khi demo, vì các trang thống kê và điểm cần có số liệu. Ngày học được tính theo ngày nạp (buổi 1-7 đã qua, buổi 8 là buổi kế tiếp), nên hãy nạp lại sát ngày demo.
 
 Slide trong `materials/CO2003/` thuộc về các tác giả của môn học và chỉ dùng cho đồ án này; nguồn ghi ở [`docs/materials/CO2003/README.md`](docs/materials/CO2003/README.md).
 
@@ -108,29 +120,22 @@ Slide trong `materials/CO2003/` thuộc về các tác giả của môn học v�
 
 Luồng xử lý: trích chữ từ PDF/PPTX theo từng trang, tạo embedding bằng BGE-M3 (1024 chiều), tìm bằng pgvector trong tài liệu của đúng lớp đó, rồi trả lời bằng Qwen2.5 3B trên Ollama. Câu hỏi nằm ngoài tài liệu sẽ bị từ chối.
 
-Yêu cầu: Python 3.10 trở lên, [Ollama](https://ollama.com/download), và dữ liệu mẫu đã nạp kèm slide. Lần đầu tải khoảng 1,9 GB (Qwen2.5) và 2,3 GB (BGE-M3). Ví dụ trên Windows:
+Cách cài và chạy ở [mục 2](#2-chạy-nhanh-windows). Có thể hỏi thử không qua web, khi hệ thống đang mở (Command Prompt, thư mục `ai_service`):
 
 ```bat
-ollama pull qwen2.5:3b
-cd ai_service
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-copy .env.example .env
-python -m rag.cli ingest --class-code CC01
-python -m rag.cli ask --class-code CC01 "What are the two main components of a recursive algorithm?"
+.venv\Scripts\python.exe -m rag.cli ask --class-code CC01 "What are the two main components of a recursive algorithm?"
 ```
 
-Kiểm tra nhanh ngày 09/12/2026 với 15 câu (Core i7-13700F, RTX 4060 Ti, ngưỡng tương đồng 0,521):
+Kết quả đánh giá ngày 26/12/2026 trên bộ 50 câu (Core i7-13700F, RTX 4060 Ti, gọi trực tiếp AI service):
 
 | Tiêu chí | Kết quả |
 |---|---|
-| Câu trong môn học được trả lời | 10/10 |
-| Trích đúng trang của đáp án mẫu | 8/10 |
-| Câu ngoài môn học bị từ chối | 5/5 |
-| Thời gian trả lời trung vị | 0,75 giây |
+| Câu trả lời đúng | 36/40 |
+| Đúng nguồn | 36/40 |
+| Từ chối đúng câu ngoài tài liệu | 10/10 |
+| Thời gian trả lời trung vị | 0,55 giây |
 
-Độ đúng của nội dung trả lời chưa được chấm, và bộ đánh giá đầy đủ 50 câu chưa chạy. Số liệu gốc ở [`docs/evaluation/results/`](docs/evaluation/results/).
+Ngưỡng tương đồng 0,52 được chọn trên 35 câu của chính bộ này, và bộ câu hỏi chỉ có một môn, toàn câu tiếng Anh. Cách chấm, các câu chưa đạt và giới hạn ở [`RESULTS_2026-12-26.md`](docs/evaluation/RESULTS_2026-12-26.md). Hướng dẫn hỏi chatbot cho người mới: [`rag-chatbot-beginner-guide.md`](docs/guides/rag-chatbot-beginner-guide.md).
 
 Hướng dẫn đầy đủ (GPU, chọn ngưỡng, Docker): [`ai_service/README.md`](ai_service/README.md). API giữa backend và AI service: [`rag-api-contract.md`](docs/architecture/rag-api-contract.md).
 
@@ -150,7 +155,8 @@ Frontend (Next.js 14, React) gọi backend (Express, TypeScript) qua REST; backe
 ├── docs/             Yêu cầu, kiến trúc, database, sơ đồ, dữ liệu môn học, đánh giá, kiểm thử
 ├── report/           Mã nguồn LaTeX của báo cáo
 ├── management/       Lộ trình, bảng công việc, nhật ký họp
-├── scripts/          File .bat cho Windows và script nạp dữ liệu mẫu
+├── scripts/          Dữ liệu mẫu (SQL) và script nạp slide
+├── mo-he-thong.bat, tat-he-thong.bat, reset-du-lieu-mau.bat
 ├── docker-compose.yml
 └── CONTRIBUTING.md
 ```
@@ -172,7 +178,7 @@ Biên dịch báo cáo (cần TeX Live hoặc MiKTeX): `cd report`, rồi chạy
 | Backend, kiểu dữ liệu | `cd backend && npm run typecheck` | |
 | Backend, tích hợp | `cd backend && npm test` | Đặt `TEST_DATABASE_URL` trỏ tới một database trống dành riêng cho test, **không** dùng database `elearning` |
 | Frontend, build | `cd frontend && npm run build` | |
-| Frontend, giao diện (T13-T16) | `cd frontend && npm run test:ui` | Backend đang chạy với dữ liệu mẫu, và `CORS_ORIGIN` trong `backend/.env` có thêm `http://localhost:3010`. Mặc định dùng Microsoft Edge; đặt `CHROME_PATH` để dùng Chromium khác. Test ghi đè ảnh trong `docs/testing/evidence/` |
+| Frontend, giao diện (T13-T16) | `cd frontend && npm run test:ui` | Hệ thống đang mở với dữ liệu mẫu. Mặc định dùng Microsoft Edge; đặt `CHROME_PATH` để dùng Chromium khác. Test ghi đè ảnh trong `docs/testing/evidence/` |
 | AI service | `cd ai_service && python -m pytest -q` | Không cần tải mô hình |
 
 ## 8. Quy tắc kỹ thuật
@@ -198,11 +204,13 @@ Quy tắc chi tiết ở [`CONTRIBUTING.md`](CONTRIBUTING.md).
 | Triệu chứng | Cách xử lý |
 |---|---|
 | Docker báo không kết nối được engine | Mở Docker Desktop, chờ "Engine running", chạy lại. |
-| `port is already allocated` ở cổng 5432 | Máy đang có PostgreSQL khác: tắt dịch vụ đó, hoặc đổi cổng trong `docker-compose.yml` và `DATABASE_URL` trong `backend/.env`. |
-| Adminer báo "Connection refused" | Ô System đang là MySQL: mở bằng đường dẫn ở [mục 2](#2-chạy-nhanh-windows), hoặc chọn PostgreSQL. |
+| Cổng 3000, 8000 hoặc 8080 đang bị chương trình khác dùng | Tắt chương trình đó (thường là một bản khác của hệ thống, kể cả bản chạy bằng Docker Compose), rồi mở lại. |
+| `port is already allocated` ở cổng 5432 hoặc 11434 (Docker Compose) | Máy đang có PostgreSQL hoặc Ollama khác: tắt dịch vụ đó, hoặc dùng cách ở [mục 2](#2-chạy-nhanh-windows). |
+| Adminer báo "Connection refused" | Ô System đang là MySQL: mở bằng đường dẫn ở [mục 3](#3-chạy-bằng-docker-compose-mọi-hệ-điều-hành), hoặc chọn PostgreSQL. |
 | Backend báo `Missing required environment variable: JWT_SECRET` | Chưa tạo `backend/.env` hoặc chưa đặt `JWT_SECRET`. |
 | Trang web không gọi được API khi đổi cổng frontend | Thêm địa chỉ mới vào `CORS_ORIGIN` trong `backend/.env`, rồi khởi động lại backend. |
-| Assistant tab reports an error | Check that the backend, AI service, and Ollama containers are running. |
+| Trợ lý môn học báo mô hình chưa sẵn sàng | AI service hoặc Ollama chưa chạy: chạy lại `mo-he-thong.bat`, hoặc `docker compose --profile app ps` nếu dùng Docker Compose. |
+| Trợ lý báo không có trong tài liệu với mọi câu hỏi | Slide chưa được index: chạy `node scripts/load_materials.mjs`, rồi `python -m rag.cli ingest --class-code CC01` trong môi trường Python của `ai_service`. |
 | `npm` bị chặn vì "running scripts is disabled" | Chạy `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`, hoặc dùng `npm.cmd`. |
-| Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã có sẵn: chạy `scripts\refresh-demo.bat` để xóa và nạp lại. |
-| Cần database sạch | `docker compose down -v`, rồi `docker compose up -d` (xóa toàn bộ dữ liệu). |
+| Nạp dữ liệu mẫu báo trùng khóa | Dữ liệu đã có sẵn: chạy `reset-du-lieu-mau.bat` để thay bằng bản mẫu. |
+| Cần dữ liệu sạch | Chạy `reset-du-lieu-mau.bat`. Với Docker Compose: `docker compose --profile app down -v` xóa **toàn bộ** dữ liệu và mô hình BGE-M3 đã tải, rồi làm lại mục 3. |

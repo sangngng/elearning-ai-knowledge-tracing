@@ -40,8 +40,8 @@ The mapping is in `manifest.json`.
 
 ## Loading the materials into the demo class
 
-1. Start the system (`scripts/start-dev.bat`).
-2. Run `scripts/refresh-demo.bat`: it reloads the demo data and uploads the slides. To upload the slides only, run `node scripts/load_materials.mjs --api http://localhost:8080`.
+1. Start the system (`mo-he-thong.bat` in the repository root). It uploads the slides when the class has none.
+2. To replace all data with the sample data and slides, run `reset-du-lieu-mau.bat`. To upload the slides only, run `node scripts/load_materials.mjs --api http://localhost:8080`.
 
 The script logs in as the demo lecturer and uploads each file to its sessions through the materials API. Files already attached to a session are skipped, so it can be run again.
 

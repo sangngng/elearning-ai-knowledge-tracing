@@ -18,7 +18,7 @@ Chỉ bản đồ năng lực AI còn dùng dữ liệu minh họa (`app/data/sk
 
 ## Chạy cục bộ
 
-Yêu cầu Node.js LTS và backend đang chạy với dữ liệu demo (`scripts\start-dev.bat`, `scripts\refresh-demo.bat`).
+Yêu cầu Node.js LTS và backend đang chạy với dữ liệu demo (`mo-he-thong.bat` ở thư mục gốc).
 
 ```bash
 cd frontend

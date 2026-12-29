@@ -14,7 +14,7 @@
 
 ai_service là dịch vụ nội bộ: không tự xác thực người dùng, tin `class_id` backend gửi sang và chỉ tìm trong tài liệu của đúng lớp đó. Vì vậy backend phải kiểm tra quyền **trước** khi gọi `/v1/ask`. Không mở cổng 8000 ra ngoài khi triển khai. Nếu đặt `AI_SERVICE_TOKEN` (cả hai bên), backend gửi kèm header `X-Internal-Token`.
 
-ai_service đọc file trực tiếp từ cùng thư mục lưu trữ của backend (`storage_key` trong `session_materials`). Khi chạy bằng Compose, volume `backend_materials` được gắn vào ai_service ở `/materials` (chỉ đọc). Khi chạy trên máy (start-dev), mặc định ai_service đọc `backend/uploads`.
+ai_service đọc file trực tiếp từ cùng thư mục lưu trữ của backend (`storage_key` trong `session_materials`). Khi chạy bằng Compose, volume `backend_materials` được gắn vào ai_service ở `/materials` (chỉ đọc). Khi chạy trên máy (`mo-he-thong.bat`), ai_service đọc `backend/uploads`.
 
 ## 2. Các endpoint
 
