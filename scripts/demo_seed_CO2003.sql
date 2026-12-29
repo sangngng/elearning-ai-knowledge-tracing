@@ -189,7 +189,7 @@ join enrollments e on e.class_id = c.class_id and e.status = 'enrolled'
 where c.id in ('cccccccc-cccc-4ccc-8ccc-000000000003','cccccccc-cccc-4ccc-8ccc-000000000004');
 
 -- Move the whole demo semester forward by whole weeks, so that sessions 1-7 have been held and session 8 is the next one
--- on the day the file is loaded. Weekdays do not change. Run scripts/refresh-demo.bat shortly before a demonstration.
+-- on the day the file is loaded. Weekdays do not change. Run reset-du-lieu-mau.bat shortly before a demonstration.
 do $$
 declare
   today date := (now() at time zone 'Asia/Ho_Chi_Minh')::date;
