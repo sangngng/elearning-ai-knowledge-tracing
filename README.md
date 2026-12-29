@@ -31,7 +31,7 @@ Phần AI của đồ án này là **trợ lý môn học (RAG)**: trả lời c
 | Trợ lý môn học (RAG) | Đã nối vào web: backend kiểm tra quyền vào lớp, gọi AI service, kiểm tra nguồn trích dẫn và lưu lịch sử riêng của từng người. Tài liệu tải lên được index tự động; nếu index lỗi thì file vẫn được lưu. |
 | Quản trị | Có API và màn hình quản lý người dùng, học kỳ, môn học và lớp. |
 | Kiểm thử | Test tích hợp của backend đạt 17/17, `typecheck` và build frontend đạt, test AI service đạt 26 (bỏ qua 1 test cần database). |
-| Chưa làm | OCR cho PDF chỉ có ảnh scan; cập nhật hồ sơ cá nhân; Knowledge Tracing (bản đồ năng lực đang dùng dữ liệu minh họa). |
+| Chưa làm | Soạn ngân hàng câu hỏi và tạo quiz trên web (đang nạp bằng script); cập nhật hồ sơ cá nhân; OCR cho PDF chỉ có ảnh scan; Knowledge Tracing (bản đồ năng lực đang dùng dữ liệu minh họa). |
 
 ## 2. Chạy nhanh (Windows)
 
