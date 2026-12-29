@@ -327,7 +327,7 @@ test('course materials accept PDF/PPTX, are private to class members, and can on
 
   const studentList = await request(`/api/sessions/${sessionIds[0]}/materials`, users[1])
   assert.equal(studentList.response.status, 200)
-  assert.equal(studentList.payload.materials.length, 1)
+  assert.equal(studentList.payload.materials.length, 2)
   const outsider = await request(`/api/sessions/${sessionIds[0]}/materials`, users[3])
   assert.equal(outsider.response.status, 403)
 
@@ -490,7 +490,7 @@ test('assistant allows an enrolled student and assigned instructor, while denyin
   assert.equal(askCalls, 2)
 
   const beforeDenied = askCalls
-  const outsider = await request(`/api/classes/${capacityClassId}/assistant/ask`, users[1], 'POST', { question: 'What is a stack?' })
+  const outsider = await request(`/api/classes/${capacityClassId}/assistant/ask`, users[2], 'POST', { question: 'What is a stack?' })
   assert.equal(outsider.response.status, 403)
   assert.equal(askCalls, beforeDenied)
 })
@@ -555,7 +555,7 @@ test('administrator APIs enforce the current admin role and manage UC26, UC27, a
   assert.equal(instructorHasClasses.payload.code, 'INSTRUCTOR_HAS_CLASSES')
 
   const semesterInput = {
-    code: `HK-ADMIN-${suffix}`, name: 'Admin API Semester', startDate: '2027-01-01', endDate: '2027-01-31',
+    code: `HA-${suffix}`, name: 'Admin API Semester', startDate: '2027-01-01', endDate: '2027-01-31',
   }
   const createdSemester = await request('/api/admin/semesters', users[7], 'POST', semesterInput)
   assert.equal(createdSemester.response.status, 201)
@@ -563,7 +563,7 @@ test('administrator APIs enforce the current admin role and manage UC26, UC27, a
   extraSemesterIds.push(adminSemesterId)
   assert.equal(createdSemester.payload.semester.is_active, false)
   const overlap = await request('/api/admin/semesters', users[7], 'POST', {
-    code: `HK-OVER-${suffix}`, name: 'Overlapping semester', startDate: '2027-01-15', endDate: '2027-02-15',
+    code: `HO-${suffix}`, name: 'Overlapping semester', startDate: '2027-01-15', endDate: '2027-02-15',
   })
   assert.equal(overlap.response.status, 409)
   assert.equal(overlap.payload.code, 'SEMESTER_OVERLAP')

@@ -32,7 +32,7 @@ Ngưỡng RAG mặc định trong Compose là 0.52 theo cấu hình đã hiệu 
 
 ## Nếu được hỏi về điểm chưa hoàn tất
 
-- Test backend cần một PostgreSQL database riêng qua `TEST_DATABASE_URL`; không trỏ test vào dữ liệu demo. Bộ integration tests đã được bổ sung nhưng chưa thể chạy ở máy này khi Docker Engine chưa hoạt động.
-- Chạy demo RAG lần đầu cần tải model Ollama khoảng 1.9 GB và embedding BGE-M3 khoảng 2.3 GB. Máy hiện còn khoảng 2 GB trống ở C và 149 GB ở D; Ollama weights đang cấu hình lưu dưới `.local/ollama` trong checkout ở D. Không có Ubuntu/WSL distribution để dọn.
+- Test backend cần một PostgreSQL database riêng qua `TEST_DATABASE_URL`; không trỏ test vào dữ liệu demo. Bộ integration tests đã đạt 17/17 vào ngày 29/12/2026.
+- Chạy demo RAG lần đầu cần tải model Ollama khoảng 1.9 GB và embedding BGE-M3 khoảng 2.3 GB. Sau khi dọn Ubuntu storage mồ côi, build và tải model, máy còn khoảng 22.5 GB trống ở C và 141 GB ở D; Ollama weights được lưu dưới `.local/ollama` trong checkout ở D.
 - PDF scan không có lớp văn bản có thể cần OCR; câu trả lời phụ thuộc vào nội dung tài liệu và chất lượng trích xuất.
 - Trước khi trình bày, cập nhật báo cáo phần số bảng (19), giới hạn buổi (không còn giới hạn 15), và trạng thái edit/delete session đã có trong API. Hãy kiểm tra trực tiếp demo và evidence sau khi Docker chạy được.

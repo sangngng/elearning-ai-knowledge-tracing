@@ -22,8 +22,8 @@ Hao's current work is on `feat/hao-finalize-lastdance`, based on the latest fetc
 | RAG assistant | Backend checks class access, calls the AI service, validates citations, stores private user history, and triggers best-effort indexing after upload. |
 | Admin | APIs manage users, semesters, courses, and classes; admin role is checked against the current database value. |
 | Demo | Compose profile `app` includes backend, frontend, AI service, and Ollama. RAG threshold is 0.52. Demo seed includes an admin and semester end date 2027-01-31. |
-| Verification | Frontend and backend typecheck/build passed; Compose config parses. Integration tests and the container demo are blocked because Docker Engine and a dedicated PostgreSQL test service are unavailable. |
-| Remaining | Run backend integration tests on a dedicated test database, verify the full demo, then refresh report/evidence from actual results. |
+| Verification | Frontend and backend typecheck/build passed; all Compose services started; live student RAG question returned a citation; live admin users API responded; backend integration suite passed 17/17 on a dedicated test database. |
+| Remaining | Review the browser demo and capture presentation evidence. |
 
 ## 2. Chạy nhanh (Windows)
 
