@@ -174,6 +174,7 @@ export function QuizModal({ app, session, onClose }) {
   const [sel, setSel] = useState(null);
   const [busy, setBusy] = useState(false);
   const [log, setLog] = useState([]); // { questionId, correct }
+  const [submissionId, setSubmissionId] = useState(null); // one attempt = one submission
 
   const load = useCallback(async () => {
     try {
@@ -194,12 +195,13 @@ export function QuizModal({ app, session, onClose }) {
     if (preview) { setLog((l) => [...l, { questionId: q.id, correct: null }]); return; }
     setBusy(true);
     try {
-      const res = await api.submitQuiz(quiz.quizId, [{ questionId: q.id, answer: q.options[sel].id }]);
+      const res = await api.submitQuiz(quiz.quizId, [{ questionId: q.id, answer: q.options[sel].id }], submissionId);
+      setSubmissionId(res.submission.id);
       setLog((l) => [...l, { questionId: q.id, correct: res.results[0].isCorrect }]);
     } catch (err) { app.toast(err.message, 'bad'); } finally { setBusy(false); }
   };
   const next = () => { setI(i + 1); setSel(null); };
-  const reset = () => { setI(0); setSel(null); setLog([]); };
+  const reset = () => { setI(0); setSel(null); setLog([]); setSubmissionId(null); };
 
   const score = log.filter((r) => r.correct).length;
   const pct = Q.length ? Math.round((score / Q.length) * 100) : 0;

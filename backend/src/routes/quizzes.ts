@@ -18,6 +18,11 @@ quizRouter.post('/api/quizzes/:quizId/submit', authenticate, async (req: AuthReq
     if (durationMs !== null && (!Number.isInteger(durationMs) || durationMs < 0)) {
       return res.status(400).json({ error: 'durationMs must be a non-negative integer' })
     }
+    // Present when the client answers one question at a time: later answers extend the same attempt.
+    const submissionId = req.body?.submissionId ?? null
+    if (submissionId !== null && (typeof submissionId !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(submissionId))) {
+      return res.status(400).json({ error: 'submissionId must be a UUID' })
+    }
     await client.query('BEGIN')
     const quiz = await client.query(
       `SELECT q.id, q.session_id
@@ -31,6 +36,20 @@ quizRouter.post('/api/quizzes/:quizId/submit', authenticate, async (req: AuthReq
       [req.params.quizId, req.user!.role, req.user!.id],
     )
     if (!quiz.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Quiz not found' }) }
+    if (submissionId !== null) {
+      const existing = await client.query(
+        'SELECT id FROM quiz_submissions WHERE id = $1 AND quiz_id = $2 AND user_id = $3 FOR UPDATE',
+        [submissionId, req.params.quizId, req.user!.id],
+      )
+      if (!existing.rowCount) { await client.query('ROLLBACK'); return res.status(404).json({ error: 'Submission not found' }) }
+      // A question counts once per attempt, otherwise repeating a correct answer would raise the score.
+      const repeated = await client.query(
+        `SELECT 1 FROM quiz_interactions qi JOIN quiz_submissions qs ON qs.id = $1
+         WHERE qi.user_id = $2 AND qi.question_id::text = ANY($3::text[]) AND qi.created_at >= qs.submitted_at LIMIT 1`,
+        [submissionId, req.user!.id, answers.map((answer) => answer.questionId.toLowerCase())],
+      )
+      if (repeated.rowCount) { await client.query('ROLLBACK'); return res.status(409).json({ error: 'Question already answered in this attempt' }) }
+    }
     const results = []
     for (const item of answers) {
       // Serialize simultaneous submissions for the same user/question so attempt_count stays monotonic.
@@ -50,7 +69,12 @@ quizRouter.post('/api/quizzes/:quizId/submit', authenticate, async (req: AuthReq
     // so skipping questions cannot raise the percentage.
     const totalQuestions = await client.query('SELECT count(*)::integer AS total FROM questions WHERE quiz_id = $1', [req.params.quizId])
     const maxScore = Math.max(totalQuestions.rows[0].total as number, results.length)
-    const submission = await client.query(
+    const submission = submissionId !== null ? await client.query(
+      `UPDATE quiz_submissions SET score = score + $2, duration_ms = COALESCE($3, duration_ms)
+       WHERE id = $1
+       RETURNING id, score, max_score, duration_ms, submitted_at`,
+      [submissionId, score, durationMs],
+    ) : await client.query(
       `INSERT INTO quiz_submissions (quiz_id, user_id, score, max_score, duration_ms)
        VALUES ($1, $2, $3, $4, $5)
        RETURNING id, score, max_score, duration_ms, submitted_at`,

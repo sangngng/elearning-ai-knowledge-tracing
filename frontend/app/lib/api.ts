@@ -92,7 +92,7 @@ export interface MyGradeRow {
 
 export interface QuizQuestion { id: string; skillId: string; skillCode: string; prompt: string; options: Array<{ id: string; text: string }>; position: number }
 export interface Quiz { quizId: string; quizTitle: string; questions: QuizQuestion[] }
-export interface QuizResult { quizId: string; score: number; total: number; answered?: number; results: Array<{ questionId: string; skillId: string; isCorrect: boolean; attempt_count: number; created_at: string }> }
+export interface QuizResult { quizId: string; score: number; total: number; answered?: number; results: Array<{ questionId: string; skillId: string; isCorrect: boolean; attempt_count: number; created_at: string }>; submission: { id: string } }
 
 /** Course assistant (RAG). Contract: docs/architecture/rag-api-contract.md, section 4. */
 export interface AssistantCitation {
@@ -189,8 +189,9 @@ export const api = {
   setAttendance: (sessionId: string, userId: string, status: AttendanceStatus, note?: string) =>
     request<{ attendance: unknown }>(`/api/sessions/${sessionId}/attendance/${userId}`, { method: 'PUT', body: note ? { status, note } : { status } }),
   quizzes: (sessionId: string) => request<{ quizzes: Quiz[] }>(`/api/sessions/${sessionId}/quizzes`),
-  submitQuiz: (quizId: string, answers: Array<{ questionId: string; answer: string }>, durationMs?: number) =>
-    request<QuizResult>(`/api/quizzes/${quizId}/submit`, { method: 'POST', body: durationMs === undefined ? { answers } : { answers, durationMs } }),
+  /** Pass the submission id of the first answer with the later ones so the whole quiz is stored as one attempt. */
+  submitQuiz: (quizId: string, answers: Array<{ questionId: string; answer: string }>, submissionId?: string | null) =>
+    request<QuizResult>(`/api/quizzes/${quizId}/submit`, { method: 'POST', body: submissionId ? { answers, submissionId } : { answers } }),
 
   // Dashboards and attendance records
   studentDashboard: () => request<StudentDashboard>('/api/students/dashboard'),

@@ -413,6 +413,44 @@ test('quiz submissions persist each score/time and teachers can manage grades wi
   assert.equal(forbidden.response.status, 403)
 })
 
+test('answers sent one at a time are stored as a single quiz attempt', async () => {
+  const quiz = await pool.query(
+    `INSERT INTO quizzes (session_id, title, is_published) VALUES ($1, 'Three questions', true) RETURNING id`, [sessionIds[0]],
+  )
+  const id = quiz.rows[0].id as string
+  try {
+    const ids: string[] = []
+    for (const position of [1, 2, 3]) {
+      const question = await pool.query(
+        `INSERT INTO questions (quiz_id, skill_id, prompt, options, correct_answer, position)
+         VALUES ($1, $2, 'Q', '[{"id":"A","text":"A"},{"id":"B","text":"B"}]'::jsonb, 'A', $3) RETURNING id`,
+        [id, skillId, position],
+      )
+      ids.push(question.rows[0].id)
+    }
+    const send = (question: string, answer: string, submissionId?: string, user = users[1]) =>
+      request(`/api/quizzes/${id}/submit`, user, 'POST', { answers: [{ questionId: question, answer }], submissionId })
+    const first = await send(ids[0], 'A')
+    const submissionId = first.payload.submission.id as string
+    assert.equal((await send(ids[1], 'A', submissionId)).response.status, 200)
+    const last = await send(ids[2], 'B', submissionId)
+    assert.equal(last.payload.submission.id, submissionId)
+    assert.equal(last.payload.submission.score, '2.00')
+    assert.equal(last.payload.submission.max_score, '3.00')
+
+    assert.equal((await send(ids[0], 'A', submissionId)).response.status, 409)
+    assert.equal((await send(ids[0], 'A', submissionId, users[0])).response.status, 404)
+    assert.equal((await send(ids[0], 'A', 'not-a-uuid')).response.status, 400)
+    const stored = await pool.query('SELECT score FROM quiz_submissions WHERE quiz_id = $1', [id])
+    assert.deepEqual(stored.rows.map((row) => Number(row.score)), [2])
+
+    const retake = await send(ids[0], 'B')
+    assert.notEqual(retake.payload.submission.id, submissionId)
+  } finally {
+    await pool.query('DELETE FROM quizzes WHERE id = $1', [id])
+  }
+})
+
 test('sessions can be edited and cannot be deleted after attendance is recorded', async () => {
   const update = await request(`/api/sessions/${sessionIds[0]}`, users[0], 'PUT', {
     sessionNumber: 1, title: 'Edited session', sessionDate: '2026-01-05', startTime: '07:00', endTime: '09:50', room: 'B4-302',
